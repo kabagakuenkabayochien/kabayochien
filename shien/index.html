@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>子育て支援の受付｜蒲幼稚園</title>
+<style>
+:root { --ink: #2b2f2a; --muted: #6b7068; --line: #dfe3da; --green: #3f7d4f; --green-soft: #e8f3ea; --bg: #f6f7f2; --red: #b5463c; --orange: #e3a043; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; font-size: 17px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+header { background: var(--green); color: #fff; padding: 14px 18px; }
+header h1 { margin: 0; font-size: 19px; }
+header .d { font-size: 14px; opacity: .9; }
+main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+p { margin: 0 0 10px; }
+.muted { color: var(--muted); font-size: 15px; }
+label.f { display: block; font-weight: 700; margin: 14px 0 6px; }
+input[type=date], input[type=tel], input[type=text], input[type=email] { width: 100%; font-size: 19px; padding: 12px; border: 1px solid #c9cec3; border-radius: 10px; background: #fff; color: var(--ink); }
+.btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 16px; font-size: 19px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; margin-top: 16px; }
+.btn.main { background: var(--green); color: #fff; }
+.btn.sub { background: #fff; color: var(--ink); border: 1px solid #c9cec3; font-size: 16px; padding: 12px; }
+.btn:disabled { opacity: .5; }
+.link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 14px; padding: 8px 0; cursor: pointer; display: block; margin: 18px auto 0; }
+.kid { display: flex; align-items: center; gap: 14px; border: 2px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 10px; cursor: pointer; background: #fff; }
+.kid input { width: 26px; height: 26px; accent-color: var(--green); flex: none; }
+.kid.on { border-color: var(--green); background: var(--green-soft); }
+.kid .nm { font-weight: 700; font-size: 19px; }
+.kid .cl { color: var(--muted); font-size: 14px; }
+.kid.done { cursor: default; background: #f1f1ef; border-color: var(--line); }
+.kid .ok { margin-left: auto; color: var(--green); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.done-box { text-align: center; background: var(--green); color: #fff; border-radius: 16px; padding: 28px 16px; margin-bottom: 14px; }
+.done-box .big { font-size: 56px; line-height: 1; }
+.done-box h2 { font-size: 26px; margin: 10px 0 6px; }
+.done-box ul { list-style: none; padding: 0; margin: 12px 0 0; font-size: 20px; font-weight: 700; }
+.done-box .t { font-size: 15px; opacity: .9; }
+.err { color: var(--red); font-weight: 700; margin-top: 10px; }
+.note { background: #fdf3e2; border: 1px solid #f0d6a8; border-radius: 10px; padding: 12px; font-size: 15px; }
+.busy { position: fixed; inset: 0; background: rgba(255,255,255,.6); display: grid; place-items: center; font-weight: 700; z-index: 10; }
+.hidden { display: none !important; }
+.demo { background: #fdf3e2; font-size: 13px; padding: 6px 18px; }
+.req { background: var(--red); color: #fff; font-size: 11px; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
+.opt { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 6px; }
+.choice { display: flex; align-items: center; gap: 10px; border: 1px solid #c9cec3; border-radius: 10px; padding: 11px 12px; margin-top: 8px; cursor: pointer; background: #fff; font-size: 16px; }
+.choice input { width: 22px; height: 22px; accent-color: var(--green); flex: none; margin: 0; }
+.choice:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+.row2 { display: flex; gap: 8px; }
+.row2 .choice { flex: 1; }
+.kidbox { border: 2px solid var(--green-soft); border-radius: 12px; padding: 4px 14px 14px; margin-top: 12px; }
+.kidbox h3 { font-size: 16px; margin: 10px 0 0; display: flex; justify-content: space-between; align-items: center; }
+.kidbox .rm { background: none; border: 0; color: var(--red); font-size: 14px; text-decoration: underline; cursor: pointer; }
+.choose .btn { margin-top: 12px; }
+.choose .btn small { display: block; font-size: 14px; font-weight: 400; opacity: .9; margin-top: 2px; }
+</style>
+</head>
+<body>
+<header><h1>子育て支援の受付</h1><div class="d" id="today"></div></header>
+<div class="demo hidden" id="demoBar">見本です。名前はすべて作りもので、記録されません。</div>
+<main>
+  <!-- QRコードを読まずに開いたとき・エラー -->
+  <section id="vMsg" class="card hidden"><h2 id="msgTitle"></h2><p id="msgText"></p></section>
+
+  <!-- このスマホで初めて：どちらか選ぶ -->
+  <section id="vStart" class="hidden choose">
+    <div class="card">
+      <h2>ようこそ</h2>
+      <p class="muted">あてはまる方を押してください。2回目からは、QRコードを読んで「来ました」を押すだけで受付できます。</p>
+      <button class="btn main" id="goReg">はじめて来ました<small>登録して、そのまま受付します</small></button>
+      <button class="btn sub" id="goFind">前に登録したことがあります<small>このスマホで受付するのが初めての方</small></button>
+    </div>
+  </section>
+
+  <!-- 新しく登録する -->
+  <section id="vReg" class="hidden">
+    <div class="card">
+      <h2 id="regTitle">子育て支援の登録</h2>
+      <p class="muted" id="regLead">お子さんと保護者のことを教えてください。送ると、今日の受付も済みます。</p>
+      <div id="kidForms"></div>
+      <button class="btn sub" id="addKid" type="button">＋ きょうだいもいっしょに登録する</button>
+    </div>
+    <div class="card" id="parentCard">
+      <h2>保護者のこと</h2>
+      <label class="f" for="pName">保護者の名前<span class="req">必須</span></label>
+      <input id="pName" type="text" autocomplete="name" placeholder="例：蒲 花子">
+      <label class="f" for="pTel">電話番号<span class="req">必須</span></label>
+      <input id="pTel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="例：090-1234-5678">
+      <label class="f" for="pMail">メールアドレス<span class="opt">なくてもよい</span></label>
+      <input id="pMail" type="email" autocomplete="email" inputmode="email" placeholder="例：hanako@example.com">
+      <label class="f" for="pZip">郵便番号<span class="req">必須</span></label>
+      <input id="pZip" type="tel" inputmode="numeric" autocomplete="postal-code" placeholder="例：123-4567">
+      <label class="f" for="pAddr">住所<span class="req">必須</span></label>
+      <input id="pAddr" type="text" autocomplete="street-address" placeholder="町名・番地・建物の名前まで">
+      <label class="f">写真の同意<span class="req">必須</span></label>
+      <p class="muted" id="photoText" style="margin:0"></p>
+      <div id="photoOpts"></div>
+      <label class="f">園を何で知りましたか<span class="opt">なくてもよい</span></label>
+      <div id="howOpts"></div>
+      <input id="howOther" type="text" class="hidden" placeholder="どこで知ったか書いてください" style="margin-top:8px">
+      <div id="regErr" class="err hidden"></div>
+      <button class="btn main" id="regBtn">登録して受付する</button>
+    </div>
+    <button class="link" id="regBack">もどる</button>
+  </section>
+
+  <!-- 前に登録した：子どもを探す -->
+  <section id="vFind" class="hidden">
+    <div class="card">
+      <h2>前に登録したことがある方</h2>
+      <p class="muted">登録したときの内容で、お子さんを探します。2回目からは、ボタンを押すだけで受付できます。</p>
+      <label class="f" for="birth">お子さんの生年月日</label>
+      <input id="birth" type="date">
+      <label class="f" for="tel">登録したときの電話番号</label>
+      <input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="例：090-1234-5678">
+      <p class="muted" style="margin-top:6px">きょうだいがいる方は、どなたか1人の生年月日でかまいません。</p>
+      <div id="findErr" class="err hidden"></div>
+      <button class="btn main" id="findBtn">さがす</button>
+    </div>
+    <div id="notFound" class="card hidden">
+      <h2>見つかりませんでした</h2>
+      <p>生年月日と電話番号が、登録したときと同じか確かめてください。</p>
+      <p class="muted">まだ登録していない方は、ここで登録できます。</p>
+      <button class="btn main" id="findToReg">登録して受付する</button>
+    </div>
+    <button class="link" id="findBack">もどる</button>
+  </section>
+
+  <!-- 受付する -->
+  <section id="vPick" class="hidden">
+    <div id="foundNote" class="note hidden" style="margin-bottom:14px">見つかりました。次からは、QRコードを読むとこの画面が開きます。</div>
+    <div class="card">
+      <h2>今日来たお子さん</h2>
+      <p class="muted">来たお子さんにチェックを入れて、「来ました」を押してください。</p>
+      <div id="kids"></div>
+      <div id="pickErr" class="err hidden"></div>
+      <button class="btn main" id="checkinBtn">来ました（受付する）</button>
+    </div>
+    <button class="btn sub" id="addSib">＋ きょうだいを新しく登録する</button>
+    <button class="link" id="resetBtn">ちがうお子さんが出ているときは、こちら</button>
+  </section>
+
+  <!-- 受付できた -->
+  <section id="vDone" class="hidden">
+    <div class="done-box">
+      <div class="big">✓</div>
+      <h2>受付しました</h2>
+      <div class="t" id="doneTime"></div>
+      <ul id="doneList"></ul>
+    </div>
+    <div id="regNote" class="note hidden" style="margin-bottom:14px">登録しました。このスマホが覚えているので、次からはQRコードを読んで「来ました」を押すだけです。</div>
+    <p class="muted" style="text-align:center">ゆっくり遊んでいってください。</p>
+    <button class="btn sub" id="backBtn">受付の画面にもどる</button>
+  </section>
+</main>
+<div id="busy" class="busy hidden">少し待ってください…</div>
+
+<script>
+// 台帳のウェブアプリのURL（管理アプリと同じもの）
+var API_URL = 'https://script.google.com/macros/s/AKfycbwjuCUMF9MDmwJLg23k-cdBw2cnNYyn-VYA93FIjGoZ48jouVKzFf0cmMLrybwKRZJ0og/exec';
+var TOKEN_KEY = 'kaba_shien_token';
+var CODE_KEY = 'kaba_shien_k';
+
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function store(key, val) { try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) { /* 覚えられないブラウザ */ } }
+function stored(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+
+var params = new URLSearchParams(location.search);
+var DEMO = params.has('demo');
+var K = params.get('k') || stored(CODE_KEY);
+if (params.get('k')) store(CODE_KEY, params.get('k'));
+var token = stored(TOKEN_KEY);
+
+// 登録の「写真の同意」（文や選択肢を変えるときはここ）
+var PHOTO_TEXT = '園のおたより・ホームページ・Instagramなどに、子育て支援で撮ったお子さんの写真をのせることがあります。';
+var PHOTO_OPTS = ['のせてもよい', '顔がわからない写真ならよい', 'のせないでほしい'];
+// 「どこで知ったか」の選択肢は、台帳の「設定」シートから読みます（読めないときはこれ）
+var HOW_OPTS = ['ホームページ', 'Instagram', '知り合い・家族から', '在園児・卒園児の家族', '園の前を通って', 'チラシ・ポスター'];
+
+// ===== 見本 =====
+var demoKids = [{ id: 'N0006', name: 'こばやし けん', cls: '1歳児', today: '' }, { id: 'N0007', name: 'こばやし そら', cls: '0歳児', today: '' }];
+function demoCall(action, body) {
+  if (action === 'shienInfo') return { howKnow: HOW_OPTS };
+  if (action === 'shienFind') return body.tel.replace(/\D/g, '') === '09000001111' ? { found: true, token: 'demo', children: demoKids } : { found: false };
+  if (action === 'shienRegister') {
+    var d0 = new Date(), t0 = ('0' + d0.getHours()).slice(-2) + ':' + ('0' + d0.getMinutes()).slice(-2);
+    var added = body.kids.map(function (k, i) { return { id: 'N09' + (demoKids.length + i), name: k.kanji, cls: '', today: t0 }; });
+    if (body.token !== 'demo') demoKids = [];
+    demoKids = demoKids.concat(added);
+    return { token: 'demo', registered: added.map(function (c) { return c.id; }), done: added.map(function (c) { return { id: c.id, time: t0, already: false }; }), children: demoKids };
+  }
+  if (body.token !== 'demo') return { noToken: true };
+  if (action === 'shienCheckin') {
+    var d = new Date(), t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    var done = demoKids.filter(function (c) { return body.ids.indexOf(c.id) >= 0; }).map(function (c) { var a = !!c.today; if (!c.today) c.today = t; return { id: c.id, time: c.today, already: a }; });
+    return { done: done, children: demoKids };
+  }
+  return { children: demoKids };
+}
+
+// ===== サーバー =====
+function call(action, body, quiet) {
+  body = body || {};
+  body.action = action; body.k = K;
+  if (!quiet) busy(true);
+  var p = DEMO
+    ? new Promise(function (res) { setTimeout(function () { res(demoCall(action, body)); }, 300); })
+    : fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('通信できませんでした。電波のよい所で、もう一度押してください。'); })
+      .then(function (r) { if (!r || !r.ok) throw new Error((r && r.error) || 'うまくいきませんでした。もう一度押してください。'); return r.result; });
+  return p.then(function (r) { busy(false); return r; }, function (e) { busy(false); throw e; });
+}
+function busy(on) { $('busy').classList.toggle('hidden', !on); }
+
+function show(id) {
+  ['vMsg', 'vStart', 'vReg', 'vFind', 'vPick', 'vDone'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
+  window.scrollTo(0, 0);
+}
+function message(title, text) { $('msgTitle').textContent = title; $('msgText').textContent = text; show('vMsg'); }
+
+// ===== このスマホで初めて =====
+function showStart() { show('vStart'); }
+$('goReg').onclick = function () { showReg(false); };
+$('goFind').onclick = function () { showFind(); };
+$('findToReg').onclick = function () { showReg(false); };
+$('findBack').onclick = showStart;
+
+function showFind() {
+  $('notFound').classList.add('hidden'); $('findErr').classList.add('hidden');
+  show('vFind');
+}
+
+// ===== 新しく登録する =====
+var regSib = false, kidSeq = 0, howLoaded = false;
+function kidForm() {
+  var n = ++kidSeq;
+  var box = document.createElement('div');
+  box.className = 'kidbox';
+  box.innerHTML = '<h3><span class="kt"></span><button type="button" class="rm">この子を消す</button></h3>' +
+    '<label class="f" for="kj' + n + '">お子さんの名前<span class="req">必須</span></label>' +
+    '<input id="kj' + n + '" class="k-kanji" type="text" placeholder="例：蒲 太郎">' +
+    '<label class="f" for="kn' + n + '">ふりがな<span class="req">必須</span></label>' +
+    '<input id="kn' + n + '" class="k-kana" type="text" placeholder="例：かば たろう">' +
+    '<label class="f" for="kb' + n + '">生年月日<span class="req">必須</span></label>' +
+    '<input id="kb' + n + '" class="k-birth" type="date" max="' + todayIso() + '">' +
+    '<label class="f">性別<span class="opt">なくてもよい</span></label>' +
+    '<div class="row2"><label class="choice"><input type="radio" name="ks' + n + '" value="男">男の子</label>' +
+    '<label class="choice"><input type="radio" name="ks' + n + '" value="女">女の子</label></div>';
+  box.querySelector('.rm').onclick = function () { box.remove(); numberKids(); };
+  $('kidForms').appendChild(box);
+  numberKids();
+  return box;
+}
+function numberKids() {
+  var boxes = $('kidForms').querySelectorAll('.kidbox');
+  [].forEach.call(boxes, function (b, i) {
+    b.querySelector('.kt').textContent = boxes.length > 1 ? (i + 1) + '人目のお子さん' : 'お子さん';
+    b.querySelector('.rm').classList.toggle('hidden', boxes.length < 2);
+  });
+  $('addKid').classList.toggle('hidden', boxes.length >= 5);
+}
+$('addKid').onclick = function () { var b = kidForm(); b.querySelector('.k-kanji').focus(); };
+
+function radios(name, opts) {
+  return opts.map(function (o) { return '<label class="choice"><input type="radio" name="' + name + '" value="' + esc(o) + '">' + esc(o) + '</label>'; }).join('');
+}
+function setHow(list) {
+  $('howOpts').innerHTML = radios('how', list.concat(['その他']));
+}
+$('howOpts').addEventListener('change', function () {
+  var v = (document.querySelector('input[name=how]:checked') || {}).value;
+  $('howOther').classList.toggle('hidden', v !== 'その他');
+});
+
+// sib = すでに登録しているスマホから、きょうだいを足すとき
+function showReg(sib) {
+  regSib = sib;
+  $('kidForms').innerHTML = ''; kidSeq = 0; kidForm();
+  $('regTitle').textContent = sib ? 'きょうだいの登録' : '子育て支援の登録';
+  $('regLead').textContent = sib ? '新しく来たお子さんのことを教えてください。保護者のことも、もう一度入れてください。送ると、今日の受付も済みます。'
+    : 'お子さんと保護者のことを教えてください。送ると、今日の受付も済みます。';
+  $('regErr').classList.add('hidden');
+  show('vReg');
+  if (!howLoaded) {
+    call('shienInfo', {}, true).then(function (r) {
+      if (r && r.howKnow && r.howKnow.length) { setHow(r.howKnow); howLoaded = true; }
+    }).catch(function () { /* 読めなければ、はじめの選択肢のまま */ });
+  }
+}
+$('regBack').onclick = function () { if (regSib) showPick(lastKids); else showStart(); };
+
+function regErr(t) { $('regErr').textContent = t; $('regErr').classList.remove('hidden'); }
+$('regBtn').onclick = function () {
+  $('regErr').classList.add('hidden');
+  var kids = [].map.call($('kidForms').querySelectorAll('.kidbox'), function (b) {
+    var s = b.querySelector('input[type=radio]:checked');
+    return { kanji: b.querySelector('.k-kanji').value.trim(), kana: b.querySelector('.k-kana').value.trim(), birth: b.querySelector('.k-birth').value, sex: s ? s.value : '' };
+  });
+  for (var i = 0; i < kids.length; i++) {
+    var who = kids.length > 1 ? (i + 1) + '人目のお子さんの' : 'お子さんの';
+    if (!kids[i].kanji) return regErr(who + '名前を入れてください。');
+    if (!kids[i].kana) return regErr(who + 'ふりがなを入れてください。');
+    if (!/^[ぁ-んァ-ヶー・\s　]+$/.test(kids[i].kana)) return regErr(who + 'ふりがなは、ひらがなで入れてください。');
+    if (!kids[i].birth) return regErr(who + '生年月日を入れてください。');
+  }
+  var how = (document.querySelector('input[name=how]:checked') || {}).value || '';
+  if (how === 'その他') how = $('howOther').value.trim() ? 'その他：' + $('howOther').value.trim() : 'その他';
+  var parent = {
+    parent: $('pName').value.trim(), tel: $('pTel').value.trim(), email: $('pMail').value.trim(),
+    zip: $('pZip').value.trim(), addr: $('pAddr').value.trim(),
+    photo: (document.querySelector('input[name=photo]:checked') || {}).value || '', howKnow: how
+  };
+  if (!parent.parent) return regErr('保護者の名前を入れてください。');
+  if (parent.tel.replace(/[^０-９0-9]/g, '').length < 10) return regErr('電話番号を、市外局番から全部入れてください。');
+  if (parent.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parent.email)) return regErr('メールアドレスを確かめてください（なければ空のままで大丈夫です）。');
+  if (parent.zip.replace(/[^０-９0-9]/g, '').length !== 7) return regErr('郵便番号を7けたで入れてください。');
+  if (!parent.addr) return regErr('住所を入れてください。');
+  if (!parent.photo) return regErr('写真の同意を選んでください。');
+  call('shienRegister', { parent: parent, kids: kids, token: regSib ? token : '' }).then(function (r) {
+    token = r.token; store(TOKEN_KEY, token);
+    lastKids = r.children;
+    showDone(r, true);
+  }).catch(function (e) { regErr(e.message); });
+};
+$('findBtn').onclick = function () {
+  var birth = $('birth').value, tel = $('tel').value;
+  $('findErr').classList.add('hidden'); $('notFound').classList.add('hidden');
+  if (!birth) return findErr('お子さんの生年月日を入れてください。');
+  if (tel.replace(/\D/g, '').length < 10 && tel.replace(/[^０-９0-9]/g, '').length < 10) return findErr('電話番号を、市外局番から全部入れてください。');
+  call('shienFind', { birth: birth, tel: tel }).then(function (r) {
+    if (!r.found) {
+      $('notFound').classList.remove('hidden');
+      $('notFound').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    token = r.token; store(TOKEN_KEY, token);
+    $('foundNote').classList.remove('hidden');
+    showPick(r.children);
+  }).catch(function (e) { findErr(e.message); });
+};
+function findErr(t) { $('findErr').textContent = t; $('findErr').classList.remove('hidden'); }
+
+// ===== 受付する =====
+function showPick(kids) {
+  var open = kids.filter(function (c) { return !c.today; });
+  $('kids').innerHTML = kids.map(function (c) {
+    if (c.today) return '<div class="kid done"><div><div class="nm">' + esc(c.name) + '</div><div class="cl">' + esc(c.cls) + '</div></div><span class="ok">✓ ' + esc(c.today) + ' 受付済み</span></div>';
+    return '<label class="kid on"><input type="checkbox" value="' + esc(c.id) + '" checked><div><div class="nm">' + esc(c.name) + '</div><div class="cl">' + esc(c.cls) + '</div></div></label>';
+  }).join('');
+  $('checkinBtn').disabled = !open.length;
+  $('checkinBtn').textContent = open.length ? '来ました（受付する）' : '今日はみんな受付済みです';
+  $('pickErr').classList.add('hidden');
+  show('vPick');
+}
+$('kids').addEventListener('change', function (e) {
+  var l = e.target.closest('.kid'); if (l) l.classList.toggle('on', e.target.checked);
+});
+$('checkinBtn').onclick = function () {
+  var ids = [].slice.call(document.querySelectorAll('#kids input:checked')).map(function (i) { return i.value; });
+  if (!ids.length) { $('pickErr').textContent = '来たお子さんにチェックを入れてください。'; $('pickErr').classList.remove('hidden'); return; }
+  call('shienCheckin', { token: token, ids: ids }).then(function (r) {
+    if (r.noToken) { forget(); return; }
+    lastKids = r.children;
+    showDone(r, false);
+  }).catch(function (e) { $('pickErr').textContent = e.message; $('pickErr').classList.remove('hidden'); });
+};
+function showDone(r, registered) {
+  var names = {};
+  r.children.forEach(function (c) { names[c.id] = c.name; });
+  $('doneList').innerHTML = r.done.map(function (d) { return '<li>' + esc(names[d.id] || '') + '</li>'; }).join('');
+  $('doneTime').textContent = todayText() + '　' + (r.done[0] ? r.done[0].time : '');
+  $('foundNote').classList.add('hidden');
+  $('regNote').classList.toggle('hidden', !registered);
+  show('vDone');
+}
+var lastKids = [];
+$('backBtn').onclick = function () { showPick(lastKids); };
+$('addSib').onclick = function () { showReg(true); };
+$('resetBtn').onclick = function () {
+  if (!confirm('このスマホに覚えているお子さんを消して、はじめから探し直しますか？')) return;
+  forget();
+};
+function forget() { token = ''; store(TOKEN_KEY, null); $('foundNote').classList.add('hidden'); showStart(); }
+
+// ===== はじめ =====
+function todayText() {
+  var d = new Date();
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + '日月火水木金土'.charAt(d.getDay()) + '）';
+}
+function todayIso() {
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+$('today').textContent = todayText();
+$('birth').max = todayIso();
+$('photoText').textContent = PHOTO_TEXT;
+$('photoOpts').innerHTML = radios('photo', PHOTO_OPTS);
+setHow(HOW_OPTS);
+if (DEMO) { $('demoBar').classList.remove('hidden'); K = K || 'demo'; }
+
+if (!K) message('入口のQRコードを読んでください', '子育て支援の部屋の入口に貼ってあるQRコードを、スマホのカメラで読むと受付できます。');
+else if (token) {
+  call('shienMe', { token: token }).then(function (r) {
+    if (r.noToken) { forget(); return; }
+    lastKids = r.children;
+    showPick(r.children);
+  }).catch(function (e) { message('受付できませんでした', e.message); });
+} else showStart();
+</script>
+</body>
+</html>
