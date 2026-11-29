@@ -87,7 +87,8 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
       <input id="pName" type="text" autocomplete="name" placeholder="例：蒲 花子">
       <label class="f" for="pTel">電話番号<span class="req">必須</span></label>
       <input id="pTel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="例：090-1234-5678">
-      <label class="f" for="pMail">メールアドレス<span class="opt">なくてもよい</span></label>
+      <label class="f" for="pMail">メールアドレス<span class="req">必須</span></label>
+      <p class="muted" style="margin:0 0 6px">園からのお知らせを、メールでお送りします。</p>
       <input id="pMail" type="email" autocomplete="email" inputmode="email" placeholder="例：hanako@example.com">
       <label class="f" for="pZip">郵便番号<span class="req">必須</span></label>
       <input id="pZip" type="tel" inputmode="numeric" autocomplete="postal-code" placeholder="例：123-4567">
@@ -314,7 +315,8 @@ $('regBtn').onclick = function () {
   };
   if (!parent.parent) return regErr('保護者の名前を入れてください。');
   if (parent.tel.replace(/[^０-９0-9]/g, '').length < 10) return regErr('電話番号を、市外局番から全部入れてください。');
-  if (parent.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parent.email)) return regErr('メールアドレスを確かめてください（なければ空のままで大丈夫です）。');
+  if (!parent.email) return regErr('メールアドレスを入れてください。');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parent.email)) return regErr('メールアドレスを確かめてください（@ のあとまで入っているか）。');
   if (parent.zip.replace(/[^０-９0-9]/g, '').length !== 7) return regErr('郵便番号を7けたで入れてください。');
   if (!parent.addr) return regErr('住所を入れてください。');
   if (!parent.photo) return regErr('写真の同意を選んでください。');
