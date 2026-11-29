@@ -4,60 +4,168 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFE7C2">
 <title>子育て支援の受付｜蒲幼稚園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root { --ink: #2b2f2a; --muted: #6b7068; --line: #dfe3da; --green: #3f7d4f; --green-soft: #e8f3ea; --bg: #f6f7f2; --red: #b5463c; --orange: #e3a043; }
+:root {
+  --bg: #FFF8EE; --ink: #4B3A2F; --muted: #8A7666; --line: #F1E1CC;
+  --orange: #F28C4A; --orange-d: #D46F2E; --orange-soft: #FFF0E2;
+  --yellow: #FFD66B; --mint: #6CC3A0; --mint-soft: #E7F6EE; --pink: #F6A9B6; --sky: #CDEBFA; --red: #D2524A;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; font-size: 17px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
-header { background: var(--green); color: #fff; padding: 14px 18px; }
-header h1 { margin: 0; font-size: 19px; }
-header .d { font-size: 14px; opacity: .9; }
-main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
-.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-h2 { font-size: 18px; margin: 0 0 8px; }
+body { background: var(--bg); color: var(--ink); font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; -webkit-text-size-adjust: 100%; }
+button, input { font-family: inherit; }
+
+/* ===== 上の絵 ===== */
+.scene { position: relative; height: 172px; overflow: hidden; background: linear-gradient(#FFE3B8, #FFF3DE 70%, var(--bg)); }
+.scene svg.sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene .ttl { position: absolute; left: 18px; top: 16px; right: 120px; }
+.scene .en { font-size: 13px; font-weight: 700; color: var(--orange-d); letter-spacing: .12em; }
+.scene h1 { margin: 0; font-size: 23px; font-weight: 900; line-height: 1.35; color: var(--ink); text-shadow: 0 2px 0 #fff; }
+.scene .d { font-size: 14px; color: var(--muted); font-weight: 700; }
+.cloud { animation: drift 14s ease-in-out infinite alternate; }
+.cloud.c2 { animation-duration: 18s; }
+@keyframes drift { from { transform: translateX(-8px); } to { transform: translateX(10px); } }
+.sunray { transform-origin: 336px 44px; animation: spin 40s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.peek { animation: peek 3.2s ease-in-out infinite; transform-origin: center bottom; }
+@keyframes peek { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-5px); } 90% { transform: translateY(0); } }
+
+main { max-width: 520px; margin: 0 auto; padding: 4px 16px 30px; }
+.card { background: #fff; border-radius: 22px; padding: 20px 18px; margin-bottom: 16px; box-shadow: 0 3px 0 var(--line), 0 8px 24px rgba(180, 120, 60, .08); }
+h2 { font-size: 20px; margin: 0 0 6px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+h2 .ic { width: 30px; height: 30px; flex: none; }
 p { margin: 0 0 10px; }
 .muted { color: var(--muted); font-size: 15px; }
-label.f { display: block; font-weight: 700; margin: 14px 0 6px; }
-input[type=date], input[type=tel], input[type=text], input[type=email] { width: 100%; font-size: 19px; padding: 12px; border: 1px solid #c9cec3; border-radius: 10px; background: #fff; color: var(--ink); }
-.btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 16px; font-size: 19px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; margin-top: 16px; }
-.btn.main { background: var(--green); color: #fff; }
-.btn.sub { background: #fff; color: var(--ink); border: 1px solid #c9cec3; font-size: 16px; padding: 12px; }
-.btn:disabled { opacity: .5; }
-.link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 14px; padding: 8px 0; cursor: pointer; display: block; margin: 18px auto 0; }
-.kid { display: flex; align-items: center; gap: 14px; border: 2px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 10px; cursor: pointer; background: #fff; }
-.kid input { width: 26px; height: 26px; accent-color: var(--green); flex: none; }
-.kid.on { border-color: var(--green); background: var(--green-soft); }
-.kid .nm { font-weight: 700; font-size: 19px; }
-.kid .cl { color: var(--muted); font-size: 14px; }
-.kid.done { cursor: default; background: #f1f1ef; border-color: var(--line); }
-.kid .ok { margin-left: auto; color: var(--green); font-weight: 700; font-size: 14px; white-space: nowrap; }
-.done-box { text-align: center; background: var(--green); color: #fff; border-radius: 16px; padding: 28px 16px; margin-bottom: 14px; }
-.done-box .big { font-size: 56px; line-height: 1; }
-.done-box h2 { font-size: 26px; margin: 10px 0 6px; }
-.done-box ul { list-style: none; padding: 0; margin: 12px 0 0; font-size: 20px; font-weight: 700; }
-.done-box .t { font-size: 15px; opacity: .9; }
-.err { color: var(--red); font-weight: 700; margin-top: 10px; }
-.note { background: #fdf3e2; border: 1px solid #f0d6a8; border-radius: 10px; padding: 12px; font-size: 15px; }
-.busy { position: fixed; inset: 0; background: rgba(255,255,255,.6); display: grid; place-items: center; font-weight: 700; z-index: 10; }
+label.f { display: block; font-weight: 700; margin: 16px 0 6px; }
+input[type=date], input[type=tel], input[type=text], input[type=email] { width: 100%; font-size: 18px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; background: #FFFCF7; color: var(--ink); outline: none; transition: border-color .15s, background .15s; }
+input:focus { border-color: var(--orange); background: #fff; }
+.btn { display: block; width: 100%; border: 0; border-radius: 999px; padding: 16px; font-size: 19px; font-weight: 900; cursor: pointer; text-align: center; text-decoration: none; margin-top: 18px; transition: transform .08s, box-shadow .08s; }
+.btn.main { background: var(--orange); color: #fff; box-shadow: 0 5px 0 var(--orange-d); }
+.btn.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--orange-d); }
+.btn.sub { background: #fff; color: var(--ink); border: 2px solid var(--line); font-size: 16px; padding: 13px; box-shadow: 0 3px 0 var(--line); }
+.btn:disabled { background: #E5D9CB; box-shadow: none; color: #fff; }
+.link { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 14px; padding: 8px 0; cursor: pointer; display: block; margin: 14px auto 0; }
+.err { color: var(--red); font-weight: 700; margin-top: 12px; background: #FDECEA; border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+.note { background: #FFF6D8; border-radius: 16px; padding: 12px 14px; font-size: 15px; }
 .hidden { display: none !important; }
-.demo { background: #fdf3e2; font-size: 13px; padding: 6px 18px; }
-.req { background: var(--red); color: #fff; font-size: 11px; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
-.opt { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 6px; }
-.choice { display: flex; align-items: center; gap: 10px; border: 1px solid #c9cec3; border-radius: 10px; padding: 11px 12px; margin-top: 8px; cursor: pointer; background: #fff; font-size: 16px; }
-.choice input { width: 22px; height: 22px; accent-color: var(--green); flex: none; margin: 0; }
-.choice:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+.demo { background: #FFF6D8; font-size: 13px; padding: 6px 18px; text-align: center; }
+.req { background: var(--orange); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
+.opt { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: 6px; }
+
+/* 選ぶ */
+.choice { display: flex; align-items: center; gap: 10px; border: 2px solid var(--line); border-radius: 14px; padding: 11px 12px; margin-top: 8px; cursor: pointer; background: #FFFCF7; font-size: 16px; }
+.choice input { width: 22px; height: 22px; accent-color: var(--orange); flex: none; margin: 0; }
+.choice:has(input:checked) { border-color: var(--orange); background: var(--orange-soft); font-weight: 700; }
 .row2 { display: flex; gap: 8px; }
 .row2 .choice { flex: 1; }
-.kidbox { border: 2px solid var(--green-soft); border-radius: 12px; padding: 4px 14px 14px; margin-top: 12px; }
-.kidbox h3 { font-size: 16px; margin: 10px 0 0; display: flex; justify-content: space-between; align-items: center; }
+.kidbox { border: 2px dashed #F5C9A2; border-radius: 18px; padding: 4px 14px 14px; margin-top: 14px; background: #FFFBF5; }
+.kidbox h3 { font-size: 16px; margin: 10px 0 0; display: flex; justify-content: space-between; align-items: center; color: var(--orange-d); }
 .kidbox .rm { background: none; border: 0; color: var(--red); font-size: 14px; text-decoration: underline; cursor: pointer; }
-.choose .btn { margin-top: 12px; }
-.choose .btn small { display: block; font-size: 14px; font-weight: 400; opacity: .9; margin-top: 2px; }
+
+/* はじめの2つ */
+.welcome { text-align: center; }
+.welcome .hippo-big { width: 120px; height: 104px; display: block; margin: 0 auto 4px; }
+.welcome h2 { justify-content: center; font-size: 22px; }
+.choose .btn small { display: block; font-size: 14px; font-weight: 500; opacity: .95; margin-top: 2px; }
+
+/* 受付する子 */
+.kid { display: flex; align-items: center; gap: 12px; border: 3px solid var(--line); border-radius: 20px; padding: 12px; margin-top: 12px; cursor: pointer; background: #fff; transition: border-color .15s, background .15s; }
+.kid input { position: absolute; opacity: 0; pointer-events: none; }
+.kid .av { width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 22px; }
+.kid .nm { font-weight: 900; font-size: 19px; line-height: 1.3; }
+.kid .cl { color: var(--muted); font-size: 14px; }
+.kid .chk { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); flex: none; display: grid; place-items: center; color: transparent; font-weight: 900; font-size: 20px; transition: all .15s; }
+.kid.on { border-color: var(--mint); background: var(--mint-soft); }
+.kid.on .chk { background: var(--mint); border-color: var(--mint); color: #fff; }
+.kid.done { cursor: default; background: #FBF6EF; }
+.kid .ok { margin-left: auto; color: var(--mint); font-weight: 900; font-size: 14px; white-space: nowrap; text-align: right; line-height: 1.4; }
+.pt { display: inline-block; background: #FFF3C9; color: #9A6B00; border-radius: 999px; font-size: 13px; font-weight: 700; padding: 0 9px; margin-left: 4px; }
+
+/* 受付できた */
+.done-box { position: relative; text-align: center; background: linear-gradient(#FFF6D8, #FFE9C2); border-radius: 26px; padding: 22px 16px 22px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 3px 0 #F5D9A6; }
+.done-box .burst { position: absolute; left: 50%; top: 70px; width: 300px; height: 300px; margin: -150px 0 0 -150px; background: repeating-conic-gradient(rgba(255,255,255,.55) 0 10deg, transparent 10deg 20deg); border-radius: 50%; animation: spin 30s linear infinite; }
+.done-box .hippo-big { position: relative; width: 132px; height: 114px; display: block; margin: 0 auto; animation: hop .9s ease-out 1; }
+@keyframes hop { 0% { transform: scale(.3) translateY(30px); opacity: 0; } 60% { transform: scale(1.08) translateY(-6px); opacity: 1; } 100% { transform: none; } }
+.done-box h2 { position: relative; justify-content: center; font-size: 28px; margin: 6px 0 0; color: var(--orange-d); }
+.done-box .t { position: relative; font-size: 14px; color: var(--muted); font-weight: 700; }
+.done-box ul { position: relative; list-style: none; padding: 0; margin: 10px 0 0; font-size: 21px; font-weight: 900; }
+.done-box ul .no { font-size: 14px; color: var(--muted); font-weight: 700; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 3px; opacity: .9; animation: fall 2.6s ease-in forwards; }
+@keyframes fall { to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+.bye { text-align: center; color: var(--muted); font-weight: 700; }
+
+/* スタンプカード（ポイント） */
+.stamp { background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 16px; box-shadow: 0 3px 0 var(--line), 0 8px 24px rgba(180, 120, 60, .08); border: 3px solid #FFE2A8; }
+.stamp h3 { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.4; }
+.stamp .total { font-size: 14px; color: #9A6B00; font-weight: 700; margin-top: 2px; }
+.stamp h3 .total b { font-size: 24px; }
+.slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0 8px; }
+.slot { aspect-ratio: 1; border-radius: 50%; border: 2px dashed #F1D8B5; display: grid; place-items: center; color: #E9CFAE; font-size: 13px; font-weight: 700; background: #FFFCF6; }
+.slot.on { border: 0; background: #FFE7B8; }
+.slot.on svg { width: 82%; height: 82%; }
+.slot.new { animation: pop .7s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
+@keyframes pop { from { transform: scale(0) rotate(-30deg); } to { transform: none; } }
+.stamp .msg { text-align: center; font-size: 15px; font-weight: 700; color: var(--orange-d); }
+.plus { display: inline-block; background: var(--orange); color: #fff; border-radius: 999px; padding: 0 10px; font-size: 14px; font-weight: 900; margin-left: 6px; animation: pop .6s cubic-bezier(.3, 1.6, .5, 1) .9s both; }
+
+/* 待つ */
+.busy { position: fixed; inset: 0; background: rgba(255, 248, 238, .78); display: grid; place-items: center; z-index: 10; text-align: center; font-weight: 900; color: var(--orange-d); }
+.busy svg { width: 84px; height: 73px; display: block; margin: 0 auto 6px; animation: bounce .7s ease-in-out infinite alternate; }
+@keyframes bounce { to { transform: translateY(-12px); } }
+
+footer { text-align: center; color: var(--muted); font-size: 13px; padding: 4px 0 26px; }
+footer svg { width: 100%; height: 34px; display: block; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header><h1 id="hTitle">子育て支援の受付</h1><div class="d" id="today"></div></header>
+<!-- 絵の部品 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- かば（蒲幼稚園の「かば」） -->
+    <symbol id="hippo" viewBox="0 0 120 104">
+      <circle cx="31" cy="20" r="11" fill="#9EAFD8"/><circle cx="31" cy="20" r="5.5" fill="#F4B3C0"/>
+      <circle cx="89" cy="20" r="11" fill="#9EAFD8"/><circle cx="89" cy="20" r="5.5" fill="#F4B3C0"/>
+      <ellipse cx="60" cy="44" rx="39" ry="33" fill="#AFBFE3"/>
+      <ellipse cx="60" cy="72" rx="46" ry="28" fill="#C7D3EF"/>
+      <ellipse cx="45" cy="64" rx="4.5" ry="6" fill="#7484AE"/><ellipse cx="75" cy="64" rx="4.5" ry="6" fill="#7484AE"/>
+      <circle cx="44" cy="37" r="5.5" fill="#3E3552"/><circle cx="76" cy="37" r="5.5" fill="#3E3552"/>
+      <circle cx="45.8" cy="35.2" r="1.9" fill="#fff"/><circle cx="77.8" cy="35.2" r="1.9" fill="#fff"/>
+      <ellipse cx="25" cy="62" rx="8" ry="5" fill="#F6A9B6" opacity=".75"/><ellipse cx="95" cy="62" rx="8" ry="5" fill="#F6A9B6" opacity=".75"/>
+      <path d="M48 83 Q60 93 72 83" fill="none" stroke="#7484AE" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-balloon" viewBox="0 0 32 32"><ellipse cx="16" cy="12" rx="9" ry="10.5" fill="#F6A9B6"/><ellipse cx="13" cy="8.5" rx="2.5" ry="3.5" fill="#fff" opacity=".6"/><path d="M14.5 22.5h3l-1.5 2.5z" fill="#F08FA1"/><path d="M16 25 q-3 3 0 6" fill="none" stroke="#C9A58A" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="ic-house" viewBox="0 0 32 32"><path d="M4 15 16 5l12 10" fill="none" stroke="#F28C4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="7.5" y="14" width="17" height="13" rx="2.5" fill="#FFD66B"/><rect x="13.5" y="19" width="5" height="8" rx="1.5" fill="#F28C4A"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 32 32"><circle cx="14" cy="14" r="8" fill="#CDEBFA" stroke="#6CC3A0" stroke-width="3"/><path d="m20 20 7 7" stroke="#6CC3A0" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="ic-sun" viewBox="0 0 32 32"><g stroke="#FFC23D" stroke-width="2.6" stroke-linecap="round"><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l2.8 2.8M23.2 23.2 26 26M6 26l2.8-2.8M23.2 8.8 26 6"/></g><circle cx="16" cy="16" r="7" fill="#FFD66B"/></symbol>
+  </defs>
+</svg>
+
+<header class="scene" aria-hidden="false">
+  <svg class="sky" viewBox="0 0 390 172" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g class="sunray"><g stroke="#FFD66B" stroke-width="5" stroke-linecap="round" opacity=".8">
+      <path d="M336 4v10M336 74v10M296 44h10M366 44h10M308 16l7 7M357 65l7 7M308 72l7-7M357 23l7-7"/></g></g>
+    <circle cx="336" cy="44" r="24" fill="#FFD66B"/>
+    <circle cx="328" cy="40" r="2.6" fill="#B07A2A"/><circle cx="344" cy="40" r="2.6" fill="#B07A2A"/>
+    <path d="M329 49 q7 6 14 0" fill="none" stroke="#B07A2A" stroke-width="2.4" stroke-linecap="round"/>
+    <g class="cloud" fill="#fff" opacity=".95"><ellipse cx="226" cy="40" rx="26" ry="11"/><ellipse cx="212" cy="34" rx="13" ry="11"/><ellipse cx="236" cy="31" rx="15" ry="13"/></g>
+    <g class="cloud c2" fill="#fff" opacity=".85"><ellipse cx="282" cy="96" rx="20" ry="8"/><ellipse cx="274" cy="91" rx="10" ry="8"/><ellipse cx="290" cy="88" rx="11" ry="9"/></g>
+    <path d="M0 128 Q70 92 150 118 T300 108 T390 112 V172 H0Z" fill="#CBEBD9"/>
+    <g class="peek"><use href="#hippo" x="250" y="94" width="78" height="68"/></g>
+    <path d="M0 146 Q90 116 190 138 T390 132 V172 H0Z" fill="#9ED8BB"/>
+    <g fill="#fff"><circle cx="46" cy="148" r="3"/><circle cx="120" cy="140" r="2.5"/><circle cx="352" cy="146" r="3"/></g>
+    <g fill="#FFD66B"><circle cx="46" cy="148" r="1.3"/><circle cx="120" cy="140" r="1.1"/><circle cx="352" cy="146" r="1.3"/></g>
+    <path d="M0 162 Q195 150 390 162 V172 H0Z" fill="#FFF8EE"/>
+  </svg>
+  <div class="ttl"><div class="en">かばようちえん</div><h1 id="hTitle">子育て支援の受付</h1><div class="d" id="today"></div></div>
+</header>
 <div class="demo hidden" id="demoBar">見本です。名前はすべて作りもので、記録されません。</div>
 <main>
   <!-- QRコードを読まずに開いたとき・エラー -->
@@ -65,9 +173,10 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
 
   <!-- このスマホで初めて：どちらか選ぶ -->
   <section id="vStart" class="hidden choose">
-    <div class="card">
-      <h2>ようこそ</h2>
-      <p class="muted">あてはまる方を押してください。2回目からは、QRコードを読んで「来ました」を押すだけで受付できます。</p>
+    <div class="card welcome">
+      <svg class="hippo-big" aria-hidden="true"><use href="#hippo"/></svg>
+      <h2>ようこそ！</h2>
+      <p class="muted">あてはまる方を押してください。<br>2回目からは、QRコードを読んで「来ました」を押すだけです。</p>
       <button class="btn main" id="goReg">はじめて来ました<small>登録して、そのまま受付します</small></button>
       <button class="btn sub" id="goFind">前に登録したことがあります<small>このスマホで受付するのが初めての方</small></button>
     </div>
@@ -76,13 +185,13 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
   <!-- 新しく登録する -->
   <section id="vReg" class="hidden">
     <div class="card">
-      <h2 id="regTitle">子育て支援の登録</h2>
-      <p class="muted" id="regLead">お子さんと保護者のことを教えてください。送ると、今日の受付も済みます。</p>
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-balloon"/></svg><span id="regTitle">お子さんのこと</span></h2>
+      <p class="muted" id="regLead"></p>
       <div id="kidForms"></div>
       <button class="btn sub" id="addKid" type="button">＋ きょうだいもいっしょに登録する</button>
     </div>
     <div class="card" id="parentCard">
-      <h2>保護者のこと</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-house"/></svg>保護者のこと</h2>
       <label class="f" for="pName">保護者の名前<span class="req">必須</span></label>
       <input id="pName" type="text" autocomplete="name" placeholder="例：蒲 花子">
       <label class="f" for="pTel">電話番号<span class="req">必須</span></label>
@@ -110,8 +219,8 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
   <!-- 前に登録した：子どもを探す -->
   <section id="vFind" class="hidden">
     <div class="card">
-      <h2>前に登録したことがある方</h2>
-      <p class="muted">登録したときの内容で、お子さんを探します。2回目からは、ボタンを押すだけで受付できます。</p>
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-search"/></svg>前に登録したことがある方</h2>
+      <p class="muted">登録したときの電話番号で、お子さんを探します。2回目からは、ボタンを押すだけで受付できます。</p>
       <label class="f" for="tel">登録したときの電話番号</label>
       <input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="例：090-1234-5678">
       <p class="muted" style="margin-top:6px">きょうだいがいる方は、同じ電話番号のお子さんがみんな出ます。</p>
@@ -131,11 +240,11 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
   <section id="vPick" class="hidden">
     <div id="foundNote" class="note hidden" style="margin-bottom:14px">見つかりました。次からは、QRコードを読むとこの画面が開きます。</div>
     <div class="card">
-      <h2>今日来たお子さん</h2>
-      <p class="muted">来たお子さんにチェックを入れて、「来ました」を押してください。</p>
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-sun"/></svg>きょうは だれが来たかな？</h2>
+      <p class="muted">来たお子さんに ✓ をつけて、「来ました」を押してください。</p>
       <div id="kids"></div>
       <div id="pickErr" class="err hidden"></div>
-      <button class="btn main" id="checkinBtn">来ました（受付する）</button>
+      <button class="btn main" id="checkinBtn">来ました！</button>
     </div>
     <button class="btn sub" id="addSib">＋ きょうだいを新しく登録する</button>
     <button class="link" id="resetBtn">ちがうお子さんが出ているときは、こちら</button>
@@ -144,17 +253,24 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
   <!-- 受付できた -->
   <section id="vDone" class="hidden">
     <div class="done-box">
-      <div class="big">✓</div>
+      <div class="burst"></div>
+      <div class="confetti" id="confetti"></div>
+      <svg class="hippo-big" aria-hidden="true"><use href="#hippo"/></svg>
       <h2 id="doneTitle">受付しました</h2>
       <div class="t" id="doneTime"></div>
       <ul id="doneList"></ul>
     </div>
-    <div id="regNote" class="note hidden" style="margin-bottom:14px">登録しました。このスマホが覚えているので、次からはQRコードを読んで「来ました」を押すだけです。</div>
-    <p class="muted" style="text-align:center" id="doneBye">ゆっくり遊んでいってください。</p>
+    <div id="stamps"></div>
+    <div id="regNote" class="note hidden" style="margin-bottom:14px"></div>
+    <p class="bye" id="doneBye">きょうも来てくれて、ありがとう！<br>ゆっくり遊んでいってね。</p>
     <button class="btn sub" id="backBtn">受付の画面にもどる</button>
   </section>
 </main>
-<div id="busy" class="busy hidden">少し待ってください…</div>
+<footer>
+  <svg viewBox="0 0 390 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q60 6 130 18 T260 16 T390 18 V34 H0Z" fill="#E4F4EA"/></svg>
+  <div style="background:#E4F4EA;padding:2px 0 10px">蒲幼稚園</div>
+</footer>
+<div id="busy" class="busy hidden"><div><svg aria-hidden="true"><use href="#hippo"/></svg>少し待ってね…</div></div>
 
 <script>
 // 台帳のウェブアプリのURL（管理アプリと同じもの）
@@ -180,27 +296,31 @@ var PHOTO_TEXT = '園のおたより・ホームページ・Instagramなどに�
 var PHOTO_OPTS = ['のせてもよい', '顔がわからない写真ならよい', 'のせないでほしい'];
 // 「どこで知ったか」の選択肢は、台帳の「設定」シートから読みます（読めないときはこれ）
 var HOW_OPTS = ['ホームページ', 'Instagram', '知り合い・家族から', '在園児・卒園児の家族', '園の前を通って', 'チラシ・ポスター'];
+// スタンプカード1枚のマス
+var CARD_SIZE = 10;
+var AV_COLORS = ['#F28C4A', '#6CC3A0', '#F08FA1', '#7FB6E0', '#E8B23A'];
 
 // ===== 見本 =====
-var demoKids = [{ id: 'N0006', name: 'こばやし けん', cls: '1歳児', today: '' }, { id: 'N0007', name: 'こばやし そら', cls: '0歳児', today: '' }];
+var demoPointsOn = !params.has('nopoint');
+var demoKids = [{ id: 'N0006', name: 'こばやし けん', cls: '1歳児', today: '', points: 9 }, { id: 'N0007', name: 'こばやし そら', cls: '0歳児', today: '', points: 3 }];
 function demoCall(action, body) {
   if (action === 'shienInfo') return { howKnow: HOW_OPTS };
-  if (action === 'shienFind') return body.tel.replace(/\D/g, '') === '09000001111' ? { found: true, token: 'demo', children: demoKids } : { found: false };
+  if (action === 'shienFind') return body.tel.replace(/\D/g, '') === '09000001111' ? { found: true, token: 'demo', children: demoKids, pointsOn: demoPointsOn } : { found: false };
   if (action === 'shienRegister') {
     var d0 = new Date(), t0 = ('0' + d0.getHours()).slice(-2) + ':' + ('0' + d0.getMinutes()).slice(-2);
-    var added = body.kids.map(function (k, i) { return { id: 'N09' + (demoKids.length + i), name: k.kanji, cls: '', today: body.k ? t0 : '' }; });
+    var added = body.kids.map(function (k, i) { return { id: 'N09' + (demoKids.length + i), name: k.kanji, cls: '', today: body.k ? t0 : '', points: body.k ? 1 : 0 }; });
     if (body.token !== 'demo') demoKids = [];
     demoKids = demoKids.concat(added);
     var nums = {}; added.forEach(function (c, i) { nums[c.id] = String(41 + i); });
-    return { token: 'demo', mail: 'sent', numbers: nums, registered: added.map(function (c) { return c.id; }), done: body.k ? added.map(function (c) { return { id: c.id, time: t0, already: false }; }) : [], children: demoKids };
+    return { token: 'demo', mail: 'sent', numbers: nums, pointsOn: demoPointsOn, registered: added.map(function (c) { return c.id; }), done: body.k ? added.map(function (c) { return { id: c.id, time: t0, already: false }; }) : [], children: demoKids };
   }
   if (body.token !== 'demo') return { noToken: true };
   if (action === 'shienCheckin') {
     var d = new Date(), t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-    var done = demoKids.filter(function (c) { return body.ids.indexOf(c.id) >= 0; }).map(function (c) { var a = !!c.today; if (!c.today) c.today = t; return { id: c.id, time: c.today, already: a }; });
-    return { done: done, children: demoKids };
+    var done = demoKids.filter(function (c) { return body.ids.indexOf(c.id) >= 0; }).map(function (c) { var a = !!c.today; if (!c.today) { c.today = t; c.points++; } return { id: c.id, time: c.today, already: a }; });
+    return { done: done, children: demoKids, pointsOn: demoPointsOn };
   }
-  return { children: demoKids };
+  return { children: demoKids, pointsOn: demoPointsOn };
 }
 
 // ===== サーバー =====
@@ -281,10 +401,10 @@ $('howOpts').addEventListener('change', function () {
 function showReg(sib) {
   regSib = sib;
   $('kidForms').innerHTML = ''; kidSeq = 0; kidForm();
-  $('regTitle').textContent = sib ? 'きょうだいの登録' : '子育て支援の登録';
-  $('regLead').textContent = TOUROKU ? 'お子さんと保護者のことを教えてください。登録できたら、確認のメールをお送りします。'
+  $('regTitle').textContent = sib ? 'きょうだいのこと' : 'お子さんのこと';
+  $('regLead').textContent = TOUROKU ? 'はじめまして！ かばようちえんの子育て支援へようこそ。お子さんと保護者のことを教えてください。登録できたら、確認のメールをお送りします。'
     : sib ? '新しく来たお子さんのことを教えてください。保護者のことも、もう一度入れてください。送ると、今日の受付も済みます。'
-    : 'お子さんと保護者のことを教えてください。送ると、今日の受付も済みます。';
+    : 'はじめまして！ お子さんと保護者のことを教えてください。送ると、今日の受付も済みます。';
   $('regBtn').textContent = TOUROKU ? '登録する' : '登録して受付する';
   $('regBack').classList.toggle('hidden', TOUROKU);
   $('regErr').classList.add('hidden');
@@ -342,6 +462,7 @@ $('findBtn').onclick = function () {
       return;
     }
     token = r.token; store(TOKEN_KEY, token);
+    pointsOn = !!r.pointsOn;
     $('foundNote').classList.remove('hidden');
     showPick(r.children);
   }).catch(function (e) { findErr(e.message); });
@@ -349,14 +470,24 @@ $('findBtn').onclick = function () {
 function findErr(t) { $('findErr').textContent = t; $('findErr').classList.remove('hidden'); }
 
 // ===== 受付する =====
+var pointsOn = false;
+function initial(name) {
+  var parts = String(name || '').trim().split(/[\s　]+/);
+  return (parts[parts.length - 1] || '？').charAt(0);
+}
+function avatar(c, i) {
+  return '<div class="av" style="background:' + AV_COLORS[i % AV_COLORS.length] + '">' + esc(initial(c.name)) + '</div>';
+}
+function ptText(c) { return pointsOn && c.points != null ? '<span class="pt">★ ' + esc(c.points) + 'ポイント</span>' : ''; }
 function showPick(kids) {
   var open = kids.filter(function (c) { return !c.today; });
-  $('kids').innerHTML = kids.map(function (c) {
-    if (c.today) return '<div class="kid done"><div><div class="nm">' + esc(c.name) + '</div><div class="cl">' + esc(c.cls) + '</div></div><span class="ok">✓ ' + esc(c.today) + ' 受付済み</span></div>';
-    return '<label class="kid on"><input type="checkbox" value="' + esc(c.id) + '" checked><div><div class="nm">' + esc(c.name) + '</div><div class="cl">' + esc(c.cls) + '</div></div></label>';
+  $('kids').innerHTML = kids.map(function (c, i) {
+    var info = '<div><div class="nm">' + esc(c.name) + '</div><div class="cl">' + esc(c.cls) + ptText(c) + '</div></div>';
+    if (c.today) return '<div class="kid done">' + avatar(c, i) + info + '<span class="ok">✓ 受付済み<br>' + esc(c.today) + '</span></div>';
+    return '<label class="kid on"><input type="checkbox" value="' + esc(c.id) + '" checked>' + avatar(c, i) + info + '<span class="chk">✓</span></label>';
   }).join('');
   $('checkinBtn').disabled = !open.length;
-  $('checkinBtn').textContent = open.length ? '来ました（受付する）' : '今日はみんな受付済みです';
+  $('checkinBtn').textContent = open.length ? '来ました！' : 'きょうは みんな受付済みです';
   $('pickErr').classList.add('hidden');
   show('vPick');
 }
@@ -365,31 +496,61 @@ $('kids').addEventListener('change', function (e) {
 });
 $('checkinBtn').onclick = function () {
   var ids = [].slice.call(document.querySelectorAll('#kids input:checked')).map(function (i) { return i.value; });
-  if (!ids.length) { $('pickErr').textContent = '来たお子さんにチェックを入れてください。'; $('pickErr').classList.remove('hidden'); return; }
+  if (!ids.length) { $('pickErr').textContent = '来たお子さんに ✓ をつけてください。'; $('pickErr').classList.remove('hidden'); return; }
   call('shienCheckin', { token: token, ids: ids }).then(function (r) {
     if (r.noToken) { forget(); return; }
     lastKids = r.children;
+    pointsOn = !!r.pointsOn;
     showDone(r, false);
   }).catch(function (e) { $('pickErr').textContent = e.message; $('pickErr').classList.remove('hidden'); });
 };
+
+// スタンプカード：いまのカードに何こ押してあるか
+function stampCard(c, isNew) {
+  var n = Number(c.points) || 0;
+  var inCard = n === 0 ? 0 : ((n - 1) % CARD_SIZE) + 1;
+  var full = inCard === CARD_SIZE;
+  var slots = '';
+  for (var i = 1; i <= CARD_SIZE; i++) {
+    if (i <= inCard) slots += '<div class="slot on' + (isNew && i === inCard ? ' new' : '') + '"><svg aria-hidden="true"><use href="#hippo"/></svg></div>';
+    else slots += '<div class="slot">' + i + '</div>';
+  }
+  var msg = full ? '🎉 カードが いっぱいになりました！' : 'あと ' + (CARD_SIZE - inCard) + 'こで カードが いっぱい！';
+  return '<div class="stamp"><h3>' + esc(c.name) + ' の スタンプ' + (isNew ? '<span class="plus">＋1</span>' : '') + '</h3>' +
+    '<div class="total">ぜんぶで <b>' + n + '</b> ポイント</div><div class="slots">' + slots + '</div><div class="msg">' + msg + '</div></div>';
+}
+function confetti() {
+  var colors = ['#F28C4A', '#FFD66B', '#6CC3A0', '#F6A9B6', '#7FB6E0'], h = '';
+  for (var i = 0; i < 26; i++) {
+    h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + colors[i % colors.length] +
+      ';animation-delay:' + (Math.random() * .8).toFixed(2) + 's;animation-duration:' + (2 + Math.random() * 1.4).toFixed(2) + 's"></i>';
+  }
+  $('confetti').innerHTML = h;
+}
 function showDone(r, registered) {
-  var names = {};
-  r.children.forEach(function (c) { names[c.id] = c.name; });
+  if (r.pointsOn != null) pointsOn = !!r.pointsOn;
+  var byId = {};
+  r.children.forEach(function (c) { byId[c.id] = c; });
   var list = r.done.length ? r.done.map(function (d) { return d.id; }) : (r.registered || []);
   var nos = (registered && r.numbers) || {};
   $('doneList').innerHTML = list.map(function (id) {
-    return '<li>' + esc(names[id] || '') + (nos[id] ? '<div class="t">登録番号 ' + esc(nos[id]) + '番</div>' : '') + '</li>';
+    return '<li>' + esc((byId[id] || {}).name || '') + (nos[id] ? '<div class="no">登録番号 ' + esc(nos[id]) + '番</div>' : '') + '</li>';
   }).join('');
-  $('doneTitle').textContent = TOUROKU ? '登録できました' : '受付しました';
+  $('doneTitle').textContent = TOUROKU ? '登録できました！' : '受付しました！';
   $('doneTime').textContent = TOUROKU ? '' : todayText() + '　' + (r.done[0] ? r.done[0].time : '');
+  // ポイント（受付したときだけ）
+  $('stamps').innerHTML = pointsOn && r.done.length ? r.done.map(function (d) {
+    return byId[d.id] ? stampCard(byId[d.id], !d.already) : '';
+  }).join('') : '';
   $('foundNote').classList.add('hidden');
   $('regNote').textContent = !TOUROKU ? '登録しました。このスマホが覚えているので、次からはQRコードを読んで「来ました」を押すだけです。'
     : (r.mail === 'sent' ? '確認のメールをお送りしました。届かないときは、迷惑メールのフォルダも見てください。' : '') +
       '遊びに来たときは、子育て支援の部屋の入口にあるQRコードを、このスマホで読んでください。「来ました」を押すだけで受付できます。';
   $('regNote').classList.toggle('hidden', !registered);
-  $('doneBye').textContent = TOUROKU ? 'お会いできるのを楽しみにしています。' : 'ゆっくり遊んでいってください。';
+  $('doneBye').innerHTML = TOUROKU ? 'お会いできるのを、楽しみにしています！' : 'きょうも来てくれて、ありがとう！<br>ゆっくり遊んでいってね。';
   $('backBtn').classList.toggle('hidden', TOUROKU);
   show('vDone');
+  confetti();
 }
 var lastKids = [];
 $('backBtn').onclick = function () { showPick(lastKids); };
@@ -418,13 +579,14 @@ if (DEMO) { $('demoBar').classList.remove('hidden'); if (!TOUROKU) K = K || 'dem
 if (TOUROKU) {
   document.title = '子育て支援の登録｜蒲幼稚園';
   $('hTitle').textContent = '子育て支援の登録';
-  $('today').textContent = '蒲幼稚園';
+  $('today').textContent = 'いっしょに遊ぼうね';
   showReg(false);
 } else if (!K) message('入口のQRコードを読んでください', '子育て支援の部屋の入口に貼ってあるQRコードを、スマホのカメラで読むと受付できます。');
 else if (token) {
   call('shienMe', { token: token }).then(function (r) {
     if (r.noToken) { forget(); return; }
     lastKids = r.children;
+    pointsOn = !!r.pointsOn;
     showPick(r.children);
   }).catch(function (e) { message('受付できませんでした', e.message); });
 } else showStart();
