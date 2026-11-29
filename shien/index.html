@@ -57,7 +57,7 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
 </style>
 </head>
 <body>
-<header><h1>子育て支援の受付</h1><div class="d" id="today"></div></header>
+<header><h1 id="hTitle">子育て支援の受付</h1><div class="d" id="today"></div></header>
 <div class="demo hidden" id="demoBar">見本です。名前はすべて作りもので、記録されません。</div>
 <main>
   <!-- QRコードを読まずに開いたとき・エラー -->
@@ -100,6 +100,7 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
       <label class="f">園を何で知りましたか<span class="opt">なくてもよい</span></label>
       <div id="howOpts"></div>
       <input id="howOther" type="text" class="hidden" placeholder="どこで知ったか書いてください" style="margin-top:8px">
+      <input id="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <div id="regErr" class="err hidden"></div>
       <button class="btn main" id="regBtn">登録して受付する</button>
     </div>
@@ -146,12 +147,12 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
   <section id="vDone" class="hidden">
     <div class="done-box">
       <div class="big">✓</div>
-      <h2>受付しました</h2>
+      <h2 id="doneTitle">受付しました</h2>
       <div class="t" id="doneTime"></div>
       <ul id="doneList"></ul>
     </div>
     <div id="regNote" class="note hidden" style="margin-bottom:14px">登録しました。このスマホが覚えているので、次からはQRコードを読んで「来ました」を押すだけです。</div>
-    <p class="muted" style="text-align:center">ゆっくり遊んでいってください。</p>
+    <p class="muted" style="text-align:center" id="doneBye">ゆっくり遊んでいってください。</p>
     <button class="btn sub" id="backBtn">受付の画面にもどる</button>
   </section>
 </main>
@@ -170,8 +171,10 @@ function stored(key) { try { return localStorage.getItem(key) || ''; } catch (e)
 
 var params = new URLSearchParams(location.search);
 var DEMO = params.has('demo');
-var K = params.get('k') || stored(CODE_KEY);
-if (params.get('k')) store(CODE_KEY, params.get('k'));
+// ?touroku＝ホームページからの登録（登録だけ。受付はしない）
+var TOUROKU = params.has('touroku');
+var K = TOUROKU ? '' : (params.get('k') || stored(CODE_KEY));
+if (params.get('k') && !TOUROKU) store(CODE_KEY, params.get('k'));
 var token = stored(TOKEN_KEY);
 
 // 登録の「写真の同意」（文や選択肢を変えるときはここ）
@@ -187,10 +190,11 @@ function demoCall(action, body) {
   if (action === 'shienFind') return body.tel.replace(/\D/g, '') === '09000001111' ? { found: true, token: 'demo', children: demoKids } : { found: false };
   if (action === 'shienRegister') {
     var d0 = new Date(), t0 = ('0' + d0.getHours()).slice(-2) + ':' + ('0' + d0.getMinutes()).slice(-2);
-    var added = body.kids.map(function (k, i) { return { id: 'N09' + (demoKids.length + i), name: k.kanji, cls: '', today: t0 }; });
+    var added = body.kids.map(function (k, i) { return { id: 'N09' + (demoKids.length + i), name: k.kanji, cls: '', today: body.k ? t0 : '' }; });
     if (body.token !== 'demo') demoKids = [];
     demoKids = demoKids.concat(added);
-    return { token: 'demo', registered: added.map(function (c) { return c.id; }), done: added.map(function (c) { return { id: c.id, time: t0, already: false }; }), children: demoKids };
+    var nums = {}; added.forEach(function (c, i) { nums[c.id] = String(41 + i); });
+    return { token: 'demo', mail: 'sent', numbers: nums, registered: added.map(function (c) { return c.id; }), done: body.k ? added.map(function (c) { return { id: c.id, time: t0, already: false }; }) : [], children: demoKids };
   }
   if (body.token !== 'demo') return { noToken: true };
   if (action === 'shienCheckin') {
@@ -280,8 +284,11 @@ function showReg(sib) {
   regSib = sib;
   $('kidForms').innerHTML = ''; kidSeq = 0; kidForm();
   $('regTitle').textContent = sib ? 'きょうだいの登録' : '子育て支援の登録';
-  $('regLead').textContent = sib ? '新しく来たお子さんのことを教えてください。保護者のことも、もう一度入れてください。送ると、今日の受付も済みます。'
+  $('regLead').textContent = TOUROKU ? 'お子さんと保護者のことを教えてください。登録できたら、確認のメールをお送りします。'
+    : sib ? '新しく来たお子さんのことを教えてください。保護者のことも、もう一度入れてください。送ると、今日の受付も済みます。'
     : 'お子さんと保護者のことを教えてください。送ると、今日の受付も済みます。';
+  $('regBtn').textContent = TOUROKU ? '登録する' : '登録して受付する';
+  $('regBack').classList.toggle('hidden', TOUROKU);
   $('regErr').classList.add('hidden');
   show('vReg');
   if (!howLoaded) {
@@ -320,7 +327,7 @@ $('regBtn').onclick = function () {
   if (parent.zip.replace(/[^０-９0-9]/g, '').length !== 7) return regErr('郵便番号を7けたで入れてください。');
   if (!parent.addr) return regErr('住所を入れてください。');
   if (!parent.photo) return regErr('写真の同意を選んでください。');
-  call('shienRegister', { parent: parent, kids: kids, token: regSib ? token : '' }).then(function (r) {
+  call('shienRegister', { parent: parent, kids: kids, token: (regSib || TOUROKU) ? token : '', website: $('website').value }).then(function (r) {
     token = r.token; store(TOKEN_KEY, token);
     lastKids = r.children;
     showDone(r, true);
@@ -371,10 +378,20 @@ $('checkinBtn').onclick = function () {
 function showDone(r, registered) {
   var names = {};
   r.children.forEach(function (c) { names[c.id] = c.name; });
-  $('doneList').innerHTML = r.done.map(function (d) { return '<li>' + esc(names[d.id] || '') + '</li>'; }).join('');
-  $('doneTime').textContent = todayText() + '　' + (r.done[0] ? r.done[0].time : '');
+  var list = r.done.length ? r.done.map(function (d) { return d.id; }) : (r.registered || []);
+  var nos = (registered && r.numbers) || {};
+  $('doneList').innerHTML = list.map(function (id) {
+    return '<li>' + esc(names[id] || '') + (nos[id] ? '<div class="t">登録番号 ' + esc(nos[id]) + '番</div>' : '') + '</li>';
+  }).join('');
+  $('doneTitle').textContent = TOUROKU ? '登録できました' : '受付しました';
+  $('doneTime').textContent = TOUROKU ? '' : todayText() + '　' + (r.done[0] ? r.done[0].time : '');
   $('foundNote').classList.add('hidden');
+  $('regNote').textContent = !TOUROKU ? '登録しました。このスマホが覚えているので、次からはQRコードを読んで「来ました」を押すだけです。'
+    : (r.mail === 'sent' ? '確認のメールをお送りしました。届かないときは、迷惑メールのフォルダも見てください。' : '') +
+      '遊びに来たときは、子育て支援の部屋の入口にあるQRコードを、このスマホで読んでください。「来ました」を押すだけで受付できます。';
   $('regNote').classList.toggle('hidden', !registered);
+  $('doneBye').textContent = TOUROKU ? 'お会いできるのを楽しみにしています。' : 'ゆっくり遊んでいってください。';
+  $('backBtn').classList.toggle('hidden', TOUROKU);
   show('vDone');
 }
 var lastKids = [];
@@ -400,9 +417,14 @@ $('birth').max = todayIso();
 $('photoText').textContent = PHOTO_TEXT;
 $('photoOpts').innerHTML = radios('photo', PHOTO_OPTS);
 setHow(HOW_OPTS);
-if (DEMO) { $('demoBar').classList.remove('hidden'); K = K || 'demo'; }
+if (DEMO) { $('demoBar').classList.remove('hidden'); if (!TOUROKU) K = K || 'demo'; }
 
-if (!K) message('入口のQRコードを読んでください', '子育て支援の部屋の入口に貼ってあるQRコードを、スマホのカメラで読むと受付できます。');
+if (TOUROKU) {
+  document.title = '子育て支援の登録｜蒲幼稚園';
+  $('hTitle').textContent = '子育て支援の登録';
+  $('today').textContent = '蒲幼稚園';
+  showReg(false);
+} else if (!K) message('入口のQRコードを読んでください', '子育て支援の部屋の入口に貼ってあるQRコードを、スマホのカメラで読むと受付できます。');
 else if (token) {
   call('shienMe', { token: token }).then(function (r) {
     if (r.noToken) { forget(); return; }
