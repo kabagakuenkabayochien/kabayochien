@@ -188,7 +188,7 @@ footer svg { width: 100%; height: 34px; display: block; }
     </div>
     <div class="card" id="parentCard">
       <h2><svg class="ic" aria-hidden="true"><use href="#ic-house"/></svg>保護者のこと</h2>
-      <label class="f" for="pName">保護者の名前<span class="req">必須</span></label>
+      <label class="f" for="pName">保護者の名前<span class="req">必須</span><span class="opt">姓と名の間にスペース</span></label>
       <input id="pName" type="text" autocomplete="name" placeholder="例：蒲 花子">
       <label class="f" for="pTel">電話番号<span class="req">必須</span></label>
       <input id="pTel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="例：090-1234-5678">
@@ -358,9 +358,9 @@ function kidForm() {
   var box = document.createElement('div');
   box.className = 'kidbox';
   box.innerHTML = '<h3><span class="kt"></span><button type="button" class="rm">この子を消す</button></h3>' +
-    '<label class="f" for="kj' + n + '">お子さんの名前<span class="req">必須</span></label>' +
+    '<label class="f" for="kj' + n + '">お子さんの名前<span class="req">必須</span><span class="opt">姓と名の間にスペース</span></label>' +
     '<input id="kj' + n + '" class="k-kanji" type="text" placeholder="例：蒲 太郎">' +
-    '<label class="f" for="kn' + n + '">ふりがな<span class="req">必須</span></label>' +
+    '<label class="f" for="kn' + n + '">ふりがな<span class="req">必須</span><span class="opt">姓と名の間にスペース</span></label>' +
     '<input id="kn' + n + '" class="k-kana" type="text" placeholder="例：かば たろう">' +
     '<label class="f" for="kb' + n + '">生年月日<span class="req">必須</span></label>' +
     '<input id="kb' + n + '" class="k-birth" type="date" max="' + todayIso() + '">' +
@@ -413,28 +413,45 @@ function showReg(sib) {
 }
 $('regBack').onclick = function () { if (regSib) showPick(lastKids); else showStart(); };
 
+// 名前のスペース：全角・半角・いくつ続いても、半角スペース1つにそろえる
+function normName(v) { return String(v || '').replace(/[\s　]+/g, ' ').trim(); }
+function hasSpace(v) { return / /.test(normName(v)); }
+// 入れ終わったら、その場で整えて見せる
+function tidyName(e) {
+  var t = e.target;
+  if (t.id === 'pName' || (t.classList && (t.classList.contains('k-kanji') || t.classList.contains('k-kana')))) {
+    var v = normName(t.value);
+    if (v !== t.value) t.value = v;
+  }
+}
+document.addEventListener('focusout', tidyName);
+document.addEventListener('change', tidyName);
+
 function regErr(t) { $('regErr').textContent = t; $('regErr').classList.remove('hidden'); }
 $('regBtn').onclick = function () {
   $('regErr').classList.add('hidden');
   var kids = [].map.call($('kidForms').querySelectorAll('.kidbox'), function (b) {
     var s = b.querySelector('input[type=radio]:checked');
-    return { kanji: b.querySelector('.k-kanji').value.trim(), kana: b.querySelector('.k-kana').value.trim(), birth: b.querySelector('.k-birth').value, sex: s ? s.value : '' };
+    return { kanji: normName(b.querySelector('.k-kanji').value), kana: normName(b.querySelector('.k-kana').value), birth: b.querySelector('.k-birth').value, sex: s ? s.value : '' };
   });
   for (var i = 0; i < kids.length; i++) {
     var who = kids.length > 1 ? (i + 1) + '人目のお子さんの' : 'お子さんの';
     if (!kids[i].kanji) return regErr(who + '名前を入れてください。');
+    if (!hasSpace(kids[i].kanji)) return regErr(who + '名前は、姓と名の間にスペースを入れてください（例：蒲 太郎）。');
     if (!kids[i].kana) return regErr(who + 'ふりがなを入れてください。');
+    if (!hasSpace(kids[i].kana)) return regErr(who + 'ふりがなは、姓と名の間にスペースを入れてください（例：かば たろう）。');
     if (!/^[ぁ-んァ-ヶー・\s　]+$/.test(kids[i].kana)) return regErr(who + 'ふりがなは、ひらがなで入れてください。');
     if (!kids[i].birth) return regErr(who + '生年月日を入れてください。');
   }
   var how = (document.querySelector('input[name=how]:checked') || {}).value || '';
   if (how === 'その他') how = $('howOther').value.trim() ? 'その他：' + $('howOther').value.trim() : 'その他';
   var parent = {
-    parent: $('pName').value.trim(), tel: $('pTel').value.trim(), email: $('pMail').value.trim(),
+    parent: normName($('pName').value), tel: $('pTel').value.trim(), email: $('pMail').value.trim(),
     zip: $('pZip').value.trim(), addr: $('pAddr').value.trim(),
     photo: (document.querySelector('input[name=photo]:checked') || {}).value || '', howKnow: how
   };
   if (!parent.parent) return regErr('保護者の名前を入れてください。');
+  if (!hasSpace(parent.parent)) return regErr('保護者の名前は、姓と名の間にスペースを入れてください（例：蒲 花子）。');
   if (parent.tel.replace(/[^０-９0-9]/g, '').length < 10) return regErr('電話番号を、市外局番から全部入れてください。');
   if (!parent.email) return regErr('メールアドレスを入れてください。');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parent.email)) return regErr('メールアドレスを確かめてください（@ のあとまで入っているか）。');
