@@ -43,7 +43,8 @@ h2 .ic { width: 30px; height: 30px; flex: none; }
 p { margin: 0 0 10px; }
 .muted { color: var(--muted); font-size: 15px; }
 label.f { display: block; font-weight: 700; margin: 16px 0 6px; }
-input[type=date], input[type=tel], input[type=text], input[type=email] { width: 100%; font-size: 18px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; background: #FFFCF7; color: var(--ink); outline: none; transition: border-color .15s, background .15s; }
+textarea { resize: vertical; line-height: 1.6; }
+input[type=date], input[type=tel], input[type=text], input[type=email], textarea { width: 100%; font-size: 18px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; background: #FFFCF7; color: var(--ink); outline: none; transition: border-color .15s, background .15s; }
 input:focus { border-color: var(--orange); background: #fff; }
 .btn { display: block; width: 100%; border: 0; border-radius: 999px; padding: 16px; font-size: 19px; font-weight: 900; cursor: pointer; text-align: center; text-decoration: none; margin-top: 18px; transition: transform .08s, box-shadow .08s; }
 .btn.main { background: var(--orange); color: #fff; box-shadow: 0 5px 0 var(--orange-d); }
@@ -124,6 +125,18 @@ input:focus { border-color: var(--orange); background: #fff; }
 .kf { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAACXCAYAAACvB2Z3AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAFExSURBVHhe7V0HeJRV1p4kQ0gmmWQy6b2TUEMoCS0CoQRB6YQiKkgRRKWI0kmZVAgg69pXUbE3LIuKQkgjhNB0f7e5ui67dll3XYGQ+v7Puff7Zr7cmUkCBEzCd57nfTKZ8rV7z3vPPffcczQaVTq8AOgeGRmpX7hw4ZjIyMgZRqPx1mHDhr3g6+v7kkajecloNB6Oj48/6+vre1av15/VaDStgr7n7e19tkePHmeDg4NP0HE8PT1fGjly5Es9evRY3qtXrxmzZ88eSucF4CZekyqqqKKKpqmpyTkjIyMhISFhSnJy8kM6nW5vUFDQ35ydnX/w9PRE9+7d4eDgAEdHR/aXQJx2KbD1GzoewcnJiX3u4uICd3d3aLXaH0JCQr7u1q3by/3799/bv3//e0aMGDFlxYoVsVu3blWJTBVVrjdZvXp10OjRoxfExMTsCQkJ+cJgMDQQYdgjpJbes/cbEba+39rvZJJ0c3MjQrvg6en5rdFoPOTm5rZnwIABRRqNZtLNN988KTs7u9eSJUtcAWjFe1VFlS4hZFncc889zhqNphnS0tKc6TPx+51dJk+e3H/gwIGbYmJijur1+v+Q5USEIJJEZ4F87WQFenh41Op0uq+io6P/otFonkxOTn6yd+/e8ydOnDhq1apVLuKzUEWVDi/vvPOO98CBA8cOHDhwm4+Pz4vx8fFndDrdGY1G0wxarfZMRETEmcjIyNcHDRo0WzxOZ5ETJ064DhgwYFRERMSmoKCgKnd390atVttM6VuzcDoj6J5omknQ6/XQ6XT/DAgIOBITE/PokCFDbp0/f34/AE7i8+rI8txzz+mWLVs22mg0jtVoNM2g1+vH3n333WPee+89vfg7VTqhpKenT+nZs+eLPj4+3+t0OtaRbXVy8T2Cs7MzAgICKocOHTpePG5HlHnz5iWMHDlyc0hIyD4PD49/urq6tmpFOSggv+coQfme/B3xfXvHMh/TQYKN75nfk79D7cDaQoTyO8pjyJ/TPTpKv7W+LgI9ByJsd3f3Bn9//8969OjxeGpq6u0rVqwIFJ/jry379u0LGTNmzMSYmJjd4eHhx4h0vb292fWL90X92cfHhyzNr/z8/Pb37t07a8KECYPEY6rSwSUlJSUlLCzsMI2y9giprXBxcWmMjIzcuW/fPk/xPL+mNDU16ZYsWTKhT58+u7y9vas8PDwau3XrZnX9bQEnAPIZKZzr7LkRwctwZN8xE0QbwI8nQPyOBCeNg5kQLXAwf5/+Ojo4wokdg183I1cHB2hpYcDGfdkDERhNi3U63b+jo6MrBw0atGHRokV9xWd8rSQjIyN0yJAhd0RHR7/t7+//H/Lb2RpcW4NsWfr6+u5PS0tbCtBjUaXDyscff6wLCQnJdXFxqRUb83Igkx2Nbn5+fifT09P7iee8lkIkddNNN03o37//YyEhIf8wGAy4VJIyWzey5SNZLg6OpPQOjDgs1ov1768NLBaWlhGZwuJy5H8t16iEeJy2gZ6hp6dnQ2hoaGVSUtKGiRMnBonPvr2F2nLQoEET4uPj3/bx8WF+RfG62gp5kFEOzkR6tEiRkpIyWjy3Kh1AEhMTPQICAsptmc7tBT8/vwuDBw+eJJ77agoA1zFjxqTFx8c/6ufn9yV1xCuxGpsRFik/kZUE8bsyujk4wuDkiiCdERHufujpHYbePuHo5ROGPr4RGBTaE4MZemFwSE/2Xi/2eTjiCb4RiDWGIMzdF2F6Dr/unjA46uCpdYOrozO6OWoYxHO3CEa2ZLk5SQRm4zuXCCIvsrzCwsLeGDNmzG0Ulya2yZVIUlJScHJy8rbg4OAvaXVWPH97gywuf3//tZ3Nd9elRa/Xe2i12gq5ka5EoVuDVqutHTly5FrxGtpTaPQdP348kdQjvr6+fyf/W3vdk5WFpYCbsw4DQuNwW0IaTGMX4Zn0Ldi/bDeq1u7Bn9a+hDPr9+G7De/i560H8L+Mj/BLxkc4l3kQjfnlQF4lQ1PeEVzIOIRftvLP/5fJ8dPWA/hm/Tv4Zv3b+GrjW/j7/a/iz2texJ/XvoSP1+zFydVPoXrVkzi4bDf23bENz87JwG8mr4Fp7GLckzwTM+JHYmhYb/TwDkF356uv6AQilICAgM8HDRqUN3ny5CvydyUkJIyMjIzc5+Li8pPSt9he7doSyB8bHh7+9mOPPaaGfvza8uSTT3p5enpWKM1i3gn4tKGZgtpQUv6epdPw77c8xfDy8sLw4cMfFK/lSkQgqS/aYklZnNfy/Ur/K6d7zb6v+I6EIJ0XpiWOxp7Zm/HJA8/jYm4xsO0YsOMksP04UFAF5B8F8ivRmHcEDXlHUJdTzlCfU44G+ptVivrsEoY6Uynqc8pQl1vGPmuUQK8bcivYMZpyieAq2DGRdwQoqATy6TxVQMExoKAa2HYc2E7X8DGw/QSwrQoXC8vwQ+Z7+NPqF/HRwgfxm8mrsWzkdNwQlYhwvV+rfix+/4pnanbiWz9n5bOXfENn+/fv/9ott9wyQmw7e/Lll192T0pKWhgUFFRJpGHzHPb6pdVUV/G/ss8qf0uWsuTbE49H5/Lz83u7qalJDfX4NaVv376v0zTQSrkduJPWUfbR0JK3TGiSM5cctvQdPq2ghiZ/CY1+5PC07sRKkM8hMjLyikiLSGr69Onj4+LiHiaSaoslZXZMs+uViZg6Mb8Hek3Obbov2YnOnoFw7ZPjh+Gp2Rvw1cZ9wLZqYMcJRiANplLUZpfgYvbhDgO6njpGiKVoyinnRCeTatEJZtl9v+n3KLnnYTw0dTVuGzABvQMi0U1jHcrBAlJlgmfOenmRweLsF5+58vceHh6IiIh4bfjw4cPF9pRl69at3ePi4hYajcb/szftM6/GmtuPXwO9R367tvgRWf9lPj26br5S6uioYf3cTGyKtqfpbmxs7EPi9apyjWTChAmzafle7kzmBpI6H2souyNYc7DvE3mx1S3rz21BcsZfEmkRSd16663jBwwY8HBISMjnl7qSqSWiVXRGc6enjsqUgDo7+XSarzJ1d9BiaHhPFN24DP933140FZUDRceB3ErUmMqsSKKzoDb7MCOzhtxKoOAksO00s8h+zinG8bv34DeTV2Fy35EIcPe2epZ8IJMtrNbbQG4n+ksWcFRU1KtTp041E9fu3budg4KCFup0uk9bWwyR/YaMdBjZ8EHXFmGGuvthZuIo3DtyOsbHDUakVyBra/F77D7M/V+5Gmv5Dg1Wffv2HdO8V6py1YXm456enp+aG4MprVKRmzeUu6sLBgTFYmavUbg7eTrWjpiD2wdMREpoPxhc9ZZGd+CkYGuaYAtEWj4+Pq2S1uLFi8enpKQ8HBUV9TmN0q3FSNkF/Y5ZUdJ9OtCISmEB1o5nB60jhob3Qva4O3Dsnt+hLrcCKDrNpl612aWoySrBxawS1GV2LIvqckDEVZtVzFCfdRiNpjKg8ChQRCRWha83v4mXb8vCogE3IcLLt9lzYpa43F9aGOBsDSwUbZ+UlPRy375917q6un6qDEew9X32vjSw0CCjcZIGnGbfcUDfwFisGZ6Odxdtw3eb35es4FNsev595gc4cu/j2D15Jab0TIGbzl1xTgUZ2iFiPz+/v1VWVqpTw2spgYGBc5vFqkiERSOW/J7B2RXTE0bhufQt+PPaV3A+r5R1Xmw/xRV3WzUuFpTjs/WvIeemZQj19JF+S1OJthMKkZa/v/8u8RopmDMuLm6Tj4/PMerYl01SSjBC5eBL/M0/93U1IC1+KHbedA9OrXgaNfklfLpXUIWG7DJcyC5lqGVkdRg12cU4n1NsRQCdEXQvF0yHcYGmtFklqM2U7jW7DMg5AhTSFPIkvs94D6/OM2HGgHHw6a5QdsUztkdatkD98NLCErgrgrWhBDp3YlAMNo25FRXLfotzpoOcoLadZH6/uqxSNGSUMH8hTBVA3nHeh7cfxV/XvYRdk1egT2CU+Xg0NbQX6Ev+tBtuuGG52F9VuUqyZ8+e7h4eHhbriqCYCtIcfv3o+fjrAy8BhURQJ4G8Y2jMLkMd69wlqGEd+TBzFDPHb9FpfLXpXdw2eKJVA7cFRFq+vr7b77333r7Dhg3bGBYWdowsqasZZkHortVicFAM7ho6HS/fno1/rn+DO8klSwqZZayzkxLXZBWjLlNS8CyLktdmdwXCIiuR2rVEIiyyuPh9chKj/zmRwXSEO/K3H8MX615B0bRVGBbat/mzbSNhsWmcHUvKLhTH9nF1x6Lkm1F850Ps2plfruAYmtg0vYRfs9ROFyWQFckHG/LtlQG5R4GdJ3HedBA7J6+Ed3c+Y+CWm+1r8/PzKxP1SpWrJImJiTdZRjTZwShHRWtwd/JMYPenzKq4aCpFDevQXCmpkeXOTaDOTVOi2swyIP8Ys7p+O+N+uGr5qo6WHNeOskO2ZQtJCkC8/GBOK6e6Az83m+paOp6zoxOGxfRD0YQVOHHvHpzPK+HOZ1pZy6tALTnOMw+jxiR3cK7QdK+kvEpF5591fvApIf8rK7bc5gTeByyfEUmT74uFYxSdwsW8MnywZBfmJKZBr+V+UdYesmNe8g+xBRvBX8pdENbtam5PKSiXzwAsny1NnoLPN7wO7DwFFBxHQ04FIyhGuibLNcv3Rf/L7cUGGpmU2WBUgiayvIo+xqlVzyLGO4yf34YVTtDr9RfuvPPOGFG3VGlnAaAJCAh4w/LweTS0PMpFGvzxbeZ+NOVXWnVqW6gxHcY5Ex95/5dzmC3Lkyn+wcIieOs82DH56pJth2h7gG1LYauVis5F53Mg68zyXpx3IO4feQtO3PM7gKa3O49zKyqr8zrNOwoamM+LQimO4S9rnsOqG2YjyE3hqHfQMj8hEY48gNmbcinBBh/WdzhZcavHEdsmLAOKKIyjCvUZZThvsh5MLhX0eyI8IsCj9zwBXXedXUuRBtXExMRbRP1SpZ0lLy8v2tvbu0H58LXkcJaU/dkZGxnhKEfXlkAjVH3mYTZVImftuRz+Po26R1Y+Bj+9l9Rh5fiX9occXiGv/imdsNThR8UOxPOzt+LHrA/4VK/wOC7mlLFRluEKO7oKDvJ50fSZhU3sPI5/bNyHrWMXI1BvIS6+55HvZ2TuBznuqbW+Ia3i0ut1qXcAD36MehNN1dvWT9uCCyZpyp9VDuw8jdsHTbK+DrnPOTqSH+tpUb9UaWdJTk5eoHRw8k7Dne/JofGoy6lAg+mIVWPaA5naNDIRUTVt5QRGo10djVQ7TqP0rsfgSSNVG6aElw1ptU+r6PRaRyek9xuD4qW70FhAIQinUJ9zDBfJaS5NF4hoaUQl/4x4XyouEcwnRG1vec18mzs+xtcb38KWcbfBz00avAg01ZKsbkZEdghLGXZC/wfofXE+4wMgrxo1Wdxd0cBIRjltvTxwfyT15zJg+2m8fWu+1fXIoAHey8trr6hfqrSzBAcH7xEfvuxsf/f27cyZypbrbTSoLXA/QAm3UrKKpQ5Lzk5y1JYyonjztjw4OV4957nSadtN44T5iRNwlKZ9LML7OOrIAZtVwjp2HS3dSx2TOc5Zp2/7/aqwgyx6ttw5T68bMmQCKwbyaBHjE3y+7k2sHDET7pJ/U7aGW7KwOGFZwgvcuutwcMkO4MFP2E4B8isyCz+rPSxlmlZyHx1yjuHLB16Dl+SAt4NnRf1SpR3llVdecfH09Pxz81UZ/jolPAEN+ZWozeErYvIqWGtggYeZ5Oik/yUHNfuttBpDpLXjExTetMJyziuYHlp8Hs2doeTcn9k/FVX3PAFsrwYKqzkxsRUh7oiVV42YVWUqwXlp+kqKJt6XikuFZZVRae3Qs60x0YBWIk0VT+LEqj2Y1ueG5u3qwFPw0Gs5it2yGCQ566Xveri4YdfUe1CXW8ICXWuyibiUDnXx2tqGWsliu2A6iLqcMlzIPIjefpFWfZBfL+t/KmFdTUlLS+tBEcbiwyc8NTuDRW7zEfLKLQ6+wkZkVoranDKg6CjS+47hjS1nObBxHWYoVo/MkFf+5NUl6btpsUkoXv4bHiNWWM1Isqus3nU1UFgMc84XVePN+Tno52eJfaIAXj695/GArUXQj4zsj/I7H5XCbirNIRh0HrYiKIegtBnFqMki3yYNxKVoKjjK3CTieQkqYV0DueGGGxbKW3GUMLp54quNbwO5R3BeDlO4QoWvyaaGL8G5nEO4mHUQ2HYCn218DW4u3ZsTlR1LyxJtLH2HfBj0v2KZuY9/JF6dk4PGQr43jmJqyK9BI6VqNXVc1GUWo4F8nEWn8HPmQWxOvRUuUrwd6xtUFUjDA0NtD2pEZvz7NIjdOWwq/rXhHRbUSns55dnBL7RqfQn9gMiOfK/U9xvIajOVoL9fjI3zc6d7YGAglW5T5WpJdHR0nq1AvXCvIJbyhOJQSOG5E/pKV1+IqIpxgVaNKEp6WxUeGDUfTmxrjMVvZrtDKpa82dYZ8k1ZrtnD1R2m8UvxXxbNfAL1JiIqPiUhPxVZd+dyD9m4JhUdAXL8E7UZRaFj5wlU3PskRkYmKgiBTxNtLdRwR73Uj6T3wjz98eisDWjcdgTIP8L7niIWq22gxSLuh4WpCmfWvQ5jdx6aI4J0KDExsVDUMVXaUfr06UPRuVYP30dnwDeb3mHEQk5oajAeGSw2aNtxPucgiwxH/nHU5JViyaCbLOeUrKWWCItBIja+e56/NythFP54//Ns9akh9ygPp6DVPvM0tBgXTYdQQ4Rp47pU/Pogq4ec8f/LPcgGNrKIkf8xavLKkDVuEVwceeCw0q9lBXOywuab7af2HonvNr/FM2dIjn/x/PZA7gs5Ip5WuJ+bt9n6vBJoB4anp+dNoo6p0k5CAaNarbZEfPAEo84D32yiKSGZwTymijvMrRu1JfAoaek1Rb7vOImvt7yFsT2S+LkUHcvsWBWmhGYCE3xcPX3C8PqtJsmhXmWJUs4qYWEU8nnlfXBdYUNy1wVfnGFtRFMwGmyyDqGRfJ07TuLw8kfRzy/aqp9awFMAmWO42F9LXvpBoX3x7+wP2Z5BFtRsdX5bIIusHDWmQ2ii/lNQiRHhwnYjBfR6fe3SpUvtpshR5Qrl/fffDw8LCzsnPniCwc0D324kC6uCWVjkY7BuUNuQt3TQSEYOVRqhGmjLRtEpVN31BHp7h7Bz8M5lZ7RkoyTfRqN1pLxbtJ1HXjFywL3DZ+LHjPdY0CeFKHCnKD+/PILK1yFen4qOB3ObSdti+PvFqM2kmLhSFo7yU+Z7WDDYYpU7sekhXy10lPKt2bTOpQFwzai5zKdVk13Bjk8BprRJnaZ8fDXT1nXxGD2KwXpnXgE7jug+keHn5/d1cXFxu6Z/VkUhY8eOjaHNxOKDJ3jpPPA9OS3ZXqzSS/Jf8Whx8lcdxgXySVAKll3VeHLWBui78RVJNvLR7nd7DnYJ1BGdHC0ZJPoHROH9Jbt4PBWlDjap07wuDcmqP09TMupHOyrx0OTVcJHitliFINkHaqMfMUhuBBcnZxxZRiuIx6WFJD5rIKKyRVYECnepI7dIbimSg3vxc9ogLHovPDz8JZq1qHL1JFyj0TTbkiPDqNPjO4mweCBl2wmLg6ciodS8F3IP4e5hM83H7iYVOBBDEZTgW2osqW3o/9Uj0vFT9gdsdVFecbQ+r4quBPJB1mfSdFHKGJFTCuw6hcN3/gYRngFmsiBLXOxD7DP6S59JnyeF98HF/GI0ZpezAZV8nS0T1mFg2yd4dNp9/JiOtPfRmrBoH2GvXr1miAqmSjtKYmLiQEdHR5uE5edhxI+b96Mxt1xKG9N2wqL0u7W096roJP605nmkSPN+ZjGZVwNpg7X1eWXwTcr8dYxvCNs4TU7PhrxjbNRtyDzIAz4z1U3KXRU8m0Ixzpk4YXEHOFn7NEU7ib8/8AaGRHCrh08JbfUji19UtozyJi5lK8l8B0Yp6lmQs+3+3VhwBN9sehfBHnJeN+ukjgQPD4/v161b5yHqmCrtKPPmzVtD6YTFh0/w8zTi7Kb30JAnEdYlONypo9Gy9Gu358JPZ2DHk4P+WCyVPOVrLVBUo8HtAybhuy37WQeV8xjJf5WRzCq6HqhtyQIiYqHX8v5OtriSUcoCgv+bcwAz+oy06jdmKFJeM8vIQQN9dzecXvMMsO2oOfEi337T/PwsVc7OU7gjifvNlP1XeQ6Kv4qPj39F1C9V2lmmTp262maUu9Qo+2bnAjuOc+e5nRU2uaHrMimdB890QJbQgTu2w82R+xl4En++HM1zIVn8CpZVQUt+JPqNUWfAnvQNbPpHiQIpPud8ziHUMt+YnPWSyFH1YXVlUKAmD97kfY2FqUjxdWRp057E+oJyLB802UIgFPai6Ffcumq+oTo1MhEX80vQkFPJLDfqWzwinjvheeK/E/hg4Q4e38VIz5FNLZUhEwQa9OfMmZMm6pcq7SypqakP2Ipylxv1xh5DgcIjbEsCOd6VIQoy5FAC8ledp7xXRSdRtuxRGF245eYsHU8e5cRzUWoRFlOl8AukRvTHJ2v2suXsGraPkUepX2luIxVdB+ZA0+xiNOZSttNq3DtsBus/bLsWLdTY8DUpsXXsIja4Uv+mNEgUCkOujxqKas87iv9mvo+evqHsu7Yc7TL8/PxKRd1S5SrIxIkTJ7eUN7uboxbHlj3OKqfwjmJtNl/MkhKlkWVVdBof3/ssQqVqKpTaRSs5POV4GGvIZdP5/6tHz8P5PEr8doxto7hgorzbnLDsOUZVXF8QneT0mpFWQSXGxw1k/cjBUWs3CJm950BZZp3xwR3kGz2J85TqO7ME9RmUIrkc2FGNZQNv5t9X7AQRj0m53NWKOddI1q5d628wGC7IjWJpVDKB+f8LBkwECk8posaFzsMcopR94WOcXPU0gj392O+Y+S1VMJFNcvPx6X+59pv0vo+bF16el8PSEjdJK5PnTBT/RZYb7T+8tD1gKrouiKDIn9Usdouq+mw7hi/Xv4kAN17Bh03hbDjIlaQTqPfBH+9/kflIf2F56kuBB0/hiZnrzH1VnnGIvyV4e3ur1tW1lKioqPfowTevPkPZH3kGSFdtd5xYvQcoOGrVcVhnYZbVKVQsexwher6Swqd4vKFpJZCsK9r7p6z7xkYt6fXQ0N74w5rneebPrWWgYD45Dzcb8STrSnWwq5ChJC0+PeSR8ij6FC/cki2RDZGVNWHJxMMGU9ox4R+NL+5/mVfU2fUJPlyyC25aF96H5TJ3No7h7u5OGUbHijqlylWUMWPGLLHlx+LLwbyxZ/RLZT4CKsSg7DR1bDQiB/tOGKU6hOSToo5ABMVXZizWFp8WNvdXLUiaiF9Mh9iKzfls2u/Hq5fIm1TliPnONx0sNZeVp5z2lEhOvielZcD+V31zlwR54JJJi17zQY1ybPFitksHSk54cVWP/S9V8JYqQtP7IR5+eP22fLw0OxsGFx5MzSta2whKlUIk4uPj3xf1SZWrLEVFRd4Gg+G7ZmQl+5XMJOOEd+8oYInWLrJqOCVoIp9B0Sk8PWsDdE58YyqLq5I6iHkpWeEzoBVCOcuo1rEbHpy8khd9yDtijoOxRUy23utI4AkAae9bMepp71vBcVYp6FzWYZ7xopD7RKhUGCWto9UtyoDB9juqvrl2gTkJI/mz8itxdsvvEeEVyAdR1o9poOSr1M0sfSURtQKlL0un0/17+vTpYaI+qXINpH///k81nxJKhMWmdLyBenqF4dst7zFfFa2s/Nf0IdvPJzc4fa+bohOwaSD9L00N6bXstwry8MK7S3YDOz9GgxQI2JlB24N4FopqXDSV4IX0zZjaNwWJATHo5ROO1OiBKJiwBH9b8wIvZU95lbIOSz4TdarbHuChD2SdF7OIeNp+89Ztubw/my19yboXLaZLBM1IYmJi7hX1SJVrJDfffHMvFxeXGrlByMKixpWndLJjfGR4Aorvfhh70jehn7+UxIzyUjk4QEsdgTnYiZQUZrRscUn/DwyJx6cPkL/qFHNwih2vs4EWI8hSoiDGP933PEaE97fq4DLcXd2wNvU2VpyzMZ/2aDZ3Hqu4fPDpNt/Gw9JzU9GIHdVYOJAX8WWhDrKbwkbbtAWydRUcHFza1NSklqX/NSU6OvpD2eQ1m82SdSRP6cQGZH4qedoovSYrS/l7tqrCVms0mNZ7JM5mfQjkn0Rt5kHUmA62S+rlXxcUvFiNM+v2IdzI97axEZ02bUsZJ8RnN6PPKFwsPIz6XKogLR5PxeWAbd1hueJpuk1FUMtYUOk3G99GsLs/JxypLJiteMC2Qq/X/2f8+PEhov6oco1lzpw5U5tFvUvOSWX6FwrGk+f/zaKJpQ5A5GQmMSkimJnhGg3mJY5BQ+ERNBVUssA8CjSVfT9i5+tMoDp4jdsqcHPcCHafdP98v6Ts2JW2JEmVpulz+t6m0QvY9iXZGS8e92qgKbecpY2m6RL52Mh3WNfm3FAdG7wv8U367HmytNi05/AU9qRvNPdZW1tr2gpaFaRFKlF3VPkVBIBDYGDgcdY4ZsuqeVAnD3eQwhHsmdYygTk6sKwM9F6kVwB+zNjPytbzpGiHUMNWHDvflJCnXZYrAdF+tuN4exGvVcetSYtSyIrBX0tL7FLWgO5O3VG98ndAwTFczLw6z4GmmrQXj1Up2l6NHzftx8Elu7FvYT4OLN6BL2kpv4DSB9PWJ7oGaY8m2/7CSUA8ZkcGrRIqVxDpL+X0byiswo0xg3n/ZKXtbYc6tAQnJycEBATki3qjyq8o/fv3bzHy/VJAPi2t5Mt64zYT81l1hXQwbLohEVZtdhmath/DjN68PJV56tzCKK7cojS15w1o3HYUDVlXJ+MEOZ/ZBt6iKjw9cyNCpFUzGR4u7pjZdzT+sOY5ZnVdyKEVYL4IQPmiukJ7UXwW1aE8seop6Lrxvn2pU0Ka1sfGxlYAtBCuSocRsrK8vLy4lXWFkCsu3550I4ter2cmunWkfKcDKxDLLZCmvAqcWfcafFx5RgplnTx7IB+frDBODlpUL3/UblDulYLtQNh+DC/M22q5BhvK6u2qx4vztgI7qlCfScU7KEMHV3bxmJ0NZCXWZx1iZeYfSLnF7jNoCX5+fl/MnDlTTR3TESUiImIyJdOnhmppw2fL4L+L8PLDD1veAXJ5hseuoABEWHKwIgqP4uRdT8BRii1TTgPtwTxtlP7PH7eEZcSwtbH8SkGBqyweSUp05+jEp/gUl0R+RroGeVpPr1+au5UNLrQ/lFVqvoS02B0VvAr0QdTnVeOHre8jWto6dinw8PCgQi2qdEQhK8vNzY1ZWZdPWByvz89i2RvIR8OikqWqyp0VyhzxLP1ITiU+f+BleLq4W917i5BT7Gg0WJw0mTnfrwZhMf/afCkPOYuVo8BJypgpTU0l4pIXAgyuenx2/8toogKk7H67AmHxuoKUqpviB5+a+oB1e7QCSs53//33B4q6okoHkdDQUGZlXTJhKfYHzus/llXyrc86wjoOz/Nu3aE6KpQFLYicaKRWOqHJSd2UVcE2ZfcLsMSkyfdvc0FC2g3gSNVdJJJYljSVkfpVIaxtp7B7Mk/ty1fIpLTUcgEQ2d/GFkn4+5tGzWcO+vM53IfFfXXWx+4soBXDerYiXYwGUznLBJIUGCe1R9v6N2VkiI+PTxT1RJUOImRl6XS6tvmyFNtv5ArMtAn6H1vflerAlbCsCyyUoZOFMDA/jkRYlHW1TirGwQIUWcwPbbY9jXUjuW+EplxsexKtRNlRBrZNhH3O/88beycrqCGeuz1AzubcG+9k55Gnq/YcznKSuhui+rES71SJiHxgtGLIrRRe6o3Xp7Q+V0cHX9Wl9jqJ/bcXSn2XwnZkn5bt9iLQQtSIESPuEfVElQ4kspUlNp4V2CjNI+PlGK1n07cwXwiVBqPOLae47UyExfb8saq/klWVVYxzLCslt7ZIgc/l0HacSvz9/hdgcOabvyn+jBRBI4V0iGCR1k4WS6x48W4WEyWevz1AKVPyJiyznFfaTydeE0GOl+vhG4oLGQfRkFPGBhtzGSwirE64EV2+VpmwaCN6/fZKjI/hdTF5OxBx2V8woW1r4eHhu0UdUaWDidFopFw/Vg3YrDGZL8QSYDq5zw0srXFDplzeno/Mys7TGcCVkwoglLIgV1asgAIvC2gT83FczKtgxEVKTfsDn5q1yfxMWDS1/IykaZfyMxdp+pUcGMfKR9WZeJ289gZZEy/NyuTnZoG81E52BiHJOo4xhuDnLQdQm0fZN6kgLU9sx0g6k+cnE8/TkaHsc/KAiW0nUbrkYT4tZ1NibauxWTExMSdE/VClAwlNCyMiIo6IDWcFciBLnd2gM+Dz+19hCv2LiZe3l8vGky/hWkV0twe4JcEti3qqAESFPLMO4KNFO7F/wXb8lPk+YCrDLzmUOrqC+etenpuBKCHWiT8jy2t5Kqh3dkP58se4dXWVAjTrcyvwn4wDSPSPZ+ekaHuWLkW8PubP4m3YxysM5+je84iMaRpcgabtlTyrBm3cLqw01wrsrKinjKLbqjA5Ppk/FxYv2DJhde/e/c9vv/22q6gnqnQQmTp16iybBSqsYMmd/djNa4GiTyRFp87OU6mw4gGSSS52no4LnkaHtt5g51G8dMtW9AqMMt/3hJgk/C/nQz7FyODTR1LoH7f8HrunrsGoqAHQudgOwk0Oi0P50oeZ/+s8+cYyr04hDQoCJUL8eNVz8HGTCuba9WHxNtw66hZmgVB71UlbeU7e8zvkT1yGlUOnoezO37DSV+K5OirsuSLovoqXPcT3e7Jn0DJheXp6Ii0trZeoJ6p0AAHgFB0d/YnYaMxhK60q8ZqC5DzmI/aY6AQ0FlSiIZs686FmHaUzJqijaz+XW8YUPnPc7ZZnQH+pirBDd3y+7lU05ZejNusQIweyyhrzKpjvqD7/CP5y34ss7fOWtMVYNnwaNqbehv23bsf53GKWs54782nqZX3+9kExs3LJ+X54xcMIF2KQeHuSovI2HBXRD/8zHWJE1ZBXgZr8MqxOmQWdVP2IEGrww78zPmR5v5ilRbm9WJpsaYFCbusOnOeL+VSzS9FUeBQT44ey+6KVW7G/K0H+3FGjRqWLuqJKB5Dp06eni9YVKSpbCpenNYpyR7purji18ikWVU3Tm64QIEoKSMv7D01exZ8Bc5bT/kg+EvcP6oELtFSefYSFOPySy8MeqCgn3xJTBuRX8Y3GO46zY1HZKCLABtPV2YojgqbgtNJH03M671frX8PKlJkI0HtaKeSknkPw46b30VRwlPvqciuQnjDa/DlbTNBoMCykL8vldTGHIuItoR6yv1I+b0clKxlkQRKRf7h0h2UF1QZRySDCCg8PzxB1RZVfWSTr6mN6KcZhmS0s6bXcwKaxdwA7PmHKSitKlB+qo3fY1tBYUIU/rdoLN2c+rdOSY9ZcDt0R7yzI5znA86pZhlGaJtH0jgiCkRZTWu6sZzDxcmXyBuNrAVJKXiiUV0ymFU3ytf1zw5t4LT0bG0YvwMYxC7HvtnzUFHwE5BxDjakC2HkM61LmsHslxzTLdabRIMDNG/+36nm2lYiTcgWQV8UXIsi/RYScW8FcAmTF8I3XHQ91sn+SUljnVWB0pP0cZkr4+/vvFfVFlV9ZyLrS6XRWjUVgJCWRVjfJhE4IjEGN6RAacqqkYquHeOpfGx2lM4HIaEvqQn7vlNvbkaeBJphSFwMP/Rk/Zx9E+cqH8dbifPzl/hdYJlEiLSIlImxKJsfSnUgWiC1fytVEvew/lCLWeQxVCZryjrKwE0p5TSuJlDGinsVdkdVxGjlpS/m9OjiaLcpoQwiO3/0MsIMyOxxiWR6a8svw8Zpn8PIt2dg9ZRV2TroHX6x7FY2mcp6YsIO6AqhtWJuwvZan8OpcqWhFK9Dr9Z+K+qLKryhkXUVGRlr5rmTIsVY84wCl6XDCIYojKjqB2qyDUvbNzr9plu6DLIbFg6ZYPYPcsYtZZZVX7yhCL/9oc8R6iMEf/9jwGurzjuAXynoghUXQX7I0OFld2+dCVhAjTso1r9gXyCsb8+uTEwiyyP3CKlQs/a0l6NVJCiaNHIAvN7zJlJumg+Sw/mLDK5jSIxluWot/izAqLBHn83ieMPF6OgqISHlcFuXgr8D5rI/Q0yfMqq1FeHl5/bJ58+YYUW9U+ZVk5syZVr4rJeREdLKSLk+extLGsMrQ2R/xztBFNjmjoApv3VaIEA9fuHbvjiGhvfHuwu3Ab/+CQ0t/w6aI5mcjPY+3b81lznSeS4qTNwWays512dK5VuDTQb6CaQkp4a/lMmrs+kw8QJba8q7h09i9sFJtFObgH4Wz2R8x/yQRXVP2Ufwv+xAGhPVS9AspYpz6xLDpaNh2hKW16ajZVM15s7J4OmWyNPNvXMGu35w9V85fpuj/FPGenJw8UtQbVX4Fac26YqAMolJHDvHwwbdb3kFDPt8o29VACt2YfwRnNr+J0/c9g3N5xcD206jNq8Dg4B5cqTU84FBefHhnYSFf/etkU2J5lZIUd+2oW83t3ds3kq10ko+OhaVQOugdJ7Bh9Hx+/w5OcJCsMELm2IWoKSxHfTblq+eJDsVzdQTw7VYcDRmHmW/viwfehNHZnftn2dYpqcSXov/TnsJRo0ZtFXVHlV9B0tPTZ7dkXcmQlXPP7C2s8ypXh7oSiHRY9RUqZ5Z3lPl4KHj0lTlZ7P65I9rJbFmEevjhh83voj73qFQfr2Mqqz2wqjMFlfjTqhexYEAaMsYvwtdb3mYEfD67nEW4UxaHP65+AW7dXHh/kPpChMEfby3IBXZWsXCH2gy+8HCtLcpLAfVbtjBAec2ItIqO49bE8eb74rnNmhMWuUHc3NyKRN1R5VeQsLCwwyI5iZCjoSfGDkHj9mo0UEfuAtM/2yhm6VVYcYPMUjRkl6E2twQjIvpIhGVZRSWfzwu3bGWhAzXZtEpW2ulySTFHNE0LKQqcwjCKjrPak/KCAREaOdzXyknwJNzSfxz+tfFtYMdJlvaanhWtSv6cS9t6OvYzUC6GUNu9K2+KNq+CWweTBgUFqVt0fm2JiYlJ0Gq1tWLj2IK+mxs+Wf0cK2vVFXxV9sADX2l5nvYTUkBoOb5b9xZcJSezvNHb6OqJN+flMOuCrDIiK3K608Zv8ZgdGXS/8vYpFn3PMsTyaV1TxkEeyV9YhXUp85kF0scvEi/OzmIrjCig7TpSTBZLcMid/Q0dNKxBCXa/ZF3mluO/WR+ip1e4mbC4D6s5aen1+q/efPNNo6hDqlxDMRgMr1nFXNkgK8LWMYtZutnGjGJcNPF4G7ETdAWwfOZS5RUirnpyYOeWY0afFPPzSYsdhI9X72WJ4SjOir5LRCX7SMRjdmSQg5xCIChinxIuyosFtIBwgWWpKENDVgV+yvgAxcsfxX8yD3CLMkd+TrLPimd34IsOHdOXx6xJVnhVXi3k7U1W4urh6XxAkiqVi4Tl4eGB8ePHDxB1SJVrJMOGDUtwcXFpFImJtt6wFUE50Rs5Yf1i8bPpA9TnVbCNsXyq0LksiStBQ245/r31PTw/34T3lzyEhpxSZmEoFfPqbbO5NrAVKyY7qOk1RenTPTfllPPcYC20f0eNw7IJmhYWnsCBJTsteiDsu2ShPI6O6Nmz5xRRj1S5RhIYGPiKXEBV2VCySazcsrCPVsF2VOOcSa4B1zXS6LYdxWjKof2FVNeviqWGoVUmirPqbBaVChElaMquwH+z30esb2gzomo2kGu15MfKE/VIlWsgs2bNStDr9Y22CMtcol4aZWb1Hc2UtF7esEu+CjKrryvCkvbMSVYITYfJv9WpLAkVdkHxhLR1aVnyVNbn+QqwRS9kHQkLC/tA1CVVroHEx8cz60ocRcTNoF7O7vjz2ufZZl45XS7LcdXZzP52AA8A5VMnc2DkdfYMuiqoXSl05fW5OZywSDekXG9KGAyGLyhfnKhPqlxFWbVqVaK3t7dVY5hJy7xKokEBbUchx7LkhOZ5vnlyu+ttKsSd8PKSuGWfnoouAIrJyj2Gf9z/OgyuPCbRVmiDj49P3ebNm/uLOqXKVZTg4OBCciCKjcFB22/4Z719I3Au+yO2R46WrGkFSF7+lldYrBq+C4MCDenv9UbU1wOY5Ww6whZXRoX3tUtY5McKCAgYLuqUKldJ5s6d6+3q6vq92BBKwpIb6vVbqcw8j2i3tYKkQkVXAbeaeTrslcNn2dALDicnJ/Tp02ezqFeqXCWJiYnZ0mJFHMnRfnPcMDRtP8pKPnXUfWEqVLQbWAbVEpZ08ak5G6z1QgF/f/9nRL1S5SrIK6+84uPr6/uj2AAiunfrjtP3Pg3kV0s5nlTCUtG1IfsnUXgU1Xc/gW7KjBwCgoODPxN1S5WrIAMGDLiXdp2LDSBi7fDZwK6TrGouT0InpeSw0dAqVHQVUB+nfPY/rH8LATr7i1JarfZMYWGhu6hfqrSjANDodLpq8eETlM7FAHdvfL3lLTRR6hi2fE/WVcfcZqFCRbtByk9fm1PKFlf6BsRa6YkMymySkJAwWNQxVdpRhg8fPo2SkCkfPC8zzwuhyqljdkxeyVIEX28rgCquc7Bg6FI0mEpYjqyb4/m+UVsgx3tycvJiUcdUaScBoI2KijopPni2T5Aq4Ej/J/jH4pyJSpXTXjEbjapCRVeFVLSDAoIp19uiYdYpsmXQolVYWNgjop6p0k4ybty4JHd3d6sHT4UGHBQlu16bR2EMJ60bU4WKrg4WCE3B0cUsI8m61Nus9UWCtENkl6hnqrSTBAUFUYkiqwfvpHEyl3EaGTmQpQWuVa0rFdchWDAw281RzPLbF914t5W+CISlZh+9GrJ48eIIg8FQLz50xYOHVuOIg4sflLJmWjemChVdHXyPKBVUoZTJJ/HE1Aes9EWpNzqd7jFR11RpB/Hx8dlga5Mzg/T+9PgRrHxTralMJSwV1yl44CjLjbX9OF6ba7LWFwX69u37GUDrVqq0m+zatcvTaDR+Jz5sJZydtKi85xGg8DjLNskifq0aU4WKrg6ZsHi0+xtzcq10RYlevXpR1gaVsNpToqOjZ3XrZqlabAvpCaOBIqrcXCHFoqiEpeJ6hMLCKqzG/tt3WOmKQFifq4TVjkIPMyAgoEp80Eo4O2pRde9jQEE1arLK+NJuC2lvVajoulBYWIXVKL7zt1b6ohLWVZS0tLQher2ePVwxo6i8wXlOv7HA9mrUZZcxouIrJWpUu4rrEZywKJsuI6ylKmFdU4mMjHzG2tluKRBJmzvLVzzOKvvyqHaqjkKVX2izs9iYKlR0dciERXUKj+ODheqU8JrJkiVLPDw9Pc82e8gsT7sjnKRd6Df2GMZWBus7aDkmFSquORhhFbOcWK/NybYiKZWwrpIMHjx4dXNnuwMLYeAVbfl7b96SB2w7Yd1oKlRch+BxWCWsEhSV/Hp9Hs/tbg8qYbWT0EP08/OzcrbTVJAKRNLreP9I1FAqDZMa1a5CBYEXV+Wr5Nh2Es9O32RFUkr07dv3jEpY7SALFiwY4enpafWAWa526bVp3FJW6VYNElWhgoP7byljA1lYJ/Hbm++zoUOWBazo6OijavWcdpC4uLidVrUGJQuL/rp3646/rnqBpdCoyT5k1XAqVFyPoMG7IaME54iwtp9C7rhlVmQlkNZ2UfdUuUQ5fvy41mAwUPrW5g+ZymxLBHZj7BC2Z5AKR6plqlSo4LBUMi8Bdp7C+tT5VkQlQM3WcKWSnJw83NnZuVF8uMqMoo9OXwsUnUZtploEVIUKGdw9UszjsIpOYMnQySJBiVAJ60olJCSETQfFhyuvDLp1d8Pf738RyK1kjURLuGLDqVBxvYJmHHVkYRVWYUa/UVZ6pBJWOwqAbkaj0Xo6qMDo2CSg4AiLbD+Xo9YaVKHCDJYiuRj1pjI05pYjJSrRSn9kqAn82kGmTp062N3d3Wo6qEThjctZcjJKVMbjTmw0nAoV1yVKcN5UjAZWh/MwevpFWumPSljtKNHR0avtl5/XoJvGCceWPQEUHmOEVUc+LKtGU6Hi+gURVlNOJX7Y8DYC9b5WOqQSVjsJxYMEBAS8Zct/JSPGOxi/ZBxEfS4l6SthMSc1qtNdhQqWZZQc7kRYyDuJP658Fjqti5UOKQlLp9OphHW5cuDAAV1wcPA34oNVIj1hDEvSR40jb0NQCUuFCgthXTAdAgpOoezO35oXqmyBynxFR0erhHUF0k2j0XwtPlgldky6G9j+MWqzDjHCIitLjXRXoUICG8Apyv0UXrwly0p/RMKKjY29bgirvLzckJiYGE2ep2nTpt01e/bsJfR6/fr19N6ly8qVK3vodLr/ig9WicNLfgPk02bnQ5KVpRKWChUyuD7wKPe8G5db6Y8Szs7OGDduXJcmrNmzZ4fHxMQsDw0Nfd/b2/tfOp2uQaPRNFC5QKp8Ta/9/PwaAgICTkRHR2eMGzeut3gMu7J48eKpPj4+Vg9WhrerO/657nU05R5jowgVi7yYpRacUKGCwPWAMjVQAYqTWJ40zUqHlKAK6lOnTn1I1MPOLgA0kydPnhkXF3fA3d39AhWMVd630keufE0Wp4uLywWj0fhYenp668QVEBAwwVyG3oEqOjtI5ef5QQcHxqHRVIb6HL5kq0KFCmvUZx0B8o5gQmwyV0obZEWg1fjevXtPF/WwM8u4ceNmBgUFVUvW02WBnou3t/eFkJCQueLxm4nRaJwhb3imnFeOGiIsyi7KD5SekCqV8VKT9alQYQ/1pkrUZB1EL98IpjctrbprNJokUQ87o0yaNGlAWFjY75WV4Vu571ZBFteQIUO2iecyy8iRI5+kL7EfMAtLPjH/u2HsrSydjNhAKlSokFEC5Fbhy3WvwUvHayHItQ/sYLioh51JAHTv169fjpeXV7Ng8yslK/n35Ofz8/OzbWnpdLonzSeSs4qylMj8II9Pe4Bt6LRuJBUqVBBqaNNzQTVK7nrEorR2lJeUMTIystMS1h133DEwIiLiRGslAK8UBoOhcdq0acnNTg7AycfH5wPzFxWEJb/33sIdbEooNpIKFSo4LrBNzyfwTPpmhdLZJiyDwUBO905JWCkpKSv0en3zeg9XEb6+vgeampqczRfwyiuvuPj7+5svgFLJ8HQy/GE7ODjh5L17gIKjVo2kQoUKDgproLRLG0fdwpWN/ME2FJAQHByMjIyMkc2YoIMLALewsDCTi4v9CH57EKeJFn+5daJQEeQbGzNmzGTzhaxatSrSxcXlP+aDmUcF/tfdxQ1/W/sKyzAqNpIKFSo4ak2lbEo4o08K158WFNHd3f2bRx55xLcZI3RwiY+P3+bq6so5ooV7uxS09ThGo/FZCplgkp6ePt3Ly0vxheaEFeTpg683vgXkVlg1kgoVKjioIEtNVjF6S1ka5JTidvAnkRA6skyYMCHY2dn5f3TtFHrQVqIhUHznrFmzUFRUhGeeeQZ5eXkYP3681fdagqen59d79uzpzi7Gzc1tevML4KasbGn18A3FfzIPoFGNwVKhwi6QV4nP7nsZ7s6SFdICYel0ur+aLYZ2lt27dzvfdddd0Zs2bUojrFixIhCAVvzepUh8fPx6cxRBC1DySGhoKAoLC/HNN9/AllRUVKB///42fyvC3d29dvHixdz53rt378ebfdlBw6rjOEmE1TcgAv/L/kglLBUqWgDV6Hx/kVztmXTHvoLHxcV92Z6ENXfu3Ji4uLi7w8PDP9Tr9Wd0Ot05f39/EFxcXP4dEBDwWXJy8ubc3Fw/8bdtkeDg4CPiPdgDEdvatWvx448/ihxlJfSduLg4q2OIoFXVuLi4eexinJ2dX1ISFoUyEGFR4Cj9PzgsDnWF5ajPVkvQq1BhD5TYcueNK7gOsV0i9i2soKCg10VSuByZOXNmdGho6EMeHh7nxW0wIigEwdvb+9tBgwatF4/TBjkuHs8W4uPjcfjwYZGXbEpTUxP7u3///hatKxnDhw9/SvPpp5+6BQYGnlF+wCLcKaRBOsigsDg05FeohKVChV2UsPL0t/dPs+iQDaVTIFdkhEsRSmeelJS0wWg0nmuLsitBxJaQkFB65swZg3hcW/K73/0u0Nvb+zvxOCKIrL7//nuRl1qVuro6REVFWR1PBt0f+c10Ot3zmjFjxnhotdqfmn2BlaVXEFZ4HBoKVMJSocIeGk2lrPjEgMB4iw7ZUD4CKV9ISEiRSAxtlVtuuUUXGhq6/0rCC4i0YmNjnxSPbUuee+45nVar/bN4LBE7d+5kBESWk2w9tVUmT7ZfYUgOfQgJCTmlmTdv3gQPD4/65l9qTlgDw3qgNl+dEqpQYQ+04flva1+Grjvf+GuZpVgrICUZuPnmmy+LsNatW9cvLCzsL+Ix2wqlNUaEN3bs2BvFc9gSo9H4iXgsEW+++abIQ22WjRs3Wh1PRGho6C8aFxeXKcS24ioh35bD3+vtH46fsw6iMafcqqFUqFBBDvdq7Lu9kOsPSx5APizbhEV6FR0dPV4khbZITExMyaVOAVtCaGjo582iyO1ISEjIc+JvRRQUFIg81GZ5+umnrY4nwmAw/FvTq1evLbLJJX8gm7Pye7E+wTi79QCaclXCUqHCFigxwJYxi7gOMZJy5AkEbBAWWTbR0dHN98e1QSZOnBim0+kuiMe7EpC1N2zYsEXiuUTp3bv3/bRSJ/5eiRkzZog81GZ5/vnnrY4nwsvL67+aiIiIN21VyiHScpReB+q98I8NbwF5auCoChVy0sqarFKcN5WYC6dO6J3E9ceR78UVne6yAeDj41OzefPmfiIptCaRkZGrbMVCiQYHITExEStXrsSWLVswd+5cFhagvAYlAgICKluL05o8eXJKa3muaLtRbW0tI6BL9WEtX95yhlZCYGDgP+laXhBvgj9oyY9F1Z67OePPa15St+aoUMFKeR1mGXcvZFNtzhI05ZTj7Ob3EObhzXVICguyRVgER0fHS45yp5it6Oho5ruy0lcFYRFRvfvuu2hsbGxGCKdPn24WpKmEi4tLzfDhw33Ecyrl2WefNRqNRpsrhcrzUzQ7yaUQVn19PVthFI8rniMkJOQVTVRU1BdWH5LTkC7AUd4ErUEV1SMsqLJqPBUqrjdcMPEqObzUHe0frELZnQ/zQGvJ90uEJeqVjMjIyL+KhNCaSNPBX2TlFZWZ/pIldf78eTMRiKt1f/jDH9h0VLwerVZbl5KSkiKeU5S4uLiD4m/Fa6BYr7bGYcly9OhRq3sSQcdNSEhYoQkKCvpZeUL2Wg4adeRZR+m9N+blAtuOWzWeChXXG4isqCR9bRahDNhxAkWTecAogVwpsjtFCdkSMRqNT4hk0JokJSWtbCkwlIjoX//6l8gFVrJ06VKr33p6euLWW2+9WzynKKmpqStlwmuJYGhLjrwdpyVLS/7srrvuavWYXl5e9StWrEjUaLXaf1t92UEDLfmwFCuFRZPuBXacsmo8FSquN9RK1aJqqHpUVjmwvRpTekkZGloBWQpxcXH5Ihm0JDQdjIqKeq0lhU5NTRX5wKa88847Vr+VCGu5eF5RHn/8cVdvb+8PbPnRZMjXSNdz7tw58fRW8vXXX7PzK39rC4GBgZ8ANA5oNIywmsGc091ykKUjpgNFJy1FVKUKIWJjqlDR1XFBqmtQYzqIptwqfLXhbfi6Skqn0CFRr0iXaIErNjZ2okgGLcmJEydcw8PDyeFsdUwZ27ZtE7nApnzwwQdWv6XyW3Pnzm1TQYz77rsvwsvL61/y/YjHkq1Iej1w4EAcO3ZMvASzNDQ0YNKkSVbHECE9s0z5GqwIq7mzkJ/8hugENOUfQT1zOpagLqsUtVmWFRMVKq4H8Irn3Ol+LqcY2HkSmeOWWCmZPVCmUSra0JwGWhUqcvyVeCwZRBCVlbTQ17q8//77Vr/X6/UNCxYsSBdPak9mzJgxie5DPrd4PCUof9b27dvx008/NbsO8rWlp6dbfV8J+dh6vb5+3rx5CfL5rQjLDEUcSai7D77f/HuABY+W4CLVJVQs8apQcT1AJqyL5GzfdhL/d99z8OrubpVS3B7c3d3/+dFHH3k0p4CWZd26dSlGo/GieCwZNEX7618pW03r8vbbb1v93tHR8UJAQECYeN6WJCAgYAXFcLVEWMrPAgMDMXr0aCxatAhr1qxB3759rb5vD7GxsX+Qp4MkbSIsmiKW3f0IkF+F2ixazi2W5vHWjapCRVfGBarunHcUF0yluCGsH9OPlhRXicjIyOrmqt+6bNy4MdlgMLQYMHrgwAGRm8yiXC20E1FOxw4Qz9uaREREvN7W+75ckM8vMTHxFvNJKVeO+CV7KJpyD7DjNOoyqeJzsXlpV2xQFSq6LLKIrI6gtrAMc/qN5brRBsuKQJZQz549dzTT+rZJN61W+614PCUoSNSeKFfq7rzzTqvfSoQVJJ60NXnrrbfcw8LCmD/rasFgMPzx+PHjlqDWyMhIlva0GYQtBbJPa0Z8CgttaMikiPdDvFy9SlgqOhnaOisQv0dTQer/P2cfwrTeoy26Qc70FgpOyKApVGpq6tRmWt8G+eyzz5x9fX1PisdTgtIQ//DDD82ISpTq6mp4eHhY/dbPz69+06ZNIeJ52yIJCQm9XFxc/isesz1A0fkJCQkW64rEaDSWiF+0Bx83A76lLTrZR3A+hywsikOxbmgVKjoyWMAnc5wX47yJIPmlKHrdJPupaCAmHEJN1mHU51WysJ5jq55GUnBPs060RlJKeHt7nysoKAhtpoBtlKioqIfE45mvQZqWTZkyheWWsiU0ZfTz87P6LcHX1/cPTU1NLuI52yoTJkyYZzAYvpOvQ7lSeLkgazQwMPA9q6ysgYGBL9vaS2gPT83ZwsIbzpl446uEpaKzQbnSR/8TOTVkUGxVCVsBJ+Kiz+h7yKlgK4E/Z76PrPGL4Cbla78cBAcHH2iufW2X9PT0m5Sl4JVQEsSIESPwwgsv4OTJkzhz5gyOHz/OAjPt6Tj9Lj4+/mnxfJcqlPk0ICDgLbmqzpVCp9P9afHixcHieShbwzp7N2MLo2OGAIXHUGsqR22mdWdQoaIjg/yuZFE1s6qy+SbmWgoEzS5GU3YZkF8NFH2CbzPfw8NT16Cnb6hZB1radmMPFKWemJi4VNS/tgpZQMHBwXaT6IkWDem0Xq+3el+Es7NzQ1JS0iVvxLYltJI3aNCgLR4eHnXiedoKul6dTvell5eXNVmRDBw4cJizs3Ndazcmm77OGi0OLX6QWVlU0qhGsrRUqOgsqM/kZHU+h08B6ynbAllS207x4OjcYpTf+wjWjJ6HWEOQRQ8cCZb9tZcCb2/vixkZGZc1HZRlyJAht5EfTDz25YJ0Pigo6FnxPFcqY8aMGWQwGCpFQ8gexyinklqt9k8txqlR+lODwfCDvYOZD6pxgJOUVD8xKAbfZu5njUupNcQOoUJFRwXt0KgzlaIpv5I50KkPo/AI/rVlH/bfWog1N8xF/9Ae6KYgJbY3kDnWpSwMbVwVNOuOgwPCwsJ+J+repQpZMEaj8UPx+JcDuiYXF5eD48aN04nnaQ+ha+3du/djBoPhHJFsS9t5CGSBenl5HYqOjrZtWckCwIHiKcQDWIM2QzuZzeE+/jEoIUtr+zGg6AQboeqySlBDaNZJipnjkoP8AyLBlXAHpwT+e/EYZLrLwap0PLLsuHVHI6TsKFVCDmw1d9QsDvF79sB+L8PqOgSY71MJfm8ymKJY3TsH3QvF9tCGWnZf0u/5cxBg06LlMXHK9/i9Wl8r31J1BaBjSFC2V7P7kZ+h8H+z58vAj0HPRZ6eifem9DXR9+W+IZ5Dvj7L/9xyasquAPKqWEZQ7DwBFB1DfU4x/r72Zfz+jkJsHbsQE3sMRYCH0arPU9ZQc9+XVgFZ/79EwnJ3d28YM2ZMrKh7lyNJSUm0Nea8eI7WIBokoaGhH2/bti1KPH57y+zZs0NGjRo12dvb+54ePXr8XqvVFoeEhPzPy8urwcPDo8Hf378hMDCwevDgwavF39qVpKSkOa1lE2TFVZlzzzKH1zo6YnqfkXjp1hx8zyyualabjToIpVOuyypDbWYpLlKgaRb9lTqp3OGIbMSOJxGL2HEZzMehbUEyqKNKK5YKyOeQCU0+bltB10qrQww2FESJGpYXSURzxaL7pOsQf8vvmW91ku+Lfs9fWxRWBv+ugjDoPHaIkIHdi0T20mDCruUyQb/nhGWH0CXI3+Vkxq+XrpuTtjToSETLvys+P/4M6Fj8ezIpF+Mi9SsJ9dllqDeVoynvKFBwHCg4CWw/xSrYNBZU4MfcA/jjmr14f8F2bLtxBW4dchMGhvSEd3fr5f2rAZoWRUREbBd17kokLS1tvre3lHurDVA65SkQMygoaP9NN93kKh73Wsm+fftC5s+fHz1+/Pjo9evXR4uftyoZGRneer2+xQBSinSnDA70mgjLWSIv+fNIYxBuS7wRj89Zj9Mrn8YvWz8AtleyFRaq18Y6U/4RNJqok5WiPqsUDZllqMuULSfRGpA6LOvg8shKhKUcReUUHxyyEvDUHxLxCIqkJJGWIP7OTGLSOZTnNROl4r06yU8iL4+bLRHzfQmkK39Xvma71iBZYYc4ZMuVXZvluJbjS1aHdA3Wz/gyYLZiFNYj+8z6/Pwe+HVeMFnQbFBQPG+yisjFUJ91GA3ZxWjMLgVMVUBuFXeCF0oD4s5THNurUJ9XjnPZH+HvD7yKIysfw2sLclAw8S7cmTwNadHJ6OEXAg87K3s8jZJkMZF/ysZ3LhdEEJShMyYm5lBlZeVlhwzYk4kTJ0709vb+CxGQeG5bIOJ0d3f/MTo6eo1ym0unFT8/v9fkBy3eLIPE0tTIDJTRgaWfsf6uq6Yboo2huLHvMKwfMx/PTl+P8qW/wWdrX8a/TR+gtqAMKDzK/QdEZtQJC08ABdW8Y+YdQ2NeORpySlFnKkG95BglMOtCmhqdJ3KiDs9GYo4aU6k5E6RN4mkjmhGcNOVs9nsrq0yaCjIrik9X5embPD1plO6hnt1TCRpyy9BIyK/gPpUCshJIOY/xZ0HPZPtJy/OhZ5NPn1dy5B0BcmnKU4GG3FJ2vPqcUvPxCXWUHZNA109ELiWfu1zQcRhoVU0CayPpvugzajd+b+Xs2vg1HpGum+6xmg9gdE90b2QRFZ2W7vUYmgqOoragAr/kHcb3m97F3+57GcfvfhoHFj2I52duwbYbl2Nt6lzcMnAcRkYlIs43HP4uBjiLfdYGiKDkbKByP6b86y2VlbcHpeUig/w1QUFBv0RHRz85ZcqUm0Q9a0/Jz883JCcnbwoODv6UNiPTLInCCojEyCdE10Lw8/P7MSAgoCA1NfWSo9k7rERERMxvKUGYOfpdGo1Yw7P/FQ1Go5QNApPh5eqJ2IBwDA9PwOzeY7FyxGzkpN2JJ2auxxsL81F6zyP4ePUe/O3+V/Ddxt/j58yPUJ9bjqbcI9wPQcpMPrPtkrN052lOeGTF7SDyow5/XFKC4xyFpPwK0P9tgfI35P8oouNVW7DjOPeJ7DrBz72DruM0sOs0S+jG/HrbTkrEQ1OVY2z/WVPeETTklqM2twz/2fohzm4+gH89sA9frH0N/7fyeRxf+QzKVj6J/UsfxMvzs7Bn5ga8eEsW3lpUiA9X7EblyidxcuVz+MPKvfjr2lfwj3Vv4J/r9uHfWw7gpy0H8EvWIdTnVbDn1pDLibCJgh5lsGdAz0WyWC4V5kGlik3D2FQs7ygac/k56dznsorxny0f4sct7+Mf69/AF+vewB9WPY9Tq55D1cqnUHzXQ3j7jkLsnbsVD8+4H/k3rsDW0bdj9ZAZWNBvAib3GIGU8AT0DY5CmI8vvFzdoW2hinJz0KBKBGRxYch9lg+ylA2UR6Zr6JgOnKzkRJWXAyIFg8HwS1hY2P6UlJSlu3btChf162oKWUwzZ87sc9NNN01PS0vbHBUVtTkmJmbz8OHDN6ekpIx+9dVX/cXfdHpZvnx5vIeHh90d4dTo8iqJbG3J1W0t0b58yZeXOKIOxv+/lGhgnYMzfJw9EO7hhzifUPQPjMGIiH4YH5+EWf1H4/bBaVg+YhrWjJ6NLTcuREbaHdgx6V7smrgSD01ajWdnbcbe9C3YOysDL8zMxLu3bcd7C3fivQU7OG5vG96Xvr9/4U68OicHe2dk4PmZGdg7cwv2pm/FYzevxe4J9+LBiatQNOkeZKXdgS0TFmDTjQux+obZuGv4NCwddjPmJKSy657YaxhSowdiRGRfJAbGICEgBrHGEEQZAhGk84Kvix56B2c4tzLS07PsrtHCzcEZRmd3BLgaEKwzIsYrCDGGIPT0CUNiUCx7boOD4zAyZgBGxwxAKiF6AKb2GYE5/VORnjD68tB/NGYlpmJiz6EYFTUAo6IHIjVmEIaE9Wbn7B8Ui3ifcMQYghFlCECAqyf8XD2hd3SBq0O3S+oL1iBSsaQhdnCU62dyMuLbZOT/pb4nvU/9lgZY6peMoIi4WN43xUBsdT7boGOTJaPX68/ExcW9l5KScufKlSuvKUmpQrsfg4KOiyauChXXO0gnaPZBmTFDQkL+OHDgwN+NHj365t27d+tFHVLlGkpycvKS1uIlVKi4HkAERVthPDw8/hQcHPzkwIEDl86ZM6e/qDOq/MoSGxv7QXtG06pQ0RFgy0EugwZpclRTxoOgoKC/RkVFPTlo0KAlqampiaJ+qNLB5Ntvv9XFx8evDA4O/qIte5FUqOhMIMuJQH1br9d/HhgY+E6/fv12JSUlTczIyEi0yg6gSucQAJ6TJ0+eGRQU9Ly7u/sFcV+QChUdGWxRyNGROceNRmOjr6/vlwEBAftiYmJ2R0ZGTpwxY0b/LhGPpIq1pKWl9UhMTHwsICCgRvRxyRaYaompaE/Y6k+23iNSIpAbw93dvd7d3f1McHDwEaPR+OjgwYM3xsfHj83IyEhorRS7Kl1QioqK4vr06bMlICDgIs35ibxEy8tWp1Kh4lKh7EcyKREoQLJbt25n/fz8vgoPDy8LCgoih/i6qKiotEWLFvXdvXu3s9hvVbnOJTs7O97Pz29SQkLCdjc3tz2BgYG0y/pbKe/0t5SGVY68VXZA6nAtOT+7AuT7U96v+B0V1pCfE1UWltL4fhsSEvJtUFBQsbe3956hQ4fucHR0nDR79uxJy5Yt86VafWK/VEWVNgsAt/j4eDeNRuO2fPnyoXPnzp0SHh4+RaPRMAwfPtyUlpa2t2/fvnvDw8P36vX6vRqNphmCgoIqe/Xq9UNsbOwPcXFxPwQEBPzg5eX1g9FoZPD29v5Bp9P9oNFo2h2Ojo7NzkWQ/4+KimLXI19XVFTUZ+K1y/D392f317Nnz71jx47dGxwcvNfX1/dQUFAQOw8pI+0xE0lNCVGZRaW+FhCvpa3XaOu7MsjZbTQaaSA7p9Vqf4iOjv7B19f3Q3d3972DBg162sPDY1bPnj2nLFiwYAT1o++//576kyqqdFxpamrSy3jvvff0GRkZegrQkzFhwgQK1mt3eHh4WJ1LhvKaJFzytKOqqoqdZ+HChcOHDh06g+pRRkdHr0hNTX0pMjLypW7dur2k0WgYIiMjz8TExJz19vY+azAYzjo6Op7VaDTN4Ojo+F/asU8E4OXlxf7KoP91Oh2zVsjprAS9Rytkyu8rQcckQhXPJ8LT0/Os0Wg86+XldTY8PPxsjx49zsbHx58NDAysku+DEBYW9tLQoUOfoPs1Go0zFi5cSIiMjIxkz1J8Tqqo0pL8P14V4TWucPvoAAAAAElFTkSuQmCC) center / contain no-repeat; }
 @keyframes bounce { to { transform: translateY(-12px); } }
 
+/* マイページ */
+.mkid { background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 14px; box-shadow: 0 3px 0 var(--line), 0 8px 24px rgba(180, 120, 60, .08); }
+.mkid .top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.mkid .av { width: 48px; height: 48px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 21px; }
+.mkid .nm { font-weight: 900; font-size: 19px; line-height: 1.3; }
+.mkid .cl { color: var(--muted); font-size: 14px; }
+.st { display: flex; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 15px; }
+.st .k { flex: none; width: 6.5em; color: var(--muted); font-weight: 700; }
+.st .v { flex: 1; }
+.st .v.yet { color: #B9A797; }
+.st .v.ok::before { content: "✓ "; color: var(--mint); font-weight: 900; }
+.who { background: var(--orange-soft); border-radius: 14px; padding: 10px 14px; font-weight: 900; font-size: 18px; margin-top: 6px; }
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 4px 0 26px; }
 footer svg { width: 100%; height: 34px; display: block; }
 
@@ -199,17 +212,103 @@ footer svg { width: 100%; height: 34px; display: block; }
       <input id="pZip" type="tel" inputmode="numeric" autocomplete="postal-code" placeholder="例：123-4567">
       <label class="f" for="pAddr">住所<span class="req">必須</span></label>
       <input id="pAddr" type="text" autocomplete="street-address" placeholder="町名・番地・建物の名前まで">
-      <label class="f">写真の同意<span class="req">必須</span></label>
-      <p class="muted" id="photoText" style="margin:0"></p>
-      <div id="photoOpts"></div>
-      <label class="f">園を何で知りましたか<span class="opt">なくてもよい</span></label>
-      <div id="howOpts"></div>
-      <input id="howOther" type="text" class="hidden" placeholder="どこで知ったか書いてください" style="margin-top:8px">
+      <div id="photoBlock">
+        <label class="f">写真の同意<span class="req">必須</span></label>
+        <p class="muted" id="photoText" style="margin:0"></p>
+        <div id="photoOpts"></div>
+      </div>
+      <div id="howBlock">
+        <label class="f">園を何で知りましたか<span class="opt">なくてもよい</span></label>
+        <div id="howOpts"></div>
+        <input id="howOther" type="text" class="hidden" placeholder="どこで知ったか書いてください" style="margin-top:8px">
+      </div>
       <input id="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <div id="regErr" class="err hidden"></div>
       <button class="btn main" id="regBtn">登録して受付する</button>
     </div>
     <button class="link" id="regBack">もどる</button>
+  </section>
+
+  <!-- マイページ：その家の子と、申し込みの様子 -->
+  <section id="vHome" class="hidden">
+    <div class="card welcome">
+      <div class="kfull hippo-big" role="img" aria-label="かばちゃん"></div>
+      <h2>マイページ</h2>
+      <p class="muted">入園説明会の申し込みや、入園希望届の提出ができます。</p>
+    </div>
+    <div id="homeKids"></div>
+    <div id="homeBtns"></div>
+    <button class="link" id="homeReset">ちがうお子さんが出ているときは、こちら</button>
+  </section>
+
+  <!-- マイページ：このスマホでは初めて -->
+  <section id="vLogin" class="hidden">
+    <div class="card welcome">
+      <div class="kfull hippo-big" role="img" aria-label="かばちゃん"></div>
+      <h2>マイページ</h2>
+      <p class="muted">入園説明会の申し込みや、入園希望届の提出ができます。</p>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-search"/></svg>前に登録したことがある方</h2>
+      <p class="muted">子育て支援や入園説明会で登録したメールアドレスを入れてください。マイページを開くリンクをお送りします。</p>
+      <label class="f" for="loginMail">メールアドレス</label>
+      <input id="loginMail" type="email" autocomplete="email" inputmode="email" placeholder="例：hanako@example.com">
+      <div id="loginErr" class="err hidden"></div>
+      <button class="btn main" id="loginBtn">リンクを送る</button>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-balloon"/></svg>はじめての方</h2>
+      <div id="newBtns"></div>
+    </div>
+  </section>
+
+  <!-- 入園説明会の申し込み -->
+  <section id="vSetsu" class="hidden">
+    <div class="card">
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-sun"/></svg>入園説明会の申し込み</h2>
+      <div id="setsuWho"></div>
+      <label class="f">希望する日にち<span class="req">必須</span></label>
+      <div id="sessOpts"></div>
+      <label class="f">ご家族・兄姉に、卒園生や在園生はいらっしゃいますか？<span class="req">必須</span></label>
+      <div id="famOpts"></div>
+      <label class="f" for="setsuQ">説明会で聞いておきたいこと<span class="opt">なくてもよい</span></label>
+      <textarea id="setsuQ" rows="3"></textarea>
+      <label class="f">この申し込みをどこで知りましたか<span class="opt">なくてもよい</span></label>
+      <div id="setsuHowOpts"></div>
+      <input id="setsuHowOther" type="text" class="hidden" placeholder="どこで知ったか書いてください" style="margin-top:8px">
+      <div id="setsuErr" class="err hidden"></div>
+      <button class="btn main" id="setsuBtn">申し込む</button>
+    </div>
+    <button class="link stageBack">もどる</button>
+  </section>
+
+  <!-- 入園希望届 -->
+  <section id="vKibou" class="hidden">
+    <div class="card">
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-house"/></svg>入園希望届</h2>
+      <div id="kibouWho"></div>
+      <label class="f">希望する学年<span class="req">必須</span></label>
+      <div id="gradeOpts"></div>
+      <label class="f">蒲幼稚園への入園について、今のお考えをお聞かせください<span class="req">必須</span></label>
+      <div id="thoughtOpts"></div>
+      <label class="f">入園するまでに、引っ越しや転勤の可能性はありますか？<span class="req">必須</span></label>
+      <div id="moveOpts" class="row2"></div>
+      <div id="ngBox">
+        <label class="f">事前面談の、都合が悪い日<span class="req">必須</span></label>
+        <p class="muted" style="margin:0">面談はどの日も午前中です。都合が悪い日に ✓ をつけてください。日にちは、園で調整してメールでお知らせします。</p>
+        <div id="ngOpts"></div>
+      </div>
+      <p id="ngNone" class="note hidden" style="margin-top:14px">事前面談の日にちは、あとで園からご相談します。</p>
+      <label class="f" for="mendanQ">事前面談について、ご質問などがあればお書きください<span class="opt">なくてもよい</span></label>
+      <textarea id="mendanQ" rows="3"></textarea>
+      <label class="f" for="zaienIn">在園児がいる方は、名前とクラスを教えてください<span class="opt">なくてもよい</span></label>
+      <input id="zaienIn" type="text" placeholder="例：蒲 一郎（さくら組）">
+      <label class="f" for="sotsuenIn">ご家族に卒園生がいる方は、お名前と続柄または学年を教えてください<span class="opt">なくてもよい</span></label>
+      <input id="sotsuenIn" type="text" placeholder="例：蒲 花子（母）">
+      <div id="kibouErr" class="err hidden"></div>
+      <button class="btn main" id="kibouBtn">提出する</button>
+    </div>
+    <button class="link stageBack">もどる</button>
   </section>
 
   <!-- 前に登録した：子どもを探す -->
@@ -243,6 +342,7 @@ footer svg { width: 100%; height: 34px; display: block; }
       <button class="btn main" id="checkinBtn">来ました！</button>
     </div>
     <button class="btn sub" id="addSib">＋ きょうだいを新しく登録する</button>
+    <a class="btn sub" href="?mypage">マイページ（入園説明会・入園希望届）</a>
     <button class="link" id="resetBtn">ちがうお子さんが出ているときは、こちら</button>
   </section>
 
@@ -283,8 +383,14 @@ var params = new URLSearchParams(location.search);
 var DEMO = params.has('demo');
 // ?touroku＝ホームページからの登録（登録だけ。受付はしない）
 var TOUROKU = params.has('touroku');
-var K = TOUROKU ? '' : (params.get('k') || stored(CODE_KEY));
-if (params.get('k') && !TOUROKU) store(CODE_KEY, params.get('k'));
+// ?mypage＝保護者のマイページ（説明会・希望届）。メールのリンク（&login=印）からも開く
+var MYPAGE = params.has('mypage') || params.has('login');
+var K = (TOUROKU || MYPAGE) ? '' : (params.get('k') || stored(CODE_KEY));
+if (params.get('k') && !TOUROKU && !MYPAGE) store(CODE_KEY, params.get('k'));
+if (/^[0-9a-f]{32}$/.test(params.get('login') || '')) {
+  store(TOKEN_KEY, params.get('login'));
+  try { history.replaceState(null, '', location.pathname + '?mypage' + (params.has('demo') ? '&demo' : '')); } catch (e) { /* そのままでも動く */ }
+}
 var token = stored(TOKEN_KEY);
 
 // 登録の「写真の同意」（文や選択肢を変えるときはここ）
@@ -299,8 +405,23 @@ var AV_COLORS = ['#F28C4A', '#6CC3A0', '#F08FA1', '#7FB6E0', '#E8B23A'];
 // ===== 見本 =====
 var demoPointsOn = !params.has('nopoint');
 var demoKids = [{ id: 'N0006', name: 'こばやし けん', cls: '1歳児', today: '', points: 9 }, { id: 'N0007', name: 'こばやし そら', cls: '0歳児', today: '', points: 3 }];
+var demoMp = [{ id: 'N0006', name: 'こばやし けん', cls: '2歳児', shienNo: '12', setsuDay: '', kibou: false, mendan: '', needHow: false },
+  { id: 'N0007', name: 'こばやし そら', cls: '0歳児', shienNo: '15', setsuDay: '', kibou: false, mendan: '', needHow: false }];
+var demoClosed = params.has('closed');
+function demoStage(body, apply) {
+  var kids = body.base ? [{ id: 'N0950', name: body.base.kids[0].kanji, cls: '', shienNo: '', setsuDay: '', kibou: false, mendan: '', needHow: true }] : demoMp.filter(function (c) { return body.ids.indexOf(c.id) >= 0; });
+  if (body.base) demoMp = body.token === 'demo' ? demoMp.concat(kids) : kids;
+  kids.forEach(apply);
+  return { token: 'demo', children: demoMp, done: kids.map(function (c) { return c.id; }), mail: 'sent' };
+}
 function demoCall(action, body) {
   if (action === 'shienInfo') return { howKnow: HOW_OPTS };
+  if (action === 'shienMypage') return { setsuOpen: !demoClosed, kibouOpen: !demoClosed, howKnow: HOW_OPTS, noToken: body.token !== 'demo', children: body.token === 'demo' ? demoMp : [],
+    sessions: ['第１回 ５月１６日（土） ９：００~１０：３０（対象：３歳児入園希望者）', '第２回 ５月２５日（月） １０：００~１１：３０（対象：３歳児入園希望者）', '第３回 ６月６日（土） ９：００~１０：３０（対象：満３歳児入園希望者）'],
+    mendanDays: ['7月13日（月）', '7月14日（火）', '7月15日（水）', '7月16日（木）'] };
+  if (action === 'shienLogin') return { sent: true };
+  if (action === 'shienSetsu') return demoStage(body, function (c) { c.setsuDay = body.session; });
+  if (action === 'shienKibou') return demoStage(body, function (c) { c.kibou = true; });
   if (action === 'shienFind') return body.tel.replace(/\D/g, '') === '09000001111' ? { found: true, token: 'demo', children: demoKids, pointsOn: demoPointsOn } : { found: false };
   if (action === 'shienRegister') {
     var d0 = new Date(), t0 = ('0' + d0.getHours()).slice(-2) + ':' + ('0' + d0.getMinutes()).slice(-2);
@@ -334,7 +455,7 @@ function call(action, body, quiet) {
 function busy(on) { $('busy').classList.toggle('hidden', !on); }
 
 function show(id) {
-  ['vMsg', 'vStart', 'vReg', 'vFind', 'vPick', 'vDone'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
+  ['vMsg', 'vStart', 'vReg', 'vFind', 'vPick', 'vDone', 'vHome', 'vLogin', 'vSetsu', 'vKibou'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
   window.scrollTo(0, 0);
 }
 function message(title, text) { $('msgTitle').textContent = title; $('msgText').textContent = text; show('vMsg'); }
@@ -378,7 +499,7 @@ function numberKids() {
     b.querySelector('.kt').textContent = boxes.length > 1 ? (i + 1) + '人目のお子さん' : 'お子さん';
     b.querySelector('.rm').classList.toggle('hidden', boxes.length < 2);
   });
-  $('addKid').classList.toggle('hidden', boxes.length >= 5);
+  $('addKid').classList.toggle('hidden', boxes.length >= 5 || regPurpose !== 'shien');
 }
 $('addKid').onclick = function () { var b = kidForm(); b.querySelector('.k-kanji').focus(); };
 
@@ -394,14 +515,21 @@ $('howOpts').addEventListener('change', function () {
 });
 
 // sib = すでに登録しているスマホから、きょうだいを足すとき
-function showReg(sib) {
+// purpose = 'shien'（子育て支援の登録）／'setsu'・'kibou'（はじめての家が説明会・希望届の前に入れる基本のこと）
+var regPurpose = 'shien';
+function showReg(sib, purpose) {
   regSib = sib;
+  regPurpose = purpose || 'shien';
+  var stage = regPurpose !== 'shien';
   $('kidForms').innerHTML = ''; kidSeq = 0; kidForm();
   $('regTitle').textContent = sib ? 'きょうだいのこと' : 'お子さんのこと';
-  $('regLead').textContent = TOUROKU ? 'はじめまして！ かばようちえんの子育て支援へようこそ。お子さんと保護者のことを教えてください。登録できたら、確認のメールをお送りします。'
+  $('regLead').textContent = stage ? 'はじめまして！ まず、お子さんと保護者のことを教えてください。次の画面で、' + (regPurpose === 'setsu' ? '説明会の日にちを選びます。' : '希望届の内容を入れます。')
+    : TOUROKU ? 'はじめまして！ かばようちえんの子育て支援へようこそ。お子さんと保護者のことを教えてください。登録できたら、確認のメールをお送りします。'
     : sib ? '新しく来たお子さんのことを教えてください。保護者のことも、もう一度入れてください。送ると、今日の受付も済みます。'
     : 'はじめまして！ お子さんと保護者のことを教えてください。送ると、今日の受付も済みます。';
-  $('regBtn').textContent = TOUROKU ? '登録する' : '登録して受付する';
+  $('regBtn').textContent = stage ? '次へ' : TOUROKU ? '登録する' : '登録して受付する';
+  $('photoBlock').classList.toggle('hidden', stage);
+  $('howBlock').classList.toggle('hidden', stage);
   $('regBack').classList.toggle('hidden', TOUROKU);
   $('regErr').classList.add('hidden');
   show('vReg');
@@ -411,7 +539,7 @@ function showReg(sib) {
     }).catch(function () { /* 読めなければ、はじめの選択肢のまま */ });
   }
 }
-$('regBack').onclick = function () { if (regSib) showPick(lastKids); else showStart(); };
+$('regBack').onclick = function () { if (regPurpose !== 'shien') showLogin(); else if (regSib) showPick(lastKids); else showStart(); };
 
 // 名前のスペース：全角・半角・いくつ続いても、半角スペース1つにそろえる
 function normName(v) { return String(v || '').replace(/[\s　]+/g, ' ').trim(); }
@@ -457,6 +585,13 @@ $('regBtn').onclick = function () {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parent.email)) return regErr('メールアドレスを確かめてください（@ のあとまで入っているか）。');
   if (parent.zip.replace(/[^０-９0-9]/g, '').length !== 7) return regErr('郵便番号を7けたで入れてください。');
   if (!parent.addr) return regErr('住所を入れてください。');
+  if (regPurpose !== 'shien') {
+    // 説明会・希望届の前の基本のこと：ここでは送らず、次の画面でいっしょに送る
+    delete parent.photo; delete parent.howKnow;
+    pendingBase = { parent: parent, kids: kids.slice(0, 1) };
+    if (regPurpose === 'setsu') showSetsu(); else showKibou();
+    return;
+  }
   if (!parent.photo) return regErr('写真の同意を選んでください。');
   call('shienRegister', { parent: parent, kids: kids, token: (regSib || TOUROKU) ? token : '', website: $('website').value }).then(function (r) {
     token = r.token; store(TOKEN_KEY, token);
@@ -562,11 +697,181 @@ function showDone(r, registered) {
   $('regNote').classList.toggle('hidden', !registered);
   $('doneBye').innerHTML = TOUROKU ? 'お会いできるのを、楽しみにしています！' : 'きょうも来てくれて、ありがとう！<br>ゆっくり遊んでいってね。';
   $('backBtn').classList.toggle('hidden', TOUROKU);
+  $('backBtn').textContent = '受付の画面にもどる';
+  doneBack = null;
   show('vDone');
   confetti();
 }
+
+// ===== マイページ =====
+var mp = { children: [], sessions: [], mendanDays: [], howKnow: HOW_OPTS };
+var pendingBase = null; // はじめての家の基本のこと（説明会・希望届といっしょに送る）
+var FAMILY_OPTS = ['いない', '在園生がいる', '卒園生がいる', '卒園生がいるが年月が経っている'];
+var GRADE_OPTS = ['満３歳児', '３歳児', '４歳児', '５歳児'];
+var THOUGHT_OPTS = ['必ず入園したい', 'できれば入園したい', '他園と迷っている'];
+
+function loadMypage() {
+  call('shienMypage', { token: token }).then(function (r) {
+    mp = r;
+    if (r.noToken) showLogin(); else showHome();
+  }).catch(function (e) { message('マイページを開けませんでした', e.message); });
+}
+function stageButtons(newFamily) {
+  var h = '';
+  if (mp.setsuOpen) h += '<button class="btn main" data-stage="setsu">入園説明会に申し込む</button>';
+  if (mp.kibouOpen) h += '<button class="btn ' + (mp.setsuOpen ? 'sub' : 'main') + '" data-stage="kibou">入園希望届を出す</button>';
+  if (!h) h = '<p class="note" style="margin:0">入園説明会・入園希望届の受付は、毎年5月ごろに始まります。始まったら、ここから申し込めます。</p>';
+  return (newFamily && h.indexOf('data-stage') >= 0 ? '<p class="muted" style="margin:0">はじめに、お子さんと保護者のことを入れてから申し込みます。</p>' : '') + h;
+}
+function showHome() {
+  pendingBase = null;
+  $('homeKids').innerHTML = mp.children.map(function (c, i) {
+    var row = function (k, v, ok) { return '<div class="st"><span class="k">' + k + '</span><span class="v ' + (ok ? 'ok' : 'yet') + '">' + esc(v) + '</span></div>'; };
+    return '<div class="mkid"><div class="top"><div class="av" style="background:' + AV_COLORS[i % AV_COLORS.length] + '">' + esc(initial(c.name)) + '</div>' +
+      '<div><div class="nm">' + esc(c.name) + '</div><div class="cl">' + esc(c.cls) + '</div></div></div>' +
+      (c.shienNo ? row('子育て支援', '登録済み（登録番号 ' + c.shienNo + '番）', true) : '') +
+      row('入園説明会', c.setsuDay || 'まだ申し込んでいません', !!c.setsuDay) +
+      row('入園希望届', c.kibou ? '提出済み' : 'まだ出していません', c.kibou) +
+      (c.kibou ? row('事前面談', c.mendan || '日にちを調整しています。決まったらメールでお知らせします', !!c.mendan) : '') + '</div>';
+  }).join('');
+  $('homeBtns').innerHTML = stageButtons(false);
+  show('vHome');
+}
+function showLogin() {
+  pendingBase = null;
+  $('loginErr').classList.add('hidden');
+  $('newBtns').innerHTML = stageButtons(true);
+  show('vLogin');
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-stage]');
+  if (!b) return;
+  var kind = b.getAttribute('data-stage');
+  if (!mp.children.length) showReg(false, kind); // はじめての家は、先に基本のこと
+  else if (kind === 'setsu') showSetsu(); else showKibou();
+});
+$('homeReset').onclick = function () {
+  if (!confirm('このスマホに覚えているお子さんを消して、はじめからにしますか？')) return;
+  token = ''; store(TOKEN_KEY, null); mp.children = []; showLogin();
+};
+$('loginBtn').onclick = function () {
+  var m = $('loginMail').value.trim();
+  $('loginErr').classList.add('hidden');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { $('loginErr').textContent = 'メールアドレスを確かめてください。'; $('loginErr').classList.remove('hidden'); return; }
+  call('shienLogin', { email: m }).then(function () {
+    message('メールを送りました', 'このメールアドレスで登録があれば、マイページを開くリンクが届きます。届いたメールのリンクを押してください。届かないときは、迷惑メールのフォルダも見てください。');
+  }).catch(function (e) { $('loginErr').textContent = e.message; $('loginErr').classList.remove('hidden'); });
+};
+[].forEach.call(document.querySelectorAll('.stageBack'), function (b) {
+  b.onclick = function () { if (pendingBase) show('vReg'); else showHome(); }; // 入れた基本のことは消さずにもどる
+});
+
+// 申し込む子：はじめての家は入れた子、そうでなければスマホの子から選ぶ
+function whoHtml(name) {
+  if (pendingBase) return '<div class="who">' + esc(pendingBase.kids[0].kanji) + '</div>';
+  if (mp.children.length === 1) return '<div class="who">' + esc(mp.children[0].name) + '</div>';
+  return '<label class="f">どのお子さんですか？<span class="req">必須</span></label>' + mp.children.map(function (c, i) {
+    return '<label class="choice"><input type="radio" name="' + name + '" value="' + esc(c.id) + '"' + (i === 0 ? ' checked' : '') + '>' + esc(c.name) + '</label>';
+  }).join('');
+}
+function pickedIds(name) {
+  if (pendingBase) return [];
+  if (mp.children.length === 1) return [mp.children[0].id];
+  var r = document.querySelector('input[name=' + name + ']:checked');
+  return r ? [r.value] : [];
+}
+function checked(name) { return (document.querySelector('input[name=' + name + ']:checked') || {}).value || ''; }
+function stageBody(name) {
+  var b = { token: token, website: $('website').value };
+  if (pendingBase) b.base = pendingBase; else b.ids = pickedIds(name);
+  return b;
+}
+function stageDone(r, kind) {
+  token = r.token; store(TOKEN_KEY, token);
+  mp.children = r.children;
+  pendingBase = null;
+  var byId = {};
+  r.children.forEach(function (c) { byId[c.id] = c; });
+  $('doneList').innerHTML = r.done.map(function (id) { return '<li>' + esc((byId[id] || {}).name || '') + '</li>'; }).join('');
+  $('doneTitle').textContent = kind === 'setsu' ? '申し込みました！' : '提出しました！';
+  $('doneTime').textContent = kind === 'setsu' ? '入園説明会' : '入園希望届';
+  $('stamps').innerHTML = '';
+  $('regNote').textContent = (r.mail === 'sent' ? '確認のメールをお送りしました。届かないときは、迷惑メールのフォルダも見てください。' : '') +
+    (kind === 'setsu' ? '' : '事前面談の日にちは、園で調整してからメールでお知らせします。');
+  $('regNote').classList.toggle('hidden', !$('regNote').textContent);
+  $('doneBye').innerHTML = kind === 'setsu' ? '当日、お会いできるのを楽しみにしています！' : 'ありがとうございました！';
+  $('backBtn').classList.remove('hidden');
+  $('backBtn').textContent = 'マイページにもどる';
+  doneBack = showHome;
+  show('vDone');
+  confetti();
+}
+
+function showSetsu() {
+  $('setsuWho').innerHTML = whoHtml('setsuKid');
+  $('sessOpts').innerHTML = radios('sess', mp.sessions);
+  $('famOpts').innerHTML = radios('fam', FAMILY_OPTS);
+  $('setsuHowOpts').innerHTML = radios('show', (mp.howKnow || HOW_OPTS).concat(['その他']));
+  $('setsuHowOther').classList.add('hidden');
+  $('setsuQ').value = '';
+  $('setsuErr').classList.add('hidden');
+  show('vSetsu');
+}
+$('setsuHowOpts').addEventListener('change', function () { $('setsuHowOther').classList.toggle('hidden', checked('show') !== 'その他'); });
+$('setsuBtn').onclick = function () {
+  var err = function (t) { $('setsuErr').textContent = t; $('setsuErr').classList.remove('hidden'); };
+  $('setsuErr').classList.add('hidden');
+  var b = stageBody('setsuKid');
+  if (!pendingBase && !b.ids.length) return err('お子さんを選んでください。');
+  b.session = checked('sess'); b.family = checked('fam'); b.question = $('setsuQ').value.trim();
+  var how = checked('show');
+  if (how === 'その他') how = $('setsuHowOther').value.trim() ? 'その他：' + $('setsuHowOther').value.trim() : 'その他';
+  b.howKnow = how;
+  if (!b.session) return err('希望する日にちを選んでください。');
+  if (!b.family) return err('卒園生や在園生がいらっしゃるかを選んでください。');
+  call('shienSetsu', b).then(function (r) { stageDone(r, 'setsu'); }).catch(function (e) { err(e.message); });
+};
+
+function showKibou() {
+  $('kibouWho').innerHTML = whoHtml('kibouKid');
+  $('gradeOpts').innerHTML = radios('grade', GRADE_OPTS);
+  $('thoughtOpts').innerHTML = radios('thought', THOUGHT_OPTS);
+  $('moveOpts').innerHTML = radios('move', ['あり', 'なし']);
+  var days = mp.mendanDays || [];
+  $('ngOpts').innerHTML = days.map(function (d) { return '<label class="choice"><input type="checkbox" name="ng" value="' + esc(d) + '">' + esc(d) + '</label>'; }).join('') +
+    '<label class="choice"><input type="checkbox" id="noNg">都合の悪い日はない（どの日でも大丈夫）</label>';
+  $('ngBox').classList.toggle('hidden', !days.length);
+  $('ngNone').classList.toggle('hidden', !!days.length);
+  $('mendanQ').value = ''; $('zaienIn').value = ''; $('sotsuenIn').value = '';
+  $('kibouErr').classList.add('hidden');
+  show('vKibou');
+}
+// 答えを直したら、前のエラーの文は消す
+$('vSetsu').addEventListener('change', function () { $('setsuErr').classList.add('hidden'); });
+$('vKibou').addEventListener('change', function () { $('kibouErr').classList.add('hidden'); });
+// 「都合の悪い日はない」と日にちは、どちらか一方
+$('ngOpts').addEventListener('change', function (e) {
+  if (e.target.id === 'noNg' && e.target.checked) [].forEach.call(document.querySelectorAll('input[name=ng]'), function (x) { x.checked = false; });
+  else if (e.target.name === 'ng' && e.target.checked) $('noNg').checked = false;
+});
+$('kibouBtn').onclick = function () {
+  var err = function (t) { $('kibouErr').textContent = t; $('kibouErr').classList.remove('hidden'); };
+  $('kibouErr').classList.add('hidden');
+  var b = stageBody('kibouKid');
+  if (!pendingBase && !b.ids.length) return err('お子さんを選んでください。');
+  b.grade = checked('grade'); b.thought = checked('thought'); b.move = checked('move');
+  b.ngDays = [].map.call(document.querySelectorAll('input[name=ng]:checked'), function (x) { return x.value; });
+  b.noNg = !!($('noNg') && $('noNg').checked);
+  b.mendanQ = $('mendanQ').value.trim(); b.zaien = $('zaienIn').value.trim(); b.sotsuen = $('sotsuenIn').value.trim();
+  if (!b.grade) return err('希望する学年を選んでください。');
+  if (!b.thought) return err('入園についてのお考えを選んでください。');
+  if (!b.move) return err('引っ越しや転勤の可能性を選んでください。');
+  if ((mp.mendanDays || []).length && !b.ngDays.length && !b.noNg) return err('事前面談の都合が悪い日に ✓ をつけてください（ないときは「都合の悪い日はない」）。');
+  call('shienKibou', b).then(function (r) { stageDone(r, 'kibou'); }).catch(function (e) { err(e.message); });
+};
 var lastKids = [];
-$('backBtn').onclick = function () { showPick(lastKids); };
+var doneBack = null; // 「もどる」の行き先（マイページから来たときはマイページへ）
+$('backBtn').onclick = function () { if (doneBack) doneBack(); else showPick(lastKids); };
 $('addSib').onclick = function () { showReg(true); };
 $('resetBtn').onclick = function () {
   if (!confirm('このスマホに覚えているお子さんを消して、はじめから探し直しますか？')) return;
@@ -589,7 +894,12 @@ $('photoOpts').innerHTML = radios('photo', PHOTO_OPTS);
 setHow(HOW_OPTS);
 if (DEMO) { $('demoBar').classList.remove('hidden'); if (!TOUROKU) K = K || 'demo'; }
 
-if (TOUROKU) {
+if (MYPAGE) {
+  document.title = 'マイページ｜蒲幼稚園';
+  $('hTitle').textContent = 'マイページ';
+  $('today').textContent = '入園説明会・入園希望届';
+  loadMypage();
+} else if (TOUROKU) {
   document.title = '子育て支援の登録｜蒲幼稚園';
   $('hTitle').textContent = '子育て支援の登録';
   $('today').textContent = 'いっしょに遊ぼうね';
