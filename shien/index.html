@@ -112,17 +112,15 @@ input[type=date], input[type=tel], input[type=text], input[type=email] { width: 
     <div class="card">
       <h2>前に登録したことがある方</h2>
       <p class="muted">登録したときの内容で、お子さんを探します。2回目からは、ボタンを押すだけで受付できます。</p>
-      <label class="f" for="birth">お子さんの生年月日</label>
-      <input id="birth" type="date">
       <label class="f" for="tel">登録したときの電話番号</label>
       <input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="例：090-1234-5678">
-      <p class="muted" style="margin-top:6px">きょうだいがいる方は、どなたか1人の生年月日でかまいません。</p>
+      <p class="muted" style="margin-top:6px">きょうだいがいる方は、同じ電話番号のお子さんがみんな出ます。</p>
       <div id="findErr" class="err hidden"></div>
       <button class="btn main" id="findBtn">さがす</button>
     </div>
     <div id="notFound" class="card hidden">
       <h2>見つかりませんでした</h2>
-      <p>生年月日と電話番号が、登録したときと同じか確かめてください。</p>
+      <p>電話番号が、登録したときと同じか確かめてください。</p>
       <p class="muted">まだ登録していない方は、ここで登録できます。</p>
       <button class="btn main" id="findToReg">登録して受付する</button>
     </div>
@@ -334,11 +332,10 @@ $('regBtn').onclick = function () {
   }).catch(function (e) { regErr(e.message); });
 };
 $('findBtn').onclick = function () {
-  var birth = $('birth').value, tel = $('tel').value;
+  var tel = $('tel').value;
   $('findErr').classList.add('hidden'); $('notFound').classList.add('hidden');
-  if (!birth) return findErr('お子さんの生年月日を入れてください。');
-  if (tel.replace(/\D/g, '').length < 10 && tel.replace(/[^０-９0-9]/g, '').length < 10) return findErr('電話番号を、市外局番から全部入れてください。');
-  call('shienFind', { birth: birth, tel: tel }).then(function (r) {
+  if (tel.replace(/[^０-９0-9]/g, '').length < 10) return findErr('電話番号を、市外局番から全部入れてください。');
+  call('shienFind', { tel: tel }).then(function (r) {
     if (!r.found) {
       $('notFound').classList.remove('hidden');
       $('notFound').scrollIntoView({ behavior: 'smooth' });
@@ -413,7 +410,6 @@ function todayIso() {
   return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
 }
 $('today').textContent = todayText();
-$('birth').max = todayIso();
 $('photoText').textContent = PHOTO_TEXT;
 $('photoOpts').innerHTML = radios('photo', PHOTO_OPTS);
 setHow(HOW_OPTS);
