@@ -173,6 +173,22 @@ main { max-width: 1180px; margin: 0 auto; padding: 14px; }
 .pic svg { width: 100%; height: 100%; display: block; }
 .pic.no { color: #6b7068; }
 .pic.part { color: #e3a043; }
+details.setg { background: #fff; border: 1px solid #dfe5d8; border-radius: 12px; margin: 0 0 10px; overflow: hidden; }
+details.setg > summary { list-style: none; cursor: pointer; padding: 14px 16px; font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+details.setg > summary::-webkit-details-marker, details.seti > summary::-webkit-details-marker { display: none; }
+details.setg > summary::before, details.seti > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; display: inline-block; }
+details.setg[open] > summary::before, details.seti[open] > summary::before { transform: rotate(90deg); }
+details.setg > summary .small { margin-left: auto; font-weight: 400; }
+details.setg[open] > summary { border-bottom: 1px solid #eef1ea; background: #f7faf4; }
+.setbody { padding: 2px 10px 6px; }
+details.seti { border-bottom: 1px solid #eef1ea; }
+details.seti:last-child { border-bottom: 0; }
+details.seti > summary { list-style: none; cursor: pointer; padding: 11px 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+details.seti > summary b { font-weight: 600; }
+details.seti > summary .pv { margin-left: auto; font-size: 13px; color: #4a5a44; max-width: 55%; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+details.seti[open] > summary .pv { display: none; }
+details.seti.changed > summary b::after { content: '　● 直しました'; color: #c26a1a; font-size: 12px; font-weight: 400; }
+.setin { padding: 0 6px 14px 22px; }
 .pointsSw { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 16px; }
 .pointsSw input { width: 22px; height: 22px; }
 .visits { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; font-size: 14px; }
@@ -2630,7 +2646,8 @@ var demoApi = {
   getSettings: function () { return demoDb.settings || (demoDb.settings = { groups: [
     { title: '名簿（Googleフォームの回答のスプレッドシート）', items: ['子育て支援の名簿', '入園説明会の名簿', '入園希望届の名簿', '来年度入園者の名簿'].map(function (l, i) { return { label: l, value: i < 3 ? 'https://docs.google.com/spreadsheets/d/見本' + i : '', value2: '', kind: 'source', note: '回答のスプレッドシートのURL' }; }) },
     { title: '子育て支援の受付', items: [{ label: 'ポイント機能（試し）', value: 'しない', kind: 'flag', note: '' }, { label: '登録の「どこで知ったか」の選択肢', value: 'ホームページ、Instagram', kind: 'text', note: '「、」で区切る' }] },
-    { title: '入園説明会・入園希望届（マイページ）', items: [{ label: '説明会の日にち', value: '第１回 ５月１６日（土）\n第２回 ５月２５日（月）', kind: 'multi', note: '1行に1回分' }, { label: '面談のメールの本文', value: '{子ども} さんの保護者様\n\n…', kind: 'multi', note: '' }] }] }); },
+    { title: '入園説明会・入園希望届（マイページ）', items: [{ label: '説明会の日にち', value: '第１回 ５月１６日（土）\n第２回 ５月２５日（月）', kind: 'multi', note: '1行に1回分' }, { label: '面談のメールの本文', value: '{子ども} さんの保護者様\n\n…', kind: 'multi', note: '' }] },
+    { title: '子育て支援のアンケート', items: [{ label: 'アンケートを自動で送る', value: 'しない', kind: 'flag', note: '' }, { label: 'アンケートを送る時刻（時）', value: '13', kind: 'text', note: '0〜23 の数字' }, { label: 'アンケートのメールの件名', value: '【かばようちえん】　アンケートにご協力ください', kind: 'text', note: '' }, { label: 'アンケートのメールの本文', value: 'こんにちは。かばようちえんの子育て支援です。\n\n　本日は「{種類}」に参加してくださり…', kind: 'multi', note: '{種類}＝その日の種類' }] }] }); },
   saveSettings: function (a) { var st = demoApi.getSettings(); a[0].forEach(function (c) { st.groups.forEach(function (g) { g.items.forEach(function (it) { if (it.label === c.label) { it.value = c.value; if (c.value2 !== undefined) it.value2 = c.value2; } }); }); }); return st; },
   noticePreview: function (a) {
     var s = {}, no = 0;
@@ -3118,7 +3135,13 @@ function surveyHtml() {
   else if (!s.on) st = '自動で送るのは止めています。';
   else if (s.passed && s.at) st = '今日は送る相手がいませんでした。';
   else st = '今日 <b>' + s.hour + '時</b> ごろ、来た子の家庭（今 <b>' + s.families + '家庭</b>）にアンケートを送ります。';
-  return '<div class="sec"><h3>✉ 今日来た方へのアンケート' + (s.program ? '　<span class="small">今日は ' + pgChip(s.program) + 'の日</span>' : '') + '</h3>' +
+  // 月末（20日から）：来月の子育て支援の日がまだ1日も入っていなければ知らせる
+  var td = data.today || todayText(), tp = td.split('/').map(Number), nx = new Date(tp[0], tp[1], 1);
+  var nKey = nx.getFullYear() + '/' + ('0' + (nx.getMonth() + 1)).slice(-2);
+  var nxSet = Object.keys(pi.schedule || {}).filter(function (d) { return d.slice(0, 7) === nKey; }).length;
+  var remind = tp[2] >= 20 && !nxSet ? '<div class="sec warn" style="display:block"><b>📌 ' + (nx.getMonth() + 1) + '月の子育て支援の日がまだ入っていません。</b>' +
+    '<div class="actions" style="margin-top:6px"><button class="btn primary small" data-month="' + nKey + '">' + (nx.getMonth() + 1) + '月のカレンダーを開く</button></div></div>' : '';
+  return remind + '<div class="sec"><h3>✉ 今日来た方へのアンケート' + (s.program ? '　<span class="small">今日は ' + pgChip(s.program) + 'の日</span>' : '') + '</h3>' +
     '<label class="pointsSw"><input type="checkbox" id="surveyChk"' + (s.on ? ' checked' : '') + '> 毎日 <b>' + s.hour + '時</b> に自動で送る</label>' +
     '<div class="small muted" style="margin:2px 0 0 30px">今日来た子 ' + s.kids + '人（メールのある家庭 ' + s.families + '）</div>' +
     '<p style="margin:8px 0 0">' + st + '</p>' +
@@ -3450,21 +3473,44 @@ function showSettings() {
   $('panel').scrollTop = 0;
   call('getSettings', []).then(renderSettings).catch(function (e) { $('pBody').innerHTML = '<div class="sec">' + esc(e.message) + '</div>'; });
 }
+// 今の値を1行で（閉じているときに見せる）
+function setPreview(it) {
+  if (it.kind === 'flag') return /^する/.test(it.value) ? 'する' : 'しない';
+  if (it.kind === 'source') return it.value ? 'つないであります' : '<span style="color:#b5463c">まだ</span>';
+  var v = String(it.value || '').trim();
+  if (!v) return '（空）';
+  var first = v.split('\n')[0], lines = v.split('\n').length;
+  return esc(first.length > 22 ? first.slice(0, 22) + '…' : first) + (lines > 1 ? ' <span class="muted">ほか' + (lines - 1) + '行</span>' : '');
+}
 function renderSettings(st) {
+  // 開いていたところは、保存のあとも開いたままにする
+  var openG = {}, openI = {};
+  document.querySelectorAll('details.setg[open]').forEach(function (d) { openG[d.getAttribute('data-g')] = 1; });
+  document.querySelectorAll('details.seti[open]').forEach(function (d) { openI[d.getAttribute('data-i')] = 1; });
   settingsCache = st;
   var n = 0;
-  $('pBody').innerHTML = st.groups.map(function (g) {
-    return '<div class="sec"><h3>' + esc(g.title) + '</h3>' + g.items.map(function (it) {
+  $('pBody').innerHTML = '<div class="small muted" style="margin:0 2px 8px">見出しを押すと開きます。直したい項目を押して、直したら下の「保存する」。</div>' + st.groups.map(function (g, gi) {
+    return '<details class="setg" data-g="' + gi + '"' + (openG[gi] ? ' open' : '') + '><summary>' + esc(g.title) + '<span class="small muted">' + g.items.length + '項目</span></summary><div class="setbody">' + g.items.map(function (it) {
       var i = n++, input;
       if (it.kind === 'source') input = '<input class="inline-input" data-set="' + i + '" style="width:100%" placeholder="https://docs.google.com/spreadsheets/..." value="' + esc(it.value) + '">' +
         '<input class="inline-input" data-set2="' + i + '" style="width:50%;margin-top:4px" placeholder="シートの名前（ふつうは空）" value="' + esc(it.value2) + '">';
       else if (it.kind === 'flag') input = '<label class="pointsSw"><input type="checkbox" data-set="' + i + '"' + (/^する/.test(it.value) ? ' checked' : '') + '> する</label>';
       else if (it.kind === 'multi') input = '<textarea class="inline-input" data-set="' + i + '" style="width:100%;min-height:' + (/本文/.test(it.label) ? 220 : 90) + 'px;line-height:1.5">' + esc(it.value) + '</textarea>';
       else input = '<input class="inline-input" data-set="' + i + '" style="width:100%" value="' + esc(it.value) + '">';
-      return '<div style="margin:10px 0 14px"><div><b>' + esc(it.label) + '</b></div>' + input + (it.note ? '<div class="small muted" style="margin-top:2px">' + esc(it.note) + '</div>' : '') + '</div>';
-    }).join('') + '</div>';
+      return '<details class="seti" data-i="' + i + '"' + (openI[i] ? ' open' : '') + '><summary><b>' + esc(it.label) + '</b><span class="pv">' + setPreview(it) + '</span></summary><div class="setin">' +
+        input + (it.note ? '<div class="small muted" style="margin-top:4px">' + esc(it.note) + '</div>' : '') + '</div></details>';
+    }).join('') + '</div></details>';
   }).join('') + '<div class="actions" style="position:sticky;bottom:0;background:var(--bg,#f6f7f2);padding:10px 0"><button class="btn primary" data-act="saveSettings">保存する</button><span class="small muted">直したところだけ書きかえます</span></div>';
 }
+// 直した項目に「● 直しました」
+['input', 'change'].forEach(function (ev) {
+  document.addEventListener(ev, function (e) {
+    var t = e.target;
+    if (!t.matches || !t.matches('[data-set],[data-set2]')) return;
+    var d = t.closest('details.seti');
+    if (d) d.classList.add('changed');
+  });
+});
 function saveSettingsAct() {
   var items = [];
   settingsCache.groups.forEach(function (g) { g.items.forEach(function (it) { items.push(it); }); });
