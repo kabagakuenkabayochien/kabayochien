@@ -193,6 +193,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 14px; }
 .cal .d { min-height: 46px; border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 2px 4px; text-align: left; cursor: pointer; font: inherit; }
 .cal .d.empty { border: none; background: none; cursor: default; }
 .cal .d .dn { font-size: 12px; }
+.pg { display: inline-block; font-size: 11px; line-height: 1.5; padding: 0 6px; border-radius: 999px; margin-left: 3px; white-space: nowrap; vertical-align: 1px; }
+.pg1 { background: #fde3c4; color: #9a5412; }
+.pg2 { background: #fbf0a8; color: #7a6510; }
+.pg3 { background: #d6efd2; color: #2f6b34; }
+.pg0 { background: #e6e6e3; color: #666; }
+.pgM { background: repeating-linear-gradient(135deg, #fbf0a8 0 6px, #d6efd2 6px 12px); color: #5a5a20; }
+.cal .d .pg { display: block; width: fit-content; margin: 1px 0 0; padding: 0 4px; font-size: 10px; overflow: hidden; max-width: 100%; text-overflow: ellipsis; }
+.cal .d .chg { float: right; color: #b5463c; font-size: 12px; }
 .cal .d .dc { display: block; text-align: center; font-size: 16px; font-weight: 700; color: #3f7d4f; }
 .cal .d.has { background: #e8f3ea; }
 .cal .d.today { outline: 2px solid #e3a043; }
@@ -2609,7 +2617,7 @@ function makeDemo() {
       c({ id: 'N0003', kana: 'すずき みく', kanji: '鈴木 未来', birth: '2023/12/24', sex: '女', parent: '鈴木 真理', email: 'suzuki@example.com', tel: '070-3333-4444', town: '蒲町', addr: '○○市蒲町5-6', shienDate: '2026/04/02', photo: '同意する', setsuDate: '2026/06/03', setsuDay: '7月5日(土)', setsuAttend: '出席', kibouDate: '2026/09/03', kibouNo: 'R9-01', grade: '３歳児', thought: 'できれば入園したい', move: 'なし', ngDays: '7月14日（火）', mendan: '2027/07/24 08:00' }),
       c({ id: 'N0004', kana: 'たなか ゆい', birth: '2023/06/06', email: 'tanaka@example.com', tel: '090-5555-6666', town: '本町', shienDate: '2026/04/05', photo: '同意する', howKnow: 'チラシ', maybe: 'N0005' }),
       c({ id: 'N0005', kanji: '田中 結', birth: '2023/06/06', email: 'yui.t@example.com', tel: '080-7777-8888', town: '本町', setsuDate: '2026/06/02', setsuDay: '7月5日(土)', maybe: 'N0004' }),
-      c({ id: 'N0006', kana: 'こばやし けん', birth: '2024/09/15', tel: '090-0000-1111', town: '北町', shienDate: '2026/05/10', photo: '同意する', howKnow: 'ホームページ', visitDates: demoDates(0, 7, 14) }),
+      c({ id: 'N0006', kana: 'こばやし けん', birth: '2024/09/15', tel: '090-0000-1111', email: 'kobayashi@example.com', town: '北町', shienDate: '2026/05/10', photo: '同意する', howKnow: 'ホームページ', visitDates: demoDates(0, 7, 14) }),
       c({ id: 'N0007', kana: 'いとう そら', birth: '2025/01/08', tel: '090-2222-1111', town: '蒲町', shienDate: '2026/04/20', photo: '同意する', visitDates: demoDates(3, 14, 3), isNew: '新規' }),
       c({ id: 'N0008', kana: 'わたなべ りく', kanji: '渡辺 陸', birth: '2022/11/02', sex: '男', parent: '渡辺 健', tel: '080-4444-0000', town: '西町', setsuDate: '2026/06/10', setsuAttend: '欠席', kibouDate: '2026/09/10', grade: '年中（2年保育）', thought: 'ほかの園と迷っている', outcome: '入園しない（2026/10/20）' })
     ]
@@ -2641,6 +2649,11 @@ var demoApi = {
   notSame: function (a) { [a[0], a[1]].forEach(function (id) { var r = demoFind(id); r.maybe = r.maybe.split(',').filter(function (x) { return x && x !== a[0] && x !== a[1]; }).join(','); }); return demoData(); },
   removeChild: function (a) { demoDb.children = demoDb.children.filter(function (r) { return r.id !== a[0]; }); return demoData(); },
   addVisit: function (a) { var r = demoFind(a[0]), d = a[1] || todayText(); r.visitDates = r.visitDates || []; if (r.visitDates.indexOf(d) < 0) { r.visitDates.push(d); r.visitDates.sort(); } return demoData(); },
+  setDayProgram: function (a) { var pi = demoPrograms(); if (a[1]) pi.schedule[a[0]] = a[1]; else delete pi.schedule[a[0]]; return demoData(); },
+  setSurvey: function (a) { demoSurvey(); demoDb.survey.on = !!a[0]; return demoData(); },
+  skipSurveyToday: function (a) { demoSurvey(); demoDb.survey.skip = !!a[0]; return demoData(); },
+  sendSurveyNow: function () { var s = demoSurvey(), n = s.waiting; demoDb.survey.sent += n; demoDb.survey.at = '10:00'; var d = demoData(); d.surveySentNow = n; return d; },
+  surveyTest: function (a) { return { to: 'me@example.jp', program: a[0] }; },
   removeVisit: function (a) { var r = demoFind(a[0]); r.visitDates = (r.visitDates || []).filter(function (d) { return d !== a[1]; }); return demoData(); }
 };
 // 見本の来た日：start 日前から step 日おきに n 回（古い順）
@@ -2658,7 +2671,17 @@ function demoData() {
     }), lastImport: '2026/11/28 09:00', importErrors: [],
     sources: [{ label: '子育て支援の名簿', set: true }, { label: '入園説明会の名簿', set: true }, { label: '入園希望届の名簿', set: true }, { label: '来年度入園者の名簿', set: true }], today: todayText(),
     shienUrl: 'https://kabagakuenkabayochien.github.io/kabayochien/shien/?demo', pointsOn: !!demoDb.pointsOn, setsuOpen: !!demoDb.setsuOn, kibouOpen: !!demoDb.kibouOn,
-    mypageUrl: 'https://kabagakuenkabayochien.github.io/kabayochien/shien/?mypage' };
+    mypageUrl: 'https://kabagakuenkabayochien.github.io/kabayochien/shien/?mypage', survey: demoSurvey(), programs: demoPrograms() };
+}
+function demoSurvey() {
+  var s = demoDb.survey || (demoDb.survey = { on: false, skip: false, sent: 0, at: '' });
+  var fam = demoDb.children.filter(function (r) { return (r.visitDates || []).indexOf(todayText()) >= 0; });
+  var withMail = fam.filter(function (r) { return r.email; }).length;
+  var pi = demoPrograms(), t = todayText(), sc = pi.schedule[t], pg = sc ? (sc === 'お休み' ? '' : sc) : (pi.weekday[new Date().getDay()] || []).join('・');
+  return { on: s.on, hour: 13, program: pg, off: sc === 'お休み', skip: s.skip, sent: s.sent, at: s.at, kids: fam.length, families: withMail, waiting: Math.max(0, withMail - s.sent), passed: new Date().getHours() >= 13 };
+}
+function demoPrograms() {
+  return demoDb.programs || (demoDb.programs = { names: ['おひさま', 'ひよこクラブ', '園庭開放'], weekday: { 1: ['おひさま'], 6: ['ひよこクラブ', '園庭開放'] }, schedule: {} });
 }
 
 // ===== サーバーを呼ぶ =====
@@ -2970,6 +2993,24 @@ function visitBlock(c) {
   return h;
 }
 
+// 子育て支援の種類（曜日で決まる。カレンダーで変えた日はそちら）
+var PG_CLASS = { 'おひさま': 'pg1', 'ひよこクラブ': 'pg2', '園庭開放': 'pg3', 'お休み': 'pg0' };
+// 土曜のように「どちらか」の日は 'ひよこクラブ・園庭開放'
+function pgChip(p) {
+  if (!p) return '';
+  if (p.indexOf('・') >= 0) return '<span class="pg pgM" title="' + esc(p) + 'のどちらか（日にちを押すと選べます）">' + esc(p.split('・').map(function (x) { return x.replace('クラブ', '').replace('開放', ''); }).join('／')) + '</span>';
+  return '<span class="pg ' + (PG_CLASS[p] || 'pg0') + '">' + esc(p) + '</span>';
+}
+function weekdayPg(day) { var pi = data.programs, w = pi && pi.weekday[ymd(day).getDay()]; return (Array.isArray(w) ? w : w ? [w] : []).join('・'); }
+function programOf(day) {
+  var pi = data.programs;
+  if (!pi) return '';
+  var s = pi.schedule && pi.schedule[day];
+  if (s) return s === 'お休み' ? '' : s;
+  return weekdayPg(day);
+}
+function programRaw(day) { var pi = data.programs; return pi && pi.schedule && pi.schedule[day] || ''; }
+
 var visitMonth = '', visitDay = '', panelBack = '';
 function visitIndex() {
   var by = {};
@@ -3012,10 +3053,13 @@ function renderVisits() {
   }
   var cal = WD.map(function (w, i) { return '<div class="wd' + (i === 0 ? ' su' : i === 6 ? ' sa' : '') + '">' + w + '</div>'; }).join('');
   for (var e = 0; e < first; e++) cal += '<div class="d empty"></div>';
+  var pgCount = {};
   days.forEach(function (ds) {
-    var n = (by[ds] || []).length, w = ymd(ds).getDay();
+    var n = (by[ds] || []).length, w = ymd(ds).getDay(), pg = programOf(ds), raw = programRaw(ds);
+    if (n) { var key = pg || 'そのほか'; pgCount[key] = (pgCount[key] || 0) + n; }
     cal += '<button class="d' + (n ? ' has' : '') + (w === 0 ? ' su' : w === 6 ? ' sa' : '') + (ds === today ? ' today' : '') + (ds === visitDay ? ' sel' : '') + '" data-act="calDay" data-v="' + ds + '">' +
-      '<span class="dn">' + Number(ds.slice(8)) + '</span>' + (n ? '<span class="dc">' + n + '人</span>' : '') + '</button>';
+      '<span class="dn">' + Number(ds.slice(8)) + '</span>' + (pg ? pgChip(pg) : raw === 'お休み' ? pgChip('お休み') : '') + (raw ? '<span class="chg" title="いつもとちがう日">＊</span>' : '') +
+      (n ? '<span class="dc">' + n + '人</span>' : '') + '</button>';
   });
   var kidRow = function (c, extra, fy) {
     return '<tr data-open="' + esc(c.id) + '"><td><span class="sno">' + esc(c.id) + '</span>' + esc(displayName(c)) + '</td><td class="small">' + esc(c.nensho ? classOf(c.nensho, fy) : '') + '</td>' + extra + '</tr>';
@@ -3023,10 +3067,16 @@ function renderVisits() {
   var h = '<div class="sec"><div class="calnav"><button class="btn" data-act="calNav" data-v="-1" aria-label="前の月">◀</button><span>' + monthLabel(ym) + '</span><button class="btn" data-act="calNav" data-v="1" aria-label="次の月">▶</button>' +
     (ym !== today.slice(0, 7) ? '<button class="btn small" data-act="calNav" data-v="0">今月</button>' : '') + '</div>' +
     '<div class="vsum"><span>開いた日 <b>' + openDays + '日</b></span><span>来た子 <b>' + kidList.length + '人</b></span><span>のべ <b>' + total + '人</b></span><span>はじめて来た子 <b>' + firstTime + '人</b></span></div>' +
-    '<div class="cal">' + cal + '</div><div class="small muted" style="margin-top:4px">日にちを押すと、その日に来た子が出ます。</div></div>';
+    (Object.keys(pgCount).length ? '<div class="vsum small">' + Object.keys(pgCount).map(function (k) { return (k === 'そのほか' ? 'そのほかの日' : pgChip(k)) + ' のべ <b>' + pgCount[k] + '人</b>'; }).join('　') + '</div>' : '') +
+    '<div class="cal">' + cal + '</div><div class="small muted" style="margin-top:4px">日にちを押すと、その日に来た子が出ます（その日の種類も変えられます。＊はいつもとちがう日）。</div></div>';
   if (visitDay && visitDay.slice(0, 7) === ym) {
     var list = (by[visitDay] || []).slice().sort(function (a, b) { return String(a.kana || a.kanji).localeCompare(String(b.kana || b.kanji), 'ja'); });
-    h += '<div class="sec"><h3>' + dayLabel(visitDay) + 'に来た子　' + list.length + '人</h3>' + (list.length ? '<table class="vtable"><tr><th>名前</th><th>その日</th><th>何回目</th></tr>' + list.map(function (c) {
+    var wdef = data.programs ? weekdayPg(visitDay) : '', raw = programRaw(visitDay);
+    var pgSel = data.programs ? '<div class="actions" style="margin-top:0"><span class="small muted">この日の種類</span><select id="dayPg" class="inline-input" data-day="' + visitDay + '">' +
+      '<option value=""' + (!raw ? ' selected' : '') + '>いつもの曜日のとおり（' + (wdef ? wdef.replace('・', 'か') + (wdef.indexOf('・') >= 0 ? '、決めない' : '') : 'なし') + '）</option>' +
+      data.programs.names.concat(['お休み']).filter(function (p) { return p !== wdef; }).map(function (p) { return '<option value="' + esc(p) + '"' + (raw === p ? ' selected' : '') + '>' + esc(p) + (p === 'お休み' ? '（アンケートを送らない）' : '') + '</option>'; }).join('') +
+      '</select></div>' : '';
+    h += '<div class="sec"><h3>' + dayLabel(visitDay) + ' ' + pgChip(programOf(visitDay)) + '　来た子 ' + list.length + '人</h3>' + pgSel + (list.length ? '<table class="vtable"><tr><th>名前</th><th>その日</th><th>何回目</th></tr>' + list.map(function (c) {
       var nth = c.visitDates.indexOf(visitDay) + 1;
       return kidRow(c, '<td class="n">' + (nth === 1 ? '<span class="badge new">はじめて</span>' : nth + '回目') + '</td>', fyOf(visitDay));
     }).join('') + '</table>' : '<div class="muted small">この日はだれも来ていません。</div>') + '</div>';
@@ -3038,18 +3088,55 @@ function renderVisits() {
   }).join('') + '</table>' : '<div class="muted small">この月はだれも来ていません。</div>') +
     '<div class="actions"><button class="btn" data-act="visitsPrint"' + (kidList.length ? '' : ' disabled') + '>🖨 この月の出席簿を印刷（A4横）</button></div></div>';
   // 年度のまとめ
-  var fy = fyOf(ym + '/01'), rows = '', sumDays = 0, sumTotal = 0, allKids = {};
+  var fy = fyOf(ym + '/01'), rows = '', sumDays = 0, sumTotal = 0, allKids = {}, yearPg = {};
   for (var i = 0; i < 12; i++) {
     var mm = ((3 + i) % 12) + 1, yy = mm >= 4 ? fy : fy + 1, key = yy + '/' + ('0' + mm).slice(-2);
     var od = 0, tt = 0, ks = {};
-    Object.keys(by).forEach(function (ds) { if (ds.slice(0, 7) !== key) return; od++; by[ds].forEach(function (c) { tt++; ks[c.id] = 1; allKids[c.id] = 1; }); });
+    Object.keys(by).forEach(function (ds) {
+      if (ds.slice(0, 7) !== key) return;
+      od++;
+      var pk = programOf(ds) || 'そのほかの日', yp = yearPg[pk] || (yearPg[pk] = { days: 0, total: 0, kids: {} });
+      yp.days++;
+      by[ds].forEach(function (c) { tt++; ks[c.id] = 1; allKids[c.id] = 1; yp.total++; yp.kids[c.id] = 1; });
+    });
     sumDays += od; sumTotal += tt;
     rows += '<tr data-month="' + key + '"' + (key === ym ? ' style="background:#eef6ea"' : '') + '><td>' + mm + '月</td><td class="n">' + (od || '') + '</td><td class="n">' + (Object.keys(ks).length || '') + '</td><td class="n">' + (tt || '') + '</td></tr>';
   }
   h += '<div class="sec"><h3>' + fy + '年度（令和' + (fy - 2018) + '年度）のまとめ</h3><table class="vtable"><tr><th>月</th><th style="text-align:right">開いた日</th><th style="text-align:right">来た子</th><th style="text-align:right">のべ</th></tr>' + rows +
-    '<tr><td><b>年度</b></td><td class="n">' + sumDays + '日</td><td class="n">' + Object.keys(allKids).length + '人</td><td class="n">' + sumTotal + '人</td></tr></table>' +
+    '<tr><td><b>年度</b></td><td class="n">' + sumDays + '日</td><td class="n">' + Object.keys(allKids).length + '人</td><td class="n">' + sumTotal + '人</td></tr>' +
+    Object.keys(yearPg).sort(function (a, b) { var o = ['おひさま', 'ひよこクラブ', '園庭開放']; return (o.indexOf(a) + 1 || 9) - (o.indexOf(b) + 1 || 9); }).map(function (k) {
+      var y = yearPg[k];
+      return '<tr><td class="small">' + (k === 'そのほかの日' ? esc(k) : pgChip(k)) + '</td><td class="n" style="font-weight:400">' + y.days + '日</td><td class="n" style="font-weight:400">' + Object.keys(y.kids).length + '人</td><td class="n" style="font-weight:400">' + y.total + '人</td></tr>';
+    }).join('') + '</table>' +
     '<div class="small muted" style="margin-top:4px">「来た子」は同じ子を1人と数えます。「のべ」は来た回数の合計です。月を押すとその月にとびます。</div></div>';
-  $('pBody').innerHTML = h;
+  $('pBody').innerHTML = surveyHtml() + h;
+}
+// 今日来た方へのアンケート（毎日決まった時刻に自動でメール）
+function surveyHtml() {
+  var s = data.survey, pi = data.programs;
+  if (!s || !pi) return '';
+  var st;
+  if (s.off) st = '今日は「お休み」なので、送りません。';
+  else if (s.skip) st = '今日は送らないことにしています。';
+  else if (s.sent) st = '今日は <b>' + s.sent + '家庭</b> に送りました（' + esc(s.at) + '）。' + (s.waiting ? 'そのあと来た <b>' + s.waiting + '家庭</b> はまだです。' : '');
+  else if (!s.on) st = '自動で送るのは止めています。';
+  else if (s.passed && s.at) st = '今日は送る相手がいませんでした。';
+  else st = '今日 <b>' + s.hour + '時</b> ごろ、来た子の家庭（今 <b>' + s.families + '家庭</b>）にアンケートを送ります。';
+  var wd = (pi.names || []).map(function (p) {
+    var ds = Object.keys(pi.weekday).filter(function (i) { return [].concat(pi.weekday[i]).indexOf(p) >= 0; }).map(function (i) { return WD[i]; }).join('');
+    return pgChip(p) + (ds || '<span style="color:#b5463c">曜日なし</span>');
+  }).join('　');
+  return '<div class="sec"><h3>✉ 今日来た方へのアンケート' + (s.program ? '　<span class="small">今日は ' + pgChip(s.program) + 'の日</span>' : '') + '</h3>' +
+    '<label class="pointsSw"><input type="checkbox" id="surveyChk"' + (s.on ? ' checked' : '') + '> 毎日 <b>' + s.hour + '時</b> に自動で送る</label>' +
+    '<div class="small muted" style="margin:2px 0 0 30px">今日来た子 ' + s.kids + '人（メールのある家庭 ' + s.families + '）</div>' +
+    '<p style="margin:8px 0 0">' + st + '</p>' +
+    '<div class="actions">' +
+    (s.waiting && !s.off ? '<button class="btn primary small" data-act="surveyNow">今すぐ送る（まだの ' + s.waiting + '家庭）</button>' : '') +
+    (s.on && !s.off && !s.sent ? '<button class="btn small" data-act="surveySkip" data-v="' + (s.skip ? '0' : '1') + '">' + (s.skip ? '今日も送る' : '今日は送らない') + '</button>' : '') +
+    '<button class="btn small" data-act="surveyTest">自分に試しに送る</button></div>' +
+    '<div class="small" style="margin-top:6px">曜日：' + wd + '</div>' +
+    '<div class="small muted" style="margin-top:4px">アンケートは3つとも同じ文です（「⚙ 設定」の「子育て支援の種類とアンケート」で直せます。文の中の {種類} は、その日の種類に変わります）。' +
+    '土曜はひよこクラブか園庭開放のどちらかです。どちらの日かは、下のカレンダーで日にちを押して前もって選べます（選ばない日は「子育て支援」と入ります）。同じ日に同じ家庭へ二度は送りません。</div></div>';
 }
 function printVisits() {
   var by = visitIndex(), ym = visitMonth, p = ym.split('/').map(Number), last = new Date(p[0], p[1], 0).getDate();
@@ -3060,8 +3147,8 @@ function printVisits() {
   list.sort(function (a, b) { return String(b.c.nensho).localeCompare(String(a.c.nensho)) || String(a.c.kana || a.c.kanji).localeCompare(String(b.c.kana || b.c.kanji), 'ja'); });
   var wcls = function (ds) { var w = ymd(ds).getDay(); return w === 0 ? ' class="su"' : w === 6 ? ' class="sa"' : ''; };
   var fy = fyOf(ym + '/01');
-  var h = '<h2>子育て支援の出席簿　' + monthLabel(ym) + '（' + list.length + '人）　<span style="font-weight:400;font-size:11px">' + esc(data.today || todayText()) + ' 印刷</span></h2>' +
-    '<table class="roll"><thead><tr><th class="nm">名前</th><th class="cl">何歳児</th>' + days.map(function (ds) { return '<th' + wcls(ds) + '>' + Number(ds.slice(8)) + '<br>' + wdOf(ds) + '</th>'; }).join('') + '<th class="tot">計</th></tr></thead><tbody>' +
+  var h = '<h2>子育て支援の出席簿　' + monthLabel(ym) + '（' + list.length + '人）　<span style="font-weight:400;font-size:11px">' + esc(data.today || todayText()) + ' 印刷　お＝おひさま・ひ＝ひよこクラブ・園＝園庭開放</span></h2>' +
+    '<table class="roll"><thead><tr><th class="nm">名前</th><th class="cl">何歳児</th>' + days.map(function (ds) { var pg = programOf(ds); return '<th' + wcls(ds) + '>' + Number(ds.slice(8)) + '<br>' + wdOf(ds) + (pg ? '<br><span style="font-weight:400">' + ({ 'おひさま': 'お', 'ひよこクラブ': 'ひ', '園庭開放': '園' }[pg] || '土') + '</span>' : '') + '</th>'; }).join('') + '<th class="tot">計</th></tr></thead><tbody>' +
     list.map(function (k) {
       var n = 0;
       return '<tr><td class="nm">' + esc(displayName(k.c)) + '</td><td class="cl">' + esc(k.c.nensho ? classOf(k.c.nensho, fy).replace(/（.*$/, '') : '') + '</td>' +
@@ -3179,6 +3266,12 @@ document.addEventListener('click', function (ev) {
   }
   else if (act === 'calDay') { var cd = a.getAttribute('data-v'); visitDay = visitDay === cd ? '' : cd; renderVisits(); }
   else if (act === 'visitsPrint') printVisits();
+  else if (act === 'surveyNow') {
+    if (confirm('今日来た方のうち、まだの ' + data.survey.waiting + '家庭にアンケートのメールを送りますか？'))
+      run('sendSurveyNow', [], function (r) { renderVisits(); toast((r.surveySentNow || 0) + '家庭にアンケートを送りました'); }, '送っています…');
+  }
+  else if (act === 'surveySkip') { var sk = a.getAttribute('data-v') === '1'; run('skipSurveyToday', [sk], function () { renderVisits(); toast(sk ? '今日はアンケートを送りません' : '今日もアンケートを送ります'); }); }
+  else if (act === 'surveyTest') run('surveyTest', [], function (r) { toast('アンケートを ' + (r && r.to ? r.to : '自分') + ' に試しに送りました'); }, '送っています…');
   else if (act === 'backVisits') showVisits();
   else if (act === 'visitRemove') { if (confirm('今日の受付を取り消しますか？')) run('removeVisit', [openId, data.today || todayText()], function () { toast('今日の受付を取り消しました'); }); }
   else if (act === 'saveEdit') { var p = readEdit(); run('saveChild', [openId, p], function () { editing = false; renderPanel(); toast('保存しました'); }); }
@@ -3199,6 +3292,16 @@ $('pClose').onclick = closePanel;
 $('shade').onclick = closePanel;
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('panel').classList.contains('hidden')) closePanel(); });
 $('yearSel').onchange = function () { yearFilter = this.value; render(); };
+document.addEventListener('change', function (ev) {
+  if (ev.target.id !== 'dayPg') return;
+  var day = ev.target.getAttribute('data-day'), v = ev.target.value;
+  run('setDayProgram', [day, v], function () { renderVisits(); toast(dayLabel(day) + 'を「' + (v || 'いつもの曜日のとおり') + '」にしました'); });
+});
+document.addEventListener('change', function (ev) {
+  if (ev.target.id !== 'surveyChk') return;
+  var on = ev.target.checked;
+  run('setSurvey', [on], function () { renderVisits(); toast(on ? '毎日 ' + data.survey.hour + '時に自動で送るようにしました' : 'アンケートの自動送信を止めました'); });
+});
 document.addEventListener('change', function (ev) {
   if (ev.target.id !== 'pointsChk') return;
   var on = ev.target.checked;
