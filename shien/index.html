@@ -120,6 +120,15 @@ input:focus { border-color: var(--orange); background: #fff; }
 .slots .slot { min-width: 0; overflow: hidden; position: relative; }
 .slot.on.ch img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; display: block; }
 
+/* 受付しました：ガチャで出たキャラクター */
+.donechars { position: relative; display: flex; justify-content: center; gap: 6px; }
+.donechars.hidden { display: none; }
+.donechars figure { margin: 0; animation: hop .9s ease-out 1; }
+.donechars img { width: 150px; height: 150px; object-fit: contain; display: block; margin: 0 auto; }
+.donechars.many img { width: 110px; height: 110px; }
+.donechars figcaption { font-weight: 900; color: var(--orange-d); font-size: 14px; }
+.hippo-big.hidden { display: none; }
+
 /* マイページ：名前の左の丸（キャラクター） */
 .avbtn { position: relative; border: 0; background: none; padding: 0; cursor: pointer; flex: none; border-radius: 50%; }
 .av.avch { background: #FFF6DC !important; border: 2px solid #FFD98A; overflow: hidden; position: relative; }
@@ -134,14 +143,38 @@ input:focus { border-color: var(--orange); background: #fff; }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 .avhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: var(--orange-d); font-size: 16px; }
 .avclose { border: 0; background: #fff; border-radius: 50%; width: 36px; height: 36px; font-size: 20px; cursor: pointer; color: var(--muted); }
+.avnote { font-size: 13px; font-weight: 700; color: #9A6B00; margin: -4px 0 10px; line-height: 1.6; }
+.avnote b { font-size: 17px; }
 .cpgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .cp { border: 3px solid transparent; background: #fff; border-radius: 16px; padding: 6px 2px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; color: #5a3d1e; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .cp img { width: 72px; height: 72px; object-fit: contain; }
 .cp .cpini { width: 56px; height: 56px; margin: 8px 0; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 24px; }
 .cp.on { border-color: var(--orange); background: var(--orange-soft); }
 
-/* マイページ：これまでのカード */
+/* かばちゃんずを集めよう（コレクション） */
 #homeCards { margin-top: 18px; }
+.coll { background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 16px; box-shadow: 0 3px 0 var(--line), 0 8px 24px rgba(180, 120, 60, .08); border: 3px solid #FFE2A8; }
+.coll.comp { border-color: #F6A9B6; background: linear-gradient(#fff, #FFF4F7); }
+.coll h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: #5a3d1e; }
+.coll .ct { font-size: 20px; font-weight: 900; color: var(--orange-d); }
+.cbar { position: relative; height: 24px; border-radius: 999px; background: #FFF0DA; margin: 10px 0 12px; overflow: hidden; }
+.cbar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #FFC46B, #F28C4A); border-radius: 999px; }
+.cbar span { position: relative; display: block; text-align: center; line-height: 24px; font-size: 13px; font-weight: 900; color: #5a3d1e; }
+.cgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 4px; }
+.cslot { text-align: center; min-width: 0; }
+.cimg { position: relative; aspect-ratio: 1; border-radius: 16px; background: #F6F1EA; }
+.cslot.got .cimg { background: #FFF6DC; box-shadow: inset 0 0 0 2px #FFD98A; }
+.cimg img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.cimg img.shadow { filter: brightness(0); opacity: .13; }
+.cimg .q { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 900; color: #C9B9A4; }
+.cn { font-size: 10px; font-weight: 700; color: #5a3d1e; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.02em; }
+.cslot:not(.got) .cn { color: #C9B9A4; }
+.cd { font-size: 9px; color: #9A6B00; font-weight: 700; }
+.cslot.new .cimg { animation: pop .7s cubic-bezier(.3, 1.6, .5, 1) .4s both; box-shadow: inset 0 0 0 3px var(--orange); }
+.coll .msg { text-align: center; font-size: 15px; font-weight: 700; color: var(--orange-d); margin-top: 10px; }
+.gnew { display: inline-block; background: #E8476A; color: #fff; font-size: 14px; font-weight: 900; border-radius: 999px; padding: 1px 10px; margin-right: 6px; vertical-align: 4px; animation: blink 1s ease-in-out infinite; }
+.gleft { font-size: 15px; font-weight: 700; color: #9A6B00; margin-top: 4px; }
+.gleft b { font-size: 20px; color: var(--orange-d); }
 .book .cardlbl, .oldcard summary { font-weight: 900; font-size: 15px; margin-top: 12px; color: #5a3d1e; }
 .book .rng { font-weight: 700; font-size: 12px; color: var(--muted); margin-left: 8px; }
 .book .full { font-size: 12px; background: #FFE3EF; color: #B0456E; border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
@@ -169,7 +202,9 @@ input:focus { border-color: var(--orange); background: #fff; }
 .ghint { margin-top: 6px; font-weight: 900; color: var(--muted); font-size: 16px; animation: blink 1.2s ease-in-out infinite; }
 @keyframes blink { 50% { opacity: .35; } }
 .gname { font-size: 20px; font-weight: 700; color: #5a3d1e; min-height: 34px; opacity: 0; }
-.gname b { font-size: 30px; font-weight: 900; color: var(--orange-d); }
+.gname { white-space: nowrap; font-size: 17px !important; }
+.gname .gleft { white-space: normal; }
+.gname > b { font-size: 26px; font-weight: 900; color: var(--orange-d); }
 .gok { visibility: hidden; margin-top: 14px; }
 .gacha.open .gtop { animation: gtop .6s ease-in forwards; }
 .gacha.open .gbot { animation: gbot .6s ease-in forwards; }
@@ -423,7 +458,8 @@ footer svg { width: 100%; height: 34px; display: block; }
     <div class="done-box">
       <div class="burst"></div>
       <div class="confetti" id="confetti"></div>
-      <div class="kfull hippo-big" role="img" aria-label="かばちゃん"></div>
+      <div class="kfull hippo-big" id="doneKaba" role="img" aria-label="かばちゃん"></div>
+      <div class="donechars hidden" id="doneChars"></div>
       <h2 id="doneTitle">受付しました</h2>
       <div class="t" id="doneTime"></div>
       <ul id="doneList"></ul>
@@ -442,6 +478,7 @@ footer svg { width: 100%; height: 34px; display: block; }
 <div id="avPick" class="avpick hidden" role="dialog" aria-modal="true" aria-labelledby="avTitle">
   <div class="avsheet">
     <div class="avhead"><b id="avTitle"></b><button id="avClose" class="avclose" aria-label="とじる">×</button></div>
+    <div class="avnote" id="avNote"></div>
     <div class="cpgrid" id="avGrid"></div>
   </div>
 </div>
@@ -514,6 +551,7 @@ var AV_COLORS = ['#F28C4A', '#6CC3A0', '#F08FA1', '#7FB6E0', '#E8B23A'];
 // ===== 見本 =====
 var demoPointsOn = !params.has('nopoint');
 // 見本の来た日：n 日分（1週間おき、古い順）
+function demoYmd() { var d = new Date(); return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2); }
 function demoDays(n) { var out = [], t = new Date(); for (var i = n; i >= 1; i--) { var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 7 * i); out.push(d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2)); } return out; }
 var demoKids = [{ id: 'N0006', name: 'こばやし けん', cls: '1歳児', today: '', points: 8, dates: demoDays(8) }, { id: 'N0007', name: 'こばやし そら', cls: '0歳児', today: '', points: 3, dates: demoDays(3) }];
 var demoMp = [{ id: 'N0006', name: '小林 健', kana: 'こばやし けん', cls: '2歳児', shienNo: '12', setsuDay: '', kibou: false, mendan: '', needHow: false, dates: demoDays(23), points: 23 },
@@ -536,7 +574,7 @@ function demoCall(action, body) {
   if (action === 'shienFind') return body.tel.replace(/\D/g, '') === '09000001111' ? { found: true, token: 'demo', children: demoKids, pointsOn: demoPointsOn } : { found: false };
   if (action === 'shienRegister') {
     var d0 = new Date(), t0 = ('0' + d0.getHours()).slice(-2) + ':' + ('0' + d0.getMinutes()).slice(-2);
-    var added = body.kids.map(function (k, i) { return { id: 'N09' + (demoKids.length + i), name: k.kanji, cls: '', today: body.k ? t0 : '', points: body.k ? 1 : 0, dates: body.k ? [todayText()] : [] }; });
+    var added = body.kids.map(function (k, i) { return { id: 'N09' + (demoKids.length + i), name: k.kanji, cls: '', today: body.k ? t0 : '', points: body.k ? 1 : 0, dates: body.k ? [demoYmd()] : [] }; });
     if (body.token !== 'demo') demoKids = [];
     demoKids = demoKids.concat(added);
     var nums = {}; added.forEach(function (c, i) { nums[c.id] = String(41 + i); });
@@ -545,7 +583,7 @@ function demoCall(action, body) {
   if (body.token !== 'demo') return { noToken: true };
   if (action === 'shienCheckin') {
     var d = new Date(), t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-    var done = demoKids.filter(function (c) { return body.ids.indexOf(c.id) >= 0; }).map(function (c) { var a = !!c.today; if (!c.today) { c.today = t; c.points++; c.dates = (c.dates || []).concat([todayText()]); } return { id: c.id, time: c.today, already: a }; });
+    var done = demoKids.filter(function (c) { return body.ids.indexOf(c.id) >= 0; }).map(function (c) { var a = !!c.today; if (!c.today) { c.today = t; c.points++; c.dates = (c.dates || []).concat([demoYmd()]); } return { id: c.id, time: c.today, already: a }; });
     return { done: done, children: demoKids, pointsOn: demoPointsOn };
   }
   return { children: demoKids, pointsOn: demoPointsOn };
@@ -737,8 +775,14 @@ function initial(name) {
 // 名前の左の丸：選んだキャラクター（このスマホが子ごとに覚える）。選んでいなければ名前の1文字
 var AV_KEY = 'kaba_av_';
 function avatarChar(id) { var n = stored(AV_KEY + id); return KABA_CHARS.filter(function (x) { return x.name === n; })[0] || null; }
+// その子がスタンプでGETしたキャラクター（KABA_CHARS の順）
+function ownedChars(c) {
+  var got = collection(c);
+  return KABA_CHARS.filter(function (x) { return got[x.name]; });
+}
 function avatar(c, i) {
   var ch = avatarChar(c.id);
+  if (ch && c.dates && !ownedChars(c).some(function (x) { return x.name === ch.name; })) ch = null; // GETしていないキャラは出さない
   if (ch) return '<div class="av avch"><img src="' + ch.src + '" alt="' + esc(ch.name) + '"></div>';
   return '<div class="av" style="background:' + AV_COLORS[i % AV_COLORS.length] + '">' + esc(initial(c.name)) + '</div>';
 }
@@ -747,7 +791,7 @@ function givenKana(c) {
   var parts = String(c.kana || c.name || '').trim().split(/[\s　]+/);
   return parts[parts.length - 1] || String(c.name || '');
 }
-function ptText(c) { return pointsOn && c.points != null ? '<span class="pt">★ ' + esc(c.points) + 'ポイント</span>' : ''; }
+function ptText(c) { return pointsOn && c.dates ? '<span class="pt">かばちゃんず ' + ownedChars(c).length + ' / ' + KABA_CHARS.length + '</span>' : ''; }
 function showPick(kids) {
   var open = kids.filter(function (c) { return !c.today; });
   $('kids').innerHTML = kids.map(function (c, i) {
@@ -774,12 +818,31 @@ $('checkinBtn').onclick = function () {
   }).catch(function (e) { $('pickErr').textContent = e.message; $('pickErr').classList.remove('hidden'); });
 };
 
-// その子・その日に出るキャラクター（子と日にちから決めるので、同じ日は何回見ても同じ。見た目はランダム）
-function charFor(id, day) {
-  var s = String(id) + '|' + String(day), h = 2166136261;
+// ===== かばちゃんずを集めよう =====
+// 子ごとに10体の出る順番をシャッフルして決めておき、来た回数めのキャラが出る。
+// → 1まわり（10回）は同じキャラが出ない＝来るほどコンプリートに近づく。11回めからは、また別の順番で出る。
+// 順番は子のIDから決めるので、記録を持たなくても、同じ子・同じ回はいつ見ても同じ。
+function hash32(s) {
+  var h = 2166136261;
   for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; h ^= h >>> 16;
-  return KABA_CHARS[(h >>> 0) % KABA_CHARS.length];
+  return h >>> 0;
+}
+var orderCache = {};
+function charOrder(id, round) {
+  var key = id + '|' + round;
+  if (orderCache[key]) return orderCache[key];
+  var a = KABA_CHARS.map(function (x, i) { return i; }), seed = hash32('kabachans|' + key);
+  for (var i = a.length - 1; i > 0; i--) { seed = hash32(String(seed)); var j = seed % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+  return (orderCache[key] = a);
+}
+// n 回め（0から）に出るキャラ
+function charAt(id, n) { var L = KABA_CHARS.length; return KABA_CHARS[charOrder(String(id), Math.floor(n / L))[n % L]]; }
+// その子のコレクション：{ キャラの名前: GETした日 }（来た日の古い順に1まわりめの10体）
+function collection(c) {
+  var got = {}, ds = c.dates || [];
+  for (var n = 0; n < Math.min(ds.length, KABA_CHARS.length); n++) got[charAt(c.id, n).name] = ds[n];
+  return got;
 }
 
 // ===== ガチャ（受付したとき、キャラクターが出る） =====
@@ -795,10 +858,13 @@ function nextGacha() {
   if (!g) { $('gacha').classList.add('hidden'); if (gachaDone) gachaDone(); return; }
   var box = $('gacha');
   box.className = 'gacha shake';
-  $('gWho').textContent = g.name + ' の スタンプ';
+  $('gWho').textContent = g.name + 'さんの かばちゃんずガチャ';
   $('gImg').src = g.ch.src; $('gImg').alt = g.ch.name;
-  $('gName').innerHTML = '<b>' + esc(g.ch.name) + '</b> が でた！';
-  $('gOk').textContent = gachaQueue.length ? 'つぎへ' : 'スタンプを おす';
+  var L = KABA_CHARS.length;
+  $('gName').innerHTML = (g.isNew ? '<span class="gnew">NEW!</span>' : '') + '<b>' + esc(g.ch.name) + '</b> が でた！' +
+    '<div class="gleft">' + (g.isNew ? (g.got >= L ? '🎉 ' + L + 'たい ぜんぶ あつまった！ コンプリート！' : 'あと <b>' + (L - g.got) + '</b> たいで コンプリート！')
+      : 'もう みんな あつまっているよ！') + '</div>';
+  $('gOk').textContent = gachaQueue.length ? 'つぎへ' : 'コレクションに いれる';
   gachaTimer = setTimeout(openGacha, 3500); // さわらなくても開く
 }
 function openGacha() {
@@ -810,24 +876,23 @@ function openGacha() {
 $('gCap').onclick = openGacha;
 $('gOk').onclick = function () { nextGacha(); };
 
-// スタンプカード：いまのカードに何こ押してあるか
-function stampCard(c, isNew) {
-  var n = Number(c.points) || 0;
-  var inCard = n === 0 ? 0 : ((n - 1) % CARD_SIZE) + 1;
-  var full = inCard === CARD_SIZE;
-  var slots = '';
-  var ds = c.dates || [];
-  for (var i = 1; i <= CARD_SIZE; i++) {
-    // このカードの i こ目の日（コード.gs が古くて日にちが来ないときは、かばちゃん）
-    var day = ds.length === n ? ds[n - inCard + i - 1] : '';
-    var ch = day ? charFor(c.id, day) : null;
-    if (i <= inCard) slots += '<div class="slot on' + (ch ? ' ch' : '') + (isNew && i === inCard ? ' new' : '') + '"' + (ch ? ' title="' + esc(ch.name + '（' + day.slice(5).replace('/', '月') + '日）') + '"' : '') + '>' +
-      (ch ? '<img src="' + ch.src + '" alt="' + esc(ch.name) + '">' : '<i class="kf"></i>') + '</div>';
-    else slots += '<div class="slot">' + i + '</div>';
-  }
-  var msg = full ? '🎉 カードが いっぱいになりました！' : 'あと ' + (CARD_SIZE - inCard) + 'こで カードが いっぱい！';
-  return '<div class="stamp"><h3>' + esc(c.name) + ' の スタンプ' + (isNew ? '<span class="plus">＋1</span>' : '') + '</h3>' +
-    '<div class="total">ぜんぶで <b>' + n + '</b> ポイント</div><div class="slots">' + slots + '</div><div class="msg">' + msg + '</div></div>';
+// コレクションの図鑑：10体のマス（GETしたキャラは色つき・名前・GETした日、まだのキャラはかげ）
+// newName ＝ 今日GETしたキャラ（ぴょんと出す）
+function collectionCard(c, newName) {
+  if (!c.dates) return '';
+  var got = collection(c), L = KABA_CHARS.length, n = Object.keys(got).length;
+  var slots = KABA_CHARS.map(function (ch) {
+    var d = got[ch.name];
+    if (!d) return '<div class="cslot"><div class="cimg"><img class="shadow" src="' + ch.src + '" alt=""><span class="q">？</span></div><div class="cn">？？？</div></div>';
+    return '<div class="cslot got' + (newName === ch.name ? ' new' : '') + '"><div class="cimg"><img src="' + ch.src + '" alt="' + esc(ch.name) + '"></div>' +
+      '<div class="cn">' + esc(ch.name) + '</div><div class="cd">' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8)) + ' GET</div></div>';
+  }).join('');
+  var msg = n >= L ? '🎉 コンプリート！ ' + L + 'たい ぜんぶ あつまったよ！'
+    : !n ? '子育て支援に来て「来ました！」を押すと、ガチャで かばちゃんずが GET できるよ！'
+    : 'あと <b>' + (L - n) + '</b> たいで コンプリート！';
+  return '<div class="coll' + (n >= L ? ' comp' : '') + '"><h3>' + esc(c.name) + 'さんの<br><span class="ct">かばちゃんずを あつめよう</span></h3>' +
+    '<div class="cbar"><i style="width:' + Math.round(n / L * 100) + '%"></i><span>' + n + ' / ' + L + ' たい</span></div>' +
+    '<div class="cgrid">' + slots + '</div><div class="msg">' + msg + '</div></div>';
 }
 function confetti() {
   var colors = ['#F28C4A', '#FFD66B', '#6CC3A0', '#F6A9B6', '#7FB6E0'], h = '';
@@ -848,15 +913,23 @@ function showDone(r, registered) {
   }).join('');
   $('doneTitle').textContent = TOUROKU ? '登録できました！' : '受付しました！';
   $('doneTime').textContent = TOUROKU ? '' : todayText() + '　' + (r.done[0] ? r.done[0].time : '');
-  // ポイント（受付したときだけ）。今日はじめて受付した子は、先にガチャでキャラクターを出してから、カードに押す
-  var cards = pointsOn && r.done.length ? r.done.map(function (d) {
-    return byId[d.id] ? stampCard(byId[d.id], !d.already) : '';
-  }).join('') : '';
+  // かばちゃんず（受付したときだけ）。今日はじめて受付した子は、先にガチャでキャラクターを出してから、図鑑に入れる
   var gacha = pointsOn ? r.done.filter(function (d) { var c = byId[d.id]; return !d.already && c && c.dates && c.dates.length; }).map(function (d) {
-    var c = byId[d.id], day = c.dates[c.dates.length - 1];
-    return { name: c.name, ch: charFor(c.id, day) };
+    var c = byId[d.id], n = c.dates.length - 1, L = KABA_CHARS.length;
+    return { id: c.id, name: c.name, ch: charAt(c.id, n), isNew: n < L, got: Math.min(n + 1, L) };
   }) : [];
+  var newOf = {};
+  gacha.forEach(function (g) { if (g.isNew) newOf[g.id] = g.ch.name; });
+  var cards = pointsOn && r.done.length ? r.done.map(function (d) {
+    return byId[d.id] ? collectionCard(byId[d.id], newOf[d.id]) : '';
+  }).join('') : '';
   $('stamps').innerHTML = gacha.length ? '' : cards;
+  // 「受付しました」の絵：ガチャで出たキャラクター（出なかったときは、かばちゃん）
+  $('doneKaba').classList.toggle('hidden', !!gacha.length);
+  $('doneChars').className = 'donechars' + (gacha.length ? '' : ' hidden') + (gacha.length > 1 ? ' many' : '');
+  $('doneChars').innerHTML = gacha.map(function (g) {
+    return '<figure><img src="' + g.ch.src + '" alt="' + esc(g.ch.name) + '"><figcaption>' + esc(g.ch.name) + '</figcaption></figure>';
+  }).join('');
   $('foundNote').classList.add('hidden');
   $('regNote').textContent = !TOUROKU ? '登録しました。このスマホが覚えているので、次からはQRコードを読んで「来ました」を押すだけです。'
     : (r.mail === 'sent' ? '確認のメールをお送りしました。届かないときは、迷惑メールのフォルダも見てください。' : '') +
@@ -915,7 +988,7 @@ function showHome() {
       (c.kibou ? row('事前面談', c.mendan || '日にちを調整しています。決まったらメールでお知らせします', !!c.mendan) : '') + '</div>';
   }).join('');
   $('homeBtns').innerHTML = stageButtons(false);
-  $('homeCards').innerHTML = mp.children.map(pointBook).join('');
+  $('homeCards').innerHTML = mp.children.map(function (c) { return collectionCard(c, ''); }).join('');
   show('vHome');
 }
 
@@ -928,8 +1001,12 @@ document.addEventListener('click', function (e) {
   var c = mp.children.filter(function (x) { return x.id === avPickId; })[0];
   if (!c) return;
   var cur = stored(AV_KEY + c.id), i = mp.children.indexOf(c);
+  var own = ownedChars(c);
+  if (!own.some(function (x) { return x.name === cur; })) cur = '';
   $('avTitle').textContent = c.name + 'さんの キャラクター';
-  $('avGrid').innerHTML = KABA_CHARS.map(function (ch) {
+  $('avNote').innerHTML = own.length ? 'ガチャで GET した かばちゃんず <b>' + own.length + '</b> / ' + KABA_CHARS.length + ' たい'
+    : 'まだ キャラクターが いません。<br>子育て支援に来て「来ました！」を押すと、ガチャで キャラクターが GET できます。';
+  $('avGrid').innerHTML = own.map(function (ch) {
     return '<button class="cp' + (cur === ch.name ? ' on' : '') + '" data-av="' + esc(ch.name) + '"><img src="' + ch.src + '" alt=""><span>' + esc(ch.name) + '</span></button>';
   }).join('') +
     '<button class="cp' + (!cur ? ' on' : '') + '" data-av=""><span class="cpini" style="background:' + AV_COLORS[i % AV_COLORS.length] + '">' + esc(initial(c.name)) + '</span><span>名前の文字</span></button>';
@@ -946,37 +1023,6 @@ $('avPick').addEventListener('click', function (e) {
   if (nb) nb.classList.add('hop');
 });
 
-// ===== マイページ：これまでのポイントカード =====
-// k まい目（0から）のカード：10マスに、来た日のキャラクターと日にち
-function cardSlots(c, k) {
-  var h = '';
-  for (var i = 0; i < CARD_SIZE; i++) {
-    var day = c.dates[k * CARD_SIZE + i];
-    if (day) {
-      var ch = charFor(c.id, day);
-      h += '<div class="slot on ch" title="' + esc(ch.name) + '"><img src="' + ch.src + '" alt="' + esc(ch.name) + '"><span class="sd">' + Number(day.slice(5, 7)) + '/' + Number(day.slice(8)) + '</span></div>';
-    } else h += '<div class="slot">' + (i + 1) + '</div>';
-  }
-  return '<div class="slots">' + h + '</div>';
-}
-function pointBook(c) {
-  if (!c.dates) return '';
-  var n = c.dates.length, cards = Math.max(1, Math.ceil(n / CARD_SIZE)); // いちばん新しいカードが cards まい目
-  var h = '<div class="stamp book"><h3>' + esc(c.name) + 'さんの ポイントカード</h3>' +
-    '<div class="total">ぜんぶで <b>' + n + '</b> ポイント' + (n >= CARD_SIZE ? '・いっぱいになったカード <b>' + Math.floor(n / CARD_SIZE) + '</b> まい' : '') + '</div>';
-  // 新しいカードから
-  for (var k = cards - 1; k >= 0; k--) {
-    var from = c.dates[k * CARD_SIZE], to = c.dates[Math.min(n, (k + 1) * CARD_SIZE) - 1];
-    var label = (k + 1) + 'まい目' + (from ? '<span class="rng">' + fmtShort(from) + (to && to !== from ? ' 〜 ' + fmtShort(to) : '') + '</span>' : '') +
-      ((k + 1) * CARD_SIZE <= n ? '<span class="full">🎉 いっぱい</span>' : '');
-    if (k === cards - 1) h += '<div class="cardlbl">' + label + '</div>' + cardSlots(c, k) +
-      (n < cards * CARD_SIZE ? '<div class="msg">あと ' + (cards * CARD_SIZE - n) + 'こで カードが いっぱい！</div>' : '');
-    else h += '<details class="oldcard"><summary>' + label + '</summary>' + cardSlots(c, k) + '</details>';
-  }
-  if (!n) h += '<div class="msg">子育て支援に来て「来ました！」を押すと、スタンプが たまります。</div>';
-  return h + '</div>';
-}
-function fmtShort(d) { return Number(d.slice(0, 4)) + '/' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8)); }
 
 function showLogin() {
   pendingBase = null;
@@ -1045,6 +1091,7 @@ function stageDone(r, kind) {
   $('backBtn').classList.remove('hidden');
   $('backBtn').textContent = 'マイページにもどる';
   doneBack = showHome;
+  $('doneKaba').classList.remove('hidden'); $('doneChars').className = 'donechars hidden';
   show('vDone');
   confetti();
 }
