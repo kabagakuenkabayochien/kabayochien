@@ -120,6 +120,26 @@ input:focus { border-color: var(--orange); background: #fff; }
 .slots .slot { min-width: 0; overflow: hidden; position: relative; }
 .slot.on.ch img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; display: block; }
 
+/* マイページ：名前の左の丸（キャラクター） */
+.avbtn { position: relative; border: 0; background: none; padding: 0; cursor: pointer; flex: none; border-radius: 50%; }
+.av.avch { background: #FFF6DC !important; border: 2px solid #FFD98A; overflow: hidden; position: relative; }
+.av.avch img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.kid .av.avch img { inset: 6%; }
+.avpen { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid var(--line); font-size: 11px; display: grid; place-items: center; color: var(--muted); }
+.mkid .av.hop { animation: hop .7s ease-out 1; }
+.mkid .san { font-size: 15px; font-weight: 700; margin-left: 2px; }
+.avpick { position: fixed; inset: 0; z-index: 15; background: rgba(60, 40, 20, .35); display: flex; align-items: flex-end; justify-content: center; }
+.avpick.hidden { display: none; }
+.avsheet { background: #FFFCF6; width: 100%; max-width: 480px; border-radius: 24px 24px 0 0; padding: 14px 14px 22px; max-height: 85vh; overflow: auto; animation: up .25s ease-out; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.avhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: var(--orange-d); font-size: 16px; }
+.avclose { border: 0; background: #fff; border-radius: 50%; width: 36px; height: 36px; font-size: 20px; cursor: pointer; color: var(--muted); }
+.cpgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cp { border: 3px solid transparent; background: #fff; border-radius: 16px; padding: 6px 2px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; color: #5a3d1e; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cp img { width: 72px; height: 72px; object-fit: contain; }
+.cp .cpini { width: 56px; height: 56px; margin: 8px 0; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 24px; }
+.cp.on { border-color: var(--orange); background: var(--orange-soft); }
+
 /* マイページ：これまでのカード */
 #homeCards { margin-top: 18px; }
 .book .cardlbl, .oldcard summary { font-weight: 900; font-size: 15px; margin-top: 12px; color: #5a3d1e; }
@@ -418,6 +438,13 @@ footer svg { width: 100%; height: 34px; display: block; }
   <svg viewBox="0 0 390 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q60 6 130 18 T260 16 T390 18 V34 H0Z" fill="#E4F4EA"/></svg>
   <div style="background:#E4F4EA;padding:2px 0 10px">蒲幼稚園</div>
 </footer>
+<!-- マイページ：名前の左の丸のキャラクターを選ぶ -->
+<div id="avPick" class="avpick hidden" role="dialog" aria-modal="true" aria-labelledby="avTitle">
+  <div class="avsheet">
+    <div class="avhead"><b id="avTitle"></b><button id="avClose" class="avclose" aria-label="とじる">×</button></div>
+    <div class="cpgrid" id="avGrid"></div>
+  </div>
+</div>
 <!-- ガチャ（受付したときに出るキャラクター） -->
 <div id="gacha" class="gacha hidden" role="dialog" aria-modal="true" aria-label="きょうのスタンプ">
   <div class="gbox">
@@ -489,8 +516,8 @@ var demoPointsOn = !params.has('nopoint');
 // 見本の来た日：n 日分（1週間おき、古い順）
 function demoDays(n) { var out = [], t = new Date(); for (var i = n; i >= 1; i--) { var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 7 * i); out.push(d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2)); } return out; }
 var demoKids = [{ id: 'N0006', name: 'こばやし けん', cls: '1歳児', today: '', points: 8, dates: demoDays(8) }, { id: 'N0007', name: 'こばやし そら', cls: '0歳児', today: '', points: 3, dates: demoDays(3) }];
-var demoMp = [{ id: 'N0006', name: 'こばやし けん', cls: '2歳児', shienNo: '12', setsuDay: '', kibou: false, mendan: '', needHow: false, dates: demoDays(23), points: 23 },
-  { id: 'N0007', name: 'こばやし そら', cls: '0歳児', shienNo: '15', setsuDay: '', kibou: false, mendan: '', needHow: false, dates: demoDays(3), points: 3 }];
+var demoMp = [{ id: 'N0006', name: '小林 健', kana: 'こばやし けん', cls: '2歳児', shienNo: '12', setsuDay: '', kibou: false, mendan: '', needHow: false, dates: demoDays(23), points: 23 },
+  { id: 'N0007', name: '小林 空', kana: 'こばやし そら', cls: '0歳児', shienNo: '15', setsuDay: '', kibou: false, mendan: '', needHow: false, dates: demoDays(3), points: 3 }];
 var demoClosed = params.has('closed');
 function demoStage(body, apply) {
   var kids = body.base ? [{ id: 'N0950', name: body.base.kids[0].kanji, cls: '', shienNo: '', setsuDay: '', kibou: false, mendan: '', needHow: true }] : demoMp.filter(function (c) { return body.ids.indexOf(c.id) >= 0; });
@@ -707,8 +734,18 @@ function initial(name) {
   var parts = String(name || '').trim().split(/[\s　]+/);
   return (parts[parts.length - 1] || '？').charAt(0);
 }
+// 名前の左の丸：選んだキャラクター（このスマホが子ごとに覚える）。選んでいなければ名前の1文字
+var AV_KEY = 'kaba_av_';
+function avatarChar(id) { var n = stored(AV_KEY + id); return KABA_CHARS.filter(function (x) { return x.name === n; })[0] || null; }
 function avatar(c, i) {
+  var ch = avatarChar(c.id);
+  if (ch) return '<div class="av avch"><img src="' + ch.src + '" alt="' + esc(ch.name) + '"></div>';
   return '<div class="av" style="background:' + AV_COLORS[i % AV_COLORS.length] + '">' + esc(initial(c.name)) + '</div>';
+}
+// ふりがなの「名」のほう（こばやし けん → けん）
+function givenKana(c) {
+  var parts = String(c.kana || c.name || '').trim().split(/[\s　]+/);
+  return parts[parts.length - 1] || String(c.name || '');
 }
 function ptText(c) { return pointsOn && c.points != null ? '<span class="pt">★ ' + esc(c.points) + 'ポイント</span>' : ''; }
 function showPick(kids) {
@@ -866,10 +903,12 @@ function stageButtons(newFamily) {
 }
 function showHome() {
   pendingBase = null;
+  // タイトル：「けんさんのマイページ」（ふりがなの名のほう。きょうだいは「・」でつなぐ）
+  $('hTitle').textContent = mp.children.length ? mp.children.map(function (c) { return givenKana(c) + 'さん'; }).join('・') + 'のマイページ' : 'マイページ';
   $('homeKids').innerHTML = mp.children.map(function (c, i) {
     var row = function (k, v, ok) { return '<div class="st"><span class="k">' + k + '</span><span class="v ' + (ok ? 'ok' : 'yet') + '">' + esc(v) + '</span></div>'; };
-    return '<div class="mkid"><div class="top"><div class="av" style="background:' + AV_COLORS[i % AV_COLORS.length] + '">' + esc(initial(c.name)) + '</div>' +
-      '<div><div class="nm">' + esc(c.name) + '</div><div class="cl">' + esc(c.cls) + '</div></div></div>' +
+    return '<div class="mkid"><div class="top"><button class="avbtn" data-avpick="' + esc(c.id) + '" aria-label="' + esc(c.name) + 'さんのキャラクターをえらぶ">' + avatar(c, i) + '<span class="avpen">✏</span></button>' +
+      '<div><div class="nm">' + esc(c.name) + '<span class="san">さん</span></div><div class="cl">' + esc(c.cls) + '</div></div></div>' +
       (c.shienNo ? row('子育て支援', '登録済み（登録番号 ' + c.shienNo + '番）', true) : '') +
       row('入園説明会', c.setsuDay || 'まだ申し込んでいません', !!c.setsuDay) +
       row('入園希望届', c.kibou ? '提出済み' : 'まだ出していません', c.kibou) +
@@ -879,6 +918,33 @@ function showHome() {
   $('homeCards').innerHTML = mp.children.map(pointBook).join('');
   show('vHome');
 }
+
+// ===== マイページ：名前の左の丸のキャラクターを選ぶ =====
+var avPickId = '';
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-avpick]');
+  if (!b) return;
+  avPickId = b.getAttribute('data-avpick');
+  var c = mp.children.filter(function (x) { return x.id === avPickId; })[0];
+  if (!c) return;
+  var cur = stored(AV_KEY + c.id), i = mp.children.indexOf(c);
+  $('avTitle').textContent = c.name + 'さんの キャラクター';
+  $('avGrid').innerHTML = KABA_CHARS.map(function (ch) {
+    return '<button class="cp' + (cur === ch.name ? ' on' : '') + '" data-av="' + esc(ch.name) + '"><img src="' + ch.src + '" alt=""><span>' + esc(ch.name) + '</span></button>';
+  }).join('') +
+    '<button class="cp' + (!cur ? ' on' : '') + '" data-av=""><span class="cpini" style="background:' + AV_COLORS[i % AV_COLORS.length] + '">' + esc(initial(c.name)) + '</span><span>名前の文字</span></button>';
+  $('avPick').classList.remove('hidden');
+});
+$('avPick').addEventListener('click', function (e) {
+  if (e.target === $('avPick') || e.target.closest('#avClose')) { $('avPick').classList.add('hidden'); return; }
+  var b = e.target.closest('[data-av]');
+  if (!b) return;
+  store(AV_KEY + avPickId, b.getAttribute('data-av') || null);
+  $('avPick').classList.add('hidden');
+  showHome();
+  var nb = document.querySelector('[data-avpick="' + avPickId + '"] .av');
+  if (nb) nb.classList.add('hop');
+});
 
 // ===== マイページ：これまでのポイントカード =====
 // k まい目（0から）のカード：10マスに、来た日のキャラクターと日にち
@@ -896,7 +962,7 @@ function cardSlots(c, k) {
 function pointBook(c) {
   if (!c.dates) return '';
   var n = c.dates.length, cards = Math.max(1, Math.ceil(n / CARD_SIZE)); // いちばん新しいカードが cards まい目
-  var h = '<div class="stamp book"><h3>' + esc(c.name) + ' の ポイントカード</h3>' +
+  var h = '<div class="stamp book"><h3>' + esc(c.name) + 'さんの ポイントカード</h3>' +
     '<div class="total">ぜんぶで <b>' + n + '</b> ポイント' + (n >= CARD_SIZE ? '・いっぱいになったカード <b>' + Math.floor(n / CARD_SIZE) + '</b> まい' : '') + '</div>';
   // 新しいカードから
   for (var k = cards - 1; k >= 0; k--) {
@@ -914,6 +980,7 @@ function fmtShort(d) { return Number(d.slice(0, 4)) + '/' + Number(d.slice(5, 7)
 
 function showLogin() {
   pendingBase = null;
+  $('hTitle').textContent = 'マイページ';
   $('loginErr').classList.add('hidden');
   $('newBtns').innerHTML = stageButtons(true);
   show('vLogin');
