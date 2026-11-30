@@ -14,7 +14,10 @@
 // URL が空（''）のものは出ません。行を消せばそのリンクはなくなります。
 // 上: true を付けたものは、アプリのカードの上に並びます（付けないものは「よく使うリンク」の中）。
 // 準備中: true を付けたものは、灰色で「準備中」と出て、押しても開きません（消せば開くようになります）。
+// 管理者: true を付けたものは、「管理者用アプリ」の中に並びます。
 var SHARED_LINKS = [
+  { 管理者: true, 絵: '🌱', 名前: '入園までの台帳', URL: 'https://kabagakuenkabayochien.github.io/kabayochien/shien/admin.html', 説明: '子育て支援・説明会・希望届・入園決定' },
+  { 管理者: true, 絵: '🧺', 名前: '用品注文の管理', URL: 'https://kabagakuenkabayochien.github.io/kabayochien/youhin/admin.html', 説明: '注文・代金・発注・袋詰め' },
   { 上: true, 絵: 'LINEWORKS', 名前: 'LINE WORKS', URL: 'https://talk.worksmobile.com/', 説明: '職員の連絡（スマホはアプリが開きます）' },
   { 絵: 'Homepage', 名前: 'ホームページ', URL: 'https://sites.google.com/view/kaba-yochien', 説明: '園のお知らせ・行事' },
   { 上: true, 絵: 'Kabachan', 名前: 'ヘルプセンター', URL: 'https://sites.google.com/view/kabagakuenkabayochien/%E3%83%9B%E3%83%BC%E3%83%A0', 説明: '' },
@@ -178,6 +181,15 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 3
     <div id="lMsg" class="lmsg"></div>
     <div class="linkbar"><button type="submit" class="lbtn main">足す</button><button type="button" class="lbtn" id="lCancel">やめる</button></div>
   </form>
+  </div>
+  </details>
+
+  <!-- 管理者用アプリ -->
+  <details class="sec" id="sec-admin">
+  <summary>🔐 管理者用アプリ</summary>
+  <div class="inner">
+  <div class="links" id="adminLinks"></div>
+  <p class="muted" style="margin:10px 0 0">開いたあと、それぞれの合言葉を入れてください。</p>
   </div>
   </details>
 
@@ -401,8 +413,12 @@ function linkHtml(l, i) {
 }
 function renderLinks() {
   var shared = (window.SHARED_LINKS || []).filter(function (l) { return okUrl(l.URL); })
-    .map(function (l) { return { icon: l.絵, name: l.名前, url: String(l.URL).trim(), note: l.説明, top: l.上 === true, wait: l.準備中 === true }; });
+    .map(function (l) { return { icon: l.絵, name: l.名前, url: String(l.URL).trim(), note: l.説明, top: l.上 === true, wait: l.準備中 === true, admin: l.管理者 === true }; });
   var mine = loadMine();
+  var admins = shared.filter(function (l) { return l.admin; });
+  document.getElementById('adminLinks').innerHTML = admins.map(function (l) { return linkHtml(l, -1); }).join('');
+  document.getElementById('sec-admin').classList.toggle('hidden', !admins.length);
+  shared = shared.filter(function (l) { return !l.admin; });
   document.getElementById('toplinks').innerHTML = shared.filter(function (l) { return l.top; }).map(function (l) { return linkHtml(l, -1); }).join('');
   shared = shared.filter(function (l) { return !l.top; });
   document.getElementById('links').innerHTML = shared.map(function (l) { return linkHtml(l, -1); }).join('') +
