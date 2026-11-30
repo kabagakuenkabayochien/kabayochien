@@ -120,20 +120,8 @@ input:focus { border-color: var(--orange); background: #fff; }
 .slots .slot { min-width: 0; overflow: hidden; position: relative; }
 .slot.on.ch img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; display: block; }
 
-/* マイページ：キャラクター・これまでのカード */
-.mychar { min-height: 130px; display: grid; place-items: center; }
-.mychar img { width: 160px; height: 160px; object-fit: contain; display: block; margin: 0 auto; }
-.mychar .mcname { font-weight: 900; color: var(--orange-d); font-size: 15px; margin-top: 2px; }
-.mychar .hop, .mychar img.hop { animation: hop .7s ease-out 1; }
-.charbtn { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; margin: 6px auto 0; display: block; }
-.charpick { margin-top: 10px; background: #FFFCF6; border: 2px solid #FFE2A8; border-radius: 18px; padding: 12px; }
-.charpick.hidden { display: none; }
-.cptitle { font-weight: 900; color: var(--orange-d); margin-bottom: 8px; }
-.cpgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.cp { border: 3px solid transparent; background: #fff; border-radius: 16px; padding: 6px 2px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; color: #5a3d1e; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.cp img { width: 70px; height: 70px; object-fit: contain; }
-.cp .kf { width: 80px; height: 41px; margin: 15px 0 14px; display: block; }
-.cp.on { border-color: var(--orange); background: var(--orange-soft); }
+/* マイページ：これまでのカード */
+#homeCards { margin-top: 18px; }
 .book .cardlbl, .oldcard summary { font-weight: 900; font-size: 15px; margin-top: 12px; color: #5a3d1e; }
 .book .rng { font-weight: 700; font-size: 12px; color: var(--muted); margin-left: 8px; }
 .book .full { font-size: 12px; background: #FFE3EF; color: #B0456E; border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
@@ -299,16 +287,9 @@ footer svg { width: 100%; height: 34px; display: block; }
 
   <!-- マイページ：その家の子と、申し込みの様子 -->
   <section id="vHome" class="hidden">
-    <div class="card welcome">
-      <div id="myChar" class="mychar"></div>
-      <button class="charbtn" id="charBtn">🎨 キャラクターをかえる</button>
-      <div id="charPick" class="charpick hidden"></div>
-      <h2>マイページ</h2>
-      <p class="muted">入園説明会の申し込みや、入園希望届の提出ができます。</p>
-    </div>
     <div id="homeKids"></div>
-    <div id="homeCards"></div>
     <div id="homeBtns"></div>
+    <div id="homeCards"></div>
     <button class="link" id="homeReset">ちがうお子さんが出ているときは、こちら</button>
   </section>
 
@@ -872,9 +853,14 @@ function loadMypage() {
   }).catch(function (e) { message('マイページを開けませんでした', e.message); });
 }
 function stageButtons(newFamily) {
-  var h = '';
-  if (mp.setsuOpen) h += '<button class="btn main" data-stage="setsu">入園説明会に申し込む</button>';
-  if (mp.kibouOpen) h += '<button class="btn ' + (mp.setsuOpen ? 'sub' : 'main') + '" data-stage="kibou">入園希望届を出す</button>';
+  var h = '', kids = newFamily ? [] : mp.children;
+  // 子がみんな済んでいれば、そのボタンは出さない（まだの子がいれば出す）
+  var setsuLeft = !kids.length || kids.some(function (c) { return !c.setsuDay; });
+  var kibouLeft = !kids.length || kids.some(function (c) { return !c.kibou; });
+  var showSetsu = mp.setsuOpen && setsuLeft, showKibou = mp.kibouOpen && kibouLeft;
+  if (showSetsu) h += '<button class="btn main" data-stage="setsu">入園説明会に申し込む</button>';
+  if (showKibou) h += '<button class="btn ' + (showSetsu ? 'sub' : 'main') + '" data-stage="kibou">入園希望届を出す</button>';
+  if (!h && (mp.setsuOpen || mp.kibouOpen)) return '';
   if (!h) h = '<p class="note" style="margin:0">入園説明会・入園希望届の受付は、毎年5月ごろに始まります。始まったら、ここから申し込めます。</p>';
   return (newFamily && h.indexOf('data-stage') >= 0 ? '<p class="muted" style="margin:0">はじめに、お子さんと保護者のことを入れてから申し込みます。</p>' : '') + h;
 }
@@ -891,7 +877,6 @@ function showHome() {
   }).join('');
   $('homeBtns').innerHTML = stageButtons(false);
   $('homeCards').innerHTML = mp.children.map(pointBook).join('');
-  renderMyChar();
   show('vHome');
 }
 
@@ -927,29 +912,6 @@ function pointBook(c) {
 }
 function fmtShort(d) { return Number(d.slice(0, 4)) + '/' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8)); }
 
-// ===== マイページのキャラクター（このスマホで選んだものを覚える） =====
-var MYCHAR_KEY = 'kaba_mychar';
-function renderMyChar() {
-  var name = stored(MYCHAR_KEY), ch = KABA_CHARS.filter(function (x) { return x.name === name; })[0];
-  $('myChar').innerHTML = ch ? '<img src="' + ch.src + '" alt="' + esc(ch.name) + '"><div class="mcname">' + esc(ch.name) + '</div>'
-    : '<div class="kfull hippo-big" role="img" aria-label="かばちゃん"></div>';
-}
-$('charBtn').onclick = function () {
-  var p = $('charPick');
-  if (!p.classList.contains('hidden')) { p.classList.add('hidden'); return; }
-  var cur = stored(MYCHAR_KEY);
-  p.innerHTML = '<div class="cptitle">すきな キャラクターを えらんでね</div><div class="cpgrid">' +
-    '<button class="cp' + (!cur ? ' on' : '') + '" data-char=""><i class="kf"></i><span>かばちゃん</span></button>' +
-    KABA_CHARS.map(function (ch) { return '<button class="cp' + (cur === ch.name ? ' on' : '') + '" data-char="' + esc(ch.name) + '"><img src="' + ch.src + '" alt=""><span>' + esc(ch.name) + '</span></button>'; }).join('') + '</div>';
-  p.classList.remove('hidden');
-};
-$('charPick').addEventListener('click', function (e) {
-  var b = e.target.closest('[data-char]'); if (!b) return;
-  store(MYCHAR_KEY, b.getAttribute('data-char') || null);
-  $('charPick').classList.add('hidden');
-  renderMyChar();
-  var m = $('myChar').firstElementChild; if (m) { m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); }
-});
 function showLogin() {
   pendingBase = null;
   $('loginErr').classList.add('hidden');
