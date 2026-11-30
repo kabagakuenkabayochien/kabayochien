@@ -2677,11 +2677,17 @@ function demoSurvey() {
   var s = demoDb.survey || (demoDb.survey = { on: false, skip: false, sent: 0, at: '' });
   var fam = demoDb.children.filter(function (r) { return (r.visitDates || []).indexOf(todayText()) >= 0; });
   var withMail = fam.filter(function (r) { return r.email; }).length;
-  var pi = demoPrograms(), t = todayText(), sc = pi.schedule[t], pg = sc ? (sc === 'お休み' ? '' : sc) : (pi.weekday[new Date().getDay()] || []).join('・');
-  return { on: s.on, hour: 13, program: pg, off: sc === 'お休み', skip: s.skip, sent: s.sent, at: s.at, kids: fam.length, families: withMail, waiting: Math.max(0, withMail - s.sent), passed: new Date().getHours() >= 13 };
+  var pg = demoPrograms().schedule[todayText()] || '';
+  return { on: s.on, hour: 13, program: pg, skip: s.skip, sent: s.sent, at: s.at, kids: fam.length, families: withMail, waiting: Math.max(0, withMail - s.sent), passed: new Date().getHours() >= 13 };
 }
 function demoPrograms() {
-  return demoDb.programs || (demoDb.programs = { names: ['おひさま', 'ひよこクラブ', '園庭開放'], weekday: { 1: ['おひさま'], 6: ['ひよこクラブ', '園庭開放'] }, schedule: {} });
+  if (demoDb.programs) return demoDb.programs;
+  // 見本：来た子がいる日と今日を、子育て支援の日にしておく
+  var sc = {}, n = 0, names = ['おひさま', 'ひよこクラブ', '園庭開放'];
+  demoDb.children.forEach(function (r) { (r.visitDates || []).forEach(function (d) { sc[d] = 1; }); });
+  sc[todayText()] = 1;
+  Object.keys(sc).sort().forEach(function (d) { sc[d] = ymd(d).getDay() === 6 ? names[1 + (n++ % 2)] : names[0]; });
+  return (demoDb.programs = { names: names, schedule: sc });
 }
 
 // ===== サーバーを呼ぶ =====
@@ -2993,23 +2999,13 @@ function visitBlock(c) {
   return h;
 }
 
-// 子育て支援の種類（曜日で決まる。カレンダーで変えた日はそちら）
-var PG_CLASS = { 'おひさま': 'pg1', 'ひよこクラブ': 'pg2', '園庭開放': 'pg3', 'お休み': 'pg0' };
-// 土曜のように「どちらか」の日は 'ひよこクラブ・園庭開放'
+// 子育て支援の日（カレンダーで前もって入れた日と、その種類）
+var PG_CLASS = { 'おひさま': 'pg1', 'ひよこクラブ': 'pg2', '園庭開放': 'pg3' };
 function pgChip(p) {
   if (!p) return '';
-  if (p.indexOf('・') >= 0) return '<span class="pg pgM" title="' + esc(p) + 'のどちらか（日にちを押すと選べます）">' + esc(p.split('・').map(function (x) { return x.replace('クラブ', '').replace('開放', ''); }).join('／')) + '</span>';
   return '<span class="pg ' + (PG_CLASS[p] || 'pg0') + '">' + esc(p) + '</span>';
 }
-function weekdayPg(day) { var pi = data.programs, w = pi && pi.weekday[ymd(day).getDay()]; return (Array.isArray(w) ? w : w ? [w] : []).join('・'); }
-function programOf(day) {
-  var pi = data.programs;
-  if (!pi) return '';
-  var s = pi.schedule && pi.schedule[day];
-  if (s) return s === 'お休み' ? '' : s;
-  return weekdayPg(day);
-}
-function programRaw(day) { var pi = data.programs; return pi && pi.schedule && pi.schedule[day] || ''; }
+function programOf(day) { var pi = data.programs; return pi && pi.schedule && pi.schedule[day] || ''; }
 
 var visitMonth = '', visitDay = '', panelBack = '';
 function visitIndex() {
@@ -3055,10 +3051,10 @@ function renderVisits() {
   for (var e = 0; e < first; e++) cal += '<div class="d empty"></div>';
   var pgCount = {};
   days.forEach(function (ds) {
-    var n = (by[ds] || []).length, w = ymd(ds).getDay(), pg = programOf(ds), raw = programRaw(ds);
+    var n = (by[ds] || []).length, w = ymd(ds).getDay(), pg = programOf(ds);
     if (n) { var key = pg || 'そのほか'; pgCount[key] = (pgCount[key] || 0) + n; }
     cal += '<button class="d' + (n ? ' has' : '') + (w === 0 ? ' su' : w === 6 ? ' sa' : '') + (ds === today ? ' today' : '') + (ds === visitDay ? ' sel' : '') + '" data-act="calDay" data-v="' + ds + '">' +
-      '<span class="dn">' + Number(ds.slice(8)) + '</span>' + (pg ? pgChip(pg) : raw === 'お休み' ? pgChip('お休み') : '') + (raw ? '<span class="chg" title="いつもとちがう日">＊</span>' : '') +
+      '<span class="dn">' + Number(ds.slice(8)) + '</span>' + pgChip(pg) +
       (n ? '<span class="dc">' + n + '人</span>' : '') + '</button>';
   });
   var kidRow = function (c, extra, fy) {
@@ -3067,14 +3063,14 @@ function renderVisits() {
   var h = '<div class="sec"><div class="calnav"><button class="btn" data-act="calNav" data-v="-1" aria-label="前の月">◀</button><span>' + monthLabel(ym) + '</span><button class="btn" data-act="calNav" data-v="1" aria-label="次の月">▶</button>' +
     (ym !== today.slice(0, 7) ? '<button class="btn small" data-act="calNav" data-v="0">今月</button>' : '') + '</div>' +
     '<div class="vsum"><span>開いた日 <b>' + openDays + '日</b></span><span>来た子 <b>' + kidList.length + '人</b></span><span>のべ <b>' + total + '人</b></span><span>はじめて来た子 <b>' + firstTime + '人</b></span></div>' +
-    (Object.keys(pgCount).length ? '<div class="vsum small">' + Object.keys(pgCount).map(function (k) { return (k === 'そのほか' ? 'そのほかの日' : pgChip(k)) + ' のべ <b>' + pgCount[k] + '人</b>'; }).join('　') + '</div>' : '') +
-    '<div class="cal">' + cal + '</div><div class="small muted" style="margin-top:4px">日にちを押すと、その日に来た子が出ます（その日の種類も変えられます。＊はいつもとちがう日）。</div></div>';
+    (Object.keys(pgCount).length ? '<div class="vsum small">' + Object.keys(pgCount).map(function (k) { return (k === 'そのほか' ? '支援の日になっていない日' : pgChip(k)) + ' のべ <b>' + pgCount[k] + '人</b>'; }).join('　') + '</div>' : '') +
+    '<div class="cal">' + cal + '</div><div class="small muted" style="margin-top:4px">日にちを押すと、その日に来た子が出ます。子育て支援がある日は、日にちを押して「この日の子育て支援」で種類を入れておきます（入れた日だけアンケートを送ります）。</div></div>';
   if (visitDay && visitDay.slice(0, 7) === ym) {
     var list = (by[visitDay] || []).slice().sort(function (a, b) { return String(a.kana || a.kanji).localeCompare(String(b.kana || b.kanji), 'ja'); });
-    var wdef = data.programs ? weekdayPg(visitDay) : '', raw = programRaw(visitDay);
-    var pgSel = data.programs ? '<div class="actions" style="margin-top:0"><span class="small muted">この日の種類</span><select id="dayPg" class="inline-input" data-day="' + visitDay + '">' +
-      '<option value=""' + (!raw ? ' selected' : '') + '>いつもの曜日のとおり（' + (wdef ? wdef.replace('・', 'か') + (wdef.indexOf('・') >= 0 ? '、決めない' : '') : 'なし') + '）</option>' +
-      data.programs.names.concat(['お休み']).filter(function (p) { return p !== wdef; }).map(function (p) { return '<option value="' + esc(p) + '"' + (raw === p ? ' selected' : '') + '>' + esc(p) + (p === 'お休み' ? '（アンケートを送らない）' : '') + '</option>'; }).join('') +
+    var raw = programOf(visitDay);
+    var pgSel = data.programs ? '<div class="actions" style="margin-top:0"><span class="small muted">この日の子育て支援</span><select id="dayPg" class="inline-input" data-day="' + visitDay + '">' +
+      '<option value=""' + (!raw ? ' selected' : '') + '>なし（アンケートを送らない）</option>' +
+      data.programs.names.map(function (p) { return '<option value="' + esc(p) + '"' + (raw === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') +
       '</select></div>' : '';
     h += '<div class="sec"><h3>' + dayLabel(visitDay) + ' ' + pgChip(programOf(visitDay)) + '　来た子 ' + list.length + '人</h3>' + pgSel + (list.length ? '<table class="vtable"><tr><th>名前</th><th>その日</th><th>何回目</th></tr>' + list.map(function (c) {
       var nth = c.visitDates.indexOf(visitDay) + 1;
@@ -3095,7 +3091,7 @@ function renderVisits() {
     Object.keys(by).forEach(function (ds) {
       if (ds.slice(0, 7) !== key) return;
       od++;
-      var pk = programOf(ds) || 'そのほかの日', yp = yearPg[pk] || (yearPg[pk] = { days: 0, total: 0, kids: {} });
+      var pk = programOf(ds) || '支援の日になっていない日', yp = yearPg[pk] || (yearPg[pk] = { days: 0, total: 0, kids: {} });
       yp.days++;
       by[ds].forEach(function (c) { tt++; ks[c.id] = 1; allKids[c.id] = 1; yp.total++; yp.kids[c.id] = 1; });
     });
@@ -3106,7 +3102,7 @@ function renderVisits() {
     '<tr><td><b>年度</b></td><td class="n">' + sumDays + '日</td><td class="n">' + Object.keys(allKids).length + '人</td><td class="n">' + sumTotal + '人</td></tr>' +
     Object.keys(yearPg).sort(function (a, b) { var o = ['おひさま', 'ひよこクラブ', '園庭開放']; return (o.indexOf(a) + 1 || 9) - (o.indexOf(b) + 1 || 9); }).map(function (k) {
       var y = yearPg[k];
-      return '<tr><td class="small">' + (k === 'そのほかの日' ? esc(k) : pgChip(k)) + '</td><td class="n" style="font-weight:400">' + y.days + '日</td><td class="n" style="font-weight:400">' + Object.keys(y.kids).length + '人</td><td class="n" style="font-weight:400">' + y.total + '人</td></tr>';
+      return '<tr><td class="small">' + (k === '支援の日になっていない日' ? esc(k) : pgChip(k)) + '</td><td class="n" style="font-weight:400">' + y.days + '日</td><td class="n" style="font-weight:400">' + Object.keys(y.kids).length + '人</td><td class="n" style="font-weight:400">' + y.total + '人</td></tr>';
     }).join('') + '</table>' +
     '<div class="small muted" style="margin-top:4px">「来た子」は同じ子を1人と数えます。「のべ」は来た回数の合計です。月を押すとその月にとびます。</div></div>';
   $('pBody').innerHTML = surveyHtml() + h;
@@ -3116,27 +3112,21 @@ function surveyHtml() {
   var s = data.survey, pi = data.programs;
   if (!s || !pi) return '';
   var st;
-  if (s.off) st = '今日は「お休み」なので、送りません。';
+  if (!s.program) st = '今日は子育て支援の日になっていないので、送りません。' + (s.kids ? '<br><span class="small">（送るときは、下のカレンダーで今日を押して種類を入れてください）</span>' : '');
   else if (s.skip) st = '今日は送らないことにしています。';
   else if (s.sent) st = '今日は <b>' + s.sent + '家庭</b> に送りました（' + esc(s.at) + '）。' + (s.waiting ? 'そのあと来た <b>' + s.waiting + '家庭</b> はまだです。' : '');
   else if (!s.on) st = '自動で送るのは止めています。';
   else if (s.passed && s.at) st = '今日は送る相手がいませんでした。';
   else st = '今日 <b>' + s.hour + '時</b> ごろ、来た子の家庭（今 <b>' + s.families + '家庭</b>）にアンケートを送ります。';
-  var wd = (pi.names || []).map(function (p) {
-    var ds = Object.keys(pi.weekday).filter(function (i) { return [].concat(pi.weekday[i]).indexOf(p) >= 0; }).map(function (i) { return WD[i]; }).join('');
-    return pgChip(p) + (ds || '<span style="color:#b5463c">曜日なし</span>');
-  }).join('　');
   return '<div class="sec"><h3>✉ 今日来た方へのアンケート' + (s.program ? '　<span class="small">今日は ' + pgChip(s.program) + 'の日</span>' : '') + '</h3>' +
     '<label class="pointsSw"><input type="checkbox" id="surveyChk"' + (s.on ? ' checked' : '') + '> 毎日 <b>' + s.hour + '時</b> に自動で送る</label>' +
     '<div class="small muted" style="margin:2px 0 0 30px">今日来た子 ' + s.kids + '人（メールのある家庭 ' + s.families + '）</div>' +
     '<p style="margin:8px 0 0">' + st + '</p>' +
     '<div class="actions">' +
-    (s.waiting && !s.off ? '<button class="btn primary small" data-act="surveyNow">今すぐ送る（まだの ' + s.waiting + '家庭）</button>' : '') +
-    (s.on && !s.off && !s.sent ? '<button class="btn small" data-act="surveySkip" data-v="' + (s.skip ? '0' : '1') + '">' + (s.skip ? '今日も送る' : '今日は送らない') + '</button>' : '') +
+    (s.waiting && s.program ? '<button class="btn primary small" data-act="surveyNow">今すぐ送る（まだの ' + s.waiting + '家庭）</button>' : '') +
+    (s.on && s.program && !s.sent ? '<button class="btn small" data-act="surveySkip" data-v="' + (s.skip ? '0' : '1') + '">' + (s.skip ? '今日も送る' : '今日は送らない') + '</button>' : '') +
     '<button class="btn small" data-act="surveyTest">自分に試しに送る</button></div>' +
-    '<div class="small" style="margin-top:6px">曜日：' + wd + '</div>' +
-    '<div class="small muted" style="margin-top:4px">アンケートは3つとも同じ文です（「⚙ 設定」の「子育て支援の種類とアンケート」で直せます。文の中の {種類} は、その日の種類に変わります）。' +
-    '土曜はひよこクラブか園庭開放のどちらかです。どちらの日かは、下のカレンダーで日にちを押して前もって選べます（選ばない日は「子育て支援」と入ります）。同じ日に同じ家庭へ二度は送りません。</div></div>';
+    '<div class="small muted" style="margin-top:6px">送るのは、下のカレンダーで前もって子育て支援の日にした日だけです。アンケートは3つとも同じ文です（「⚙ 設定」の「子育て支援のアンケート」で直せます。文の中の {種類} は、その日の種類に変わります）。同じ日に同じ家庭へ二度は送りません。</div></div>';
 }
 function printVisits() {
   var by = visitIndex(), ym = visitMonth, p = ym.split('/').map(Number), last = new Date(p[0], p[1], 0).getDate();
@@ -3148,7 +3138,7 @@ function printVisits() {
   var wcls = function (ds) { var w = ymd(ds).getDay(); return w === 0 ? ' class="su"' : w === 6 ? ' class="sa"' : ''; };
   var fy = fyOf(ym + '/01');
   var h = '<h2>子育て支援の出席簿　' + monthLabel(ym) + '（' + list.length + '人）　<span style="font-weight:400;font-size:11px">' + esc(data.today || todayText()) + ' 印刷　お＝おひさま・ひ＝ひよこクラブ・園＝園庭開放</span></h2>' +
-    '<table class="roll"><thead><tr><th class="nm">名前</th><th class="cl">何歳児</th>' + days.map(function (ds) { var pg = programOf(ds); return '<th' + wcls(ds) + '>' + Number(ds.slice(8)) + '<br>' + wdOf(ds) + (pg ? '<br><span style="font-weight:400">' + ({ 'おひさま': 'お', 'ひよこクラブ': 'ひ', '園庭開放': '園' }[pg] || '土') + '</span>' : '') + '</th>'; }).join('') + '<th class="tot">計</th></tr></thead><tbody>' +
+    '<table class="roll"><thead><tr><th class="nm">名前</th><th class="cl">何歳児</th>' + days.map(function (ds) { var pg = programOf(ds); return '<th' + wcls(ds) + '>' + Number(ds.slice(8)) + '<br>' + wdOf(ds) + (pg ? '<br><span style="font-weight:400">' + ({ 'おひさま': 'お', 'ひよこクラブ': 'ひ', '園庭開放': '園' }[pg] || '') + '</span>' : '') + '</th>'; }).join('') + '<th class="tot">計</th></tr></thead><tbody>' +
     list.map(function (k) {
       var n = 0;
       return '<tr><td class="nm">' + esc(displayName(k.c)) + '</td><td class="cl">' + esc(k.c.nensho ? classOf(k.c.nensho, fy).replace(/（.*$/, '') : '') + '</td>' +
@@ -3295,7 +3285,7 @@ $('yearSel').onchange = function () { yearFilter = this.value; render(); };
 document.addEventListener('change', function (ev) {
   if (ev.target.id !== 'dayPg') return;
   var day = ev.target.getAttribute('data-day'), v = ev.target.value;
-  run('setDayProgram', [day, v], function () { renderVisits(); toast(dayLabel(day) + 'を「' + (v || 'いつもの曜日のとおり') + '」にしました'); });
+  run('setDayProgram', [day, v], function () { renderVisits(); toast(v ? dayLabel(day) + 'を「' + v + '」の日にしました' : dayLabel(day) + 'は子育て支援の日ではなくしました'); });
 });
 document.addEventListener('change', function (ev) {
   if (ev.target.id !== 'surveyChk') return;
