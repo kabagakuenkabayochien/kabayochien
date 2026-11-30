@@ -189,6 +189,20 @@ details.seti > summary .pv { margin-left: auto; font-size: 13px; color: #4a5a44;
 details.seti[open] > summary .pv { display: none; }
 details.seti.changed > summary b::after { content: '　● 直しました'; color: #c26a1a; font-size: 12px; font-weight: 400; }
 .setin { padding: 0 6px 14px 22px; }
+.stamping { border: 2px solid #e3a043; }
+.stampbar { margin: 10px 0 4px; padding: 10px; background: #fff8e8; border-radius: 10px; }
+.stamps { display: flex; flex-wrap: wrap; gap: 8px; }
+.stampBtn { font: inherit; font-size: 15px; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; opacity: .55; }
+.stampBtn.on { opacity: 1; border-color: #3a3a3a; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.stampBtn.era { background: #fff; color: #555; border: 2px dashed #bbb; }
+.stampBtn.era.on { border: 2px solid #3a3a3a; }
+.cal .d.pend { outline: 2px dashed #e3a043; outline-offset: -2px; background: #fffaf0; }
+.cal .d .pgx { background: #eee; color: #888; text-decoration: line-through; }
+.stamping .cal .d { min-height: 54px; }
+.stampfoot { position: sticky; bottom: 0; background: #fff; padding: 10px 0 4px; }
+.plan-note { display: block; width: 100%; border: 0; border-bottom: 1px solid #efd9a8; background: #fff4d6; color: #7a4b00; font: inherit; font-size: 15px; font-weight: 700; padding: 10px 16px; text-align: left; cursor: pointer; }
+.plan-note .go { font-weight: 400; font-size: 13px; text-decoration: underline; margin-left: 8px; }
+.plan-note.hidden { display: none; }
 .pointsSw { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 16px; }
 .pointsSw input { width: 22px; height: 22px; }
 .visits { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; font-size: 14px; }
@@ -260,6 +274,7 @@ details.seti.changed > summary b::after { content: '　● 直しました'; col
   <button id="btnKey" class="hidden">🔑 合言葉を入れ直す</button>
 </div>
 <div id="demoNote" class="demo-note hidden">見本です。名前はすべて作りもので、直しても保存されません。</div>
+<button id="planNote" class="plan-note hidden"></button>
 
 <main>
   <div id="login" class="login hidden">
@@ -2666,7 +2681,7 @@ var demoApi = {
   notSame: function (a) { [a[0], a[1]].forEach(function (id) { var r = demoFind(id); r.maybe = r.maybe.split(',').filter(function (x) { return x && x !== a[0] && x !== a[1]; }).join(','); }); return demoData(); },
   removeChild: function (a) { demoDb.children = demoDb.children.filter(function (r) { return r.id !== a[0]; }); return demoData(); },
   addVisit: function (a) { var r = demoFind(a[0]), d = a[1] || todayText(); r.visitDates = r.visitDates || []; if (r.visitDates.indexOf(d) < 0) { r.visitDates.push(d); r.visitDates.sort(); } return demoData(); },
-  setDayProgram: function (a) { var pi = demoPrograms(); if (a[1]) pi.schedule[a[0]] = a[1]; else delete pi.schedule[a[0]]; return demoData(); },
+  setSchedule: function (a) { var pi = demoPrograms(); a[0].forEach(function (c) { if (c.program) pi.schedule[c.day] = c.program; else delete pi.schedule[c.day]; }); return demoData(); },
   setSurvey: function (a) { demoSurvey(); demoDb.survey.on = !!a[0]; return demoData(); },
   skipSurveyToday: function (a) { demoSurvey(); demoDb.survey.skip = !!a[0]; return demoData(); },
   sendSurveyNow: function () { var s = demoSurvey(), n = s.waiting; demoDb.survey.sent += n; demoDb.survey.at = '10:00'; var d = demoData(); d.surveySentNow = n; return d; },
@@ -2808,6 +2823,7 @@ function defaultYear() {
 function inYear(c) { return yearFilter === 'all' || (c.nensho || '') === yearFilter; }
 
 function render() {
+  updatePlanNote();
   // 年度
   if (yearFilter === 'auto') yearFilter = 'all'; // はじめは全員を出す
   var ys = yearOptions();
@@ -2916,7 +2932,10 @@ function openPanel(id, back) {
   $('shade').classList.remove('hidden'); $('panel').classList.remove('hidden');
   $('panel').scrollTop = 0;
 }
-function closePanel() { openId = ''; editing = false; $('shade').classList.add('hidden'); $('panel').classList.add('hidden'); }
+function closePanel() {
+  if (stampMode && Object.keys(stampPending).length && !confirm('まだ「登録する」を押していない予定があります。登録しないで閉じますか？')) return;
+  stampMode = false; stampPending = {};
+  openId = ''; editing = false; $('shade').classList.add('hidden'); $('panel').classList.add('hidden'); }
 function findChild(id) { return data.children.filter(function (c) { return c.id === id; })[0]; }
 
 function kv(rows) {
@@ -3023,6 +3042,24 @@ function pgChip(p) {
   return '<span class="pg ' + (PG_CLASS[p] || 'pg0') + '">' + esc(p) + '</span>';
 }
 function programOf(day) { var pi = data.programs; return pi && pi.schedule && pi.schedule[day] || ''; }
+// 予定を入れる（スタンプ）：スタンプを選んで日にちを押していき、最後に「登録する」でまとめて保存
+var stampMode = false, stamp = 'おひさま', stampPending = {};
+function shownPg(day) { return stampMode && stampPending.hasOwnProperty(day) ? stampPending[day] : programOf(day); }
+function stampDay(day) {
+  var cur = shownPg(day), nv = stamp && cur !== stamp ? stamp : '';
+  if (nv === programOf(day)) delete stampPending[day]; else stampPending[day] = nv;
+}
+function stampBar() {
+  var n = Object.keys(stampPending).length;
+  var btn = function (v, label, cls) { return '<button class="stampBtn ' + cls + (stamp === v ? ' on' : '') + '" data-act="stampPick" data-v="' + esc(v) + '">' + label + '</button>'; };
+  return '<div class="stampbar"><div class="small" style="margin-bottom:6px"><b>① スタンプを選ぶ　② 日にちを押していく　③「登録する」</b>　<span class="muted">同じスタンプの日をもう一度押すと消えます</span></div>' +
+    '<div class="stamps">' + data.programs.names.map(function (p) { return btn(p, esc(p), PG_CLASS[p] || 'pg0'); }).join('') + btn('', '🧽 消す', 'era') + '</div></div>';
+}
+function stampFoot() {
+  var n = Object.keys(stampPending).length;
+  return '<div class="actions stampfoot"><button class="btn primary" data-act="stampSave"' + (n ? '' : ' disabled') + '>登録する' + (n ? '（' + n + '日）' : '') + '</button>' +
+    '<button class="btn" data-act="stampCancel">やめる</button>' + (n ? '<span class="small" style="color:#c26a1a">● まだ登録していない日が ' + n + '日 あります</span>' : '') + '</div>';
+}
 
 var visitMonth = '', visitDay = '', panelBack = '';
 function visitIndex() {
@@ -3070,26 +3107,27 @@ function renderVisits() {
   days.forEach(function (ds) {
     var n = (by[ds] || []).length, w = ymd(ds).getDay(), pg = programOf(ds);
     if (n) { var key = pg || 'そのほか'; pgCount[key] = (pgCount[key] || 0) + n; }
-    cal += '<button class="d' + (n ? ' has' : '') + (w === 0 ? ' su' : w === 6 ? ' sa' : '') + (ds === today ? ' today' : '') + (ds === visitDay ? ' sel' : '') + '" data-act="calDay" data-v="' + ds + '">' +
-      '<span class="dn">' + Number(ds.slice(8)) + '</span>' + pgChip(pg) +
+    var pend = stampMode && stampPending.hasOwnProperty(ds), sp = shownPg(ds);
+    cal += '<button class="d' + (n ? ' has' : '') + (w === 0 ? ' su' : w === 6 ? ' sa' : '') + (ds === today ? ' today' : '') + (!stampMode && ds === visitDay ? ' sel' : '') + (pend ? ' pend' : '') + '" data-act="' + (stampMode ? 'stampDay' : 'calDay') + '" data-v="' + ds + '">' +
+      '<span class="dn">' + Number(ds.slice(8)) + '</span>' + (pend && !sp ? '<span class="pg pgx">消す</span>' : pgChip(sp)) +
       (n ? '<span class="dc">' + n + '人</span>' : '') + '</button>';
   });
   var kidRow = function (c, extra, fy) {
     return '<tr data-open="' + esc(c.id) + '"><td><span class="sno">' + esc(c.id) + '</span>' + esc(displayName(c)) + '</td><td class="small">' + esc(c.nensho ? classOf(c.nensho, fy) : '') + '</td>' + extra + '</tr>';
   };
-  var h = '<div class="sec"><div class="calnav"><button class="btn" data-act="calNav" data-v="-1" aria-label="前の月">◀</button><span>' + monthLabel(ym) + '</span><button class="btn" data-act="calNav" data-v="1" aria-label="次の月">▶</button>' +
+  var h = '<div class="sec' + (stampMode ? ' stamping' : '') + '"><div class="calnav"><button class="btn" data-act="calNav" data-v="-1" aria-label="前の月">◀</button><span>' + monthLabel(ym) + '</span><button class="btn" data-act="calNav" data-v="1" aria-label="次の月">▶</button>' +
     (ym !== today.slice(0, 7) ? '<button class="btn small" data-act="calNav" data-v="0">今月</button>' : '') + '</div>' +
     '<div class="vsum"><span>開いた日 <b>' + openDays + '日</b></span><span>来た子 <b>' + kidList.length + '人</b></span><span>のべ <b>' + total + '人</b></span><span>はじめて来た子 <b>' + firstTime + '人</b></span></div>' +
     (Object.keys(pgCount).length ? '<div class="vsum small">' + Object.keys(pgCount).map(function (k) { return (k === 'そのほか' ? '支援の日になっていない日' : pgChip(k)) + ' のべ <b>' + pgCount[k] + '人</b>'; }).join('　') + '</div>' : '') +
-    '<div class="cal">' + cal + '</div><div class="small muted" style="margin-top:4px">日にちを押すと、その日に来た子が出ます。子育て支援がある日は、日にちを押して「この日の子育て支援」で種類を入れておきます（入れた日だけアンケートを送ります）。</div></div>';
+    (stampMode ? stampBar() : '') +
+    '<div class="cal">' + cal + '</div>' +
+    (stampMode ? stampFoot() :
+      (data.programs ? '<div class="actions"><button class="btn primary" data-act="stampStart">🗓 子育て支援の予定を入れる</button></div>' : '') +
+      '<div class="small muted" style="margin-top:4px">日にちを押すと、その日に来た子が出ます。アンケートを送るのは、予定を入れた日（ラベルのある日）だけです。</div>') + '</div>';
+  if (stampMode) { $('pBody').innerHTML = h; return; }
   if (visitDay && visitDay.slice(0, 7) === ym) {
     var list = (by[visitDay] || []).slice().sort(function (a, b) { return String(a.kana || a.kanji).localeCompare(String(b.kana || b.kanji), 'ja'); });
-    var raw = programOf(visitDay);
-    var pgSel = data.programs ? '<div class="actions" style="margin-top:0"><span class="small muted">この日の子育て支援</span><select id="dayPg" class="inline-input" data-day="' + visitDay + '">' +
-      '<option value=""' + (!raw ? ' selected' : '') + '>なし（アンケートを送らない）</option>' +
-      data.programs.names.map(function (p) { return '<option value="' + esc(p) + '"' + (raw === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') +
-      '</select></div>' : '';
-    h += '<div class="sec"><h3>' + dayLabel(visitDay) + ' ' + pgChip(programOf(visitDay)) + '　来た子 ' + list.length + '人</h3>' + pgSel + (list.length ? '<table class="vtable"><tr><th>名前</th><th>その日</th><th>何回目</th></tr>' + list.map(function (c) {
+    h += '<div class="sec"><h3>' + dayLabel(visitDay) + ' ' + pgChip(programOf(visitDay)) + '　来た子 ' + list.length + '人</h3>' + (list.length ? '<table class="vtable"><tr><th>名前</th><th>その日</th><th>何回目</th></tr>' + list.map(function (c) {
       var nth = c.visitDates.indexOf(visitDay) + 1;
       return kidRow(c, '<td class="n">' + (nth === 1 ? '<span class="badge new">はじめて</span>' : nth + '回目') + '</td>', fyOf(visitDay));
     }).join('') + '</table>' : '<div class="muted small">この日はだれも来ていません。</div>') + '</div>';
@@ -3124,6 +3162,20 @@ function renderVisits() {
     '<div class="small muted" style="margin-top:4px">「来た子」は同じ子を1人と数えます。「のべ」は来た回数の合計です。月を押すとその月にとびます。</div></div>';
   $('pBody').innerHTML = surveyHtml() + h;
 }
+// 月末の1週間前から：来月の子育て支援の日がまだ1日も入っていなければ need
+function nextMonthPlan() {
+  var pi = data && data.programs, td = (data && data.today) || todayText(), tp = td.split('/').map(Number);
+  var last = new Date(tp[0], tp[1], 0).getDate(), nx = new Date(tp[0], tp[1], 1);
+  var key = nx.getFullYear() + '/' + ('0' + (nx.getMonth() + 1)).slice(-2);
+  var set = pi ? Object.keys(pi.schedule || {}).filter(function (d) { return d.slice(0, 7) === key; }).length : 1;
+  return { key: key, m: nx.getMonth() + 1, need: !!pi && last - tp[2] < 7 && !set };
+}
+function updatePlanNote() {
+  var np = nextMonthPlan(), el = $('planNote');
+  el.classList.toggle('hidden', !np.need);
+  if (np.need) { el.innerHTML = '📌 来月（' + np.m + '月）の予定を設定してください<span class="go">' + np.m + '月の予定を入れる ›</span>'; el.setAttribute('data-key', np.key); }
+}
+$('planNote').onclick = function () { visitMonth = this.getAttribute('data-key'); visitDay = ''; stampMode = true; stampPending = {}; showVisits(); };
 // 今日来た方へのアンケート（毎日決まった時刻に自動でメール）
 function surveyHtml() {
   var s = data.survey, pi = data.programs;
@@ -3135,12 +3187,10 @@ function surveyHtml() {
   else if (!s.on) st = '自動で送るのは止めています。';
   else if (s.passed && s.at) st = '今日は送る相手がいませんでした。';
   else st = '今日 <b>' + s.hour + '時</b> ごろ、来た子の家庭（今 <b>' + s.families + '家庭</b>）にアンケートを送ります。';
-  // 月末（20日から）：来月の子育て支援の日がまだ1日も入っていなければ知らせる
-  var td = data.today || todayText(), tp = td.split('/').map(Number), nx = new Date(tp[0], tp[1], 1);
-  var nKey = nx.getFullYear() + '/' + ('0' + (nx.getMonth() + 1)).slice(-2);
-  var nxSet = Object.keys(pi.schedule || {}).filter(function (d) { return d.slice(0, 7) === nKey; }).length;
-  var remind = tp[2] >= 20 && !nxSet ? '<div class="sec warn" style="display:block"><b>📌 ' + (nx.getMonth() + 1) + '月の子育て支援の日がまだ入っていません。</b>' +
-    '<div class="actions" style="margin-top:6px"><button class="btn primary small" data-month="' + nKey + '">' + (nx.getMonth() + 1) + '月のカレンダーを開く</button></div></div>' : '';
+  var np = nextMonthPlan();
+  var remind = np.need ? '<div class="sec warn" style="display:block"><b>📌 来月（' + np.m + '月）の予定を設定してください。</b>' +
+    '<div class="small" style="margin-top:4px">' + np.m + '月の子育て支援の日が、まだ1日も入っていません（月曜のおひさま、ひよこクラブ・園庭開放の土曜）。</div>' +
+    '<div class="actions" style="margin-top:6px"><button class="btn primary small" data-act="stampMonth" data-v="' + np.key + '">🗓 ' + np.m + '月の予定を入れる</button></div></div>' : '';
   return remind + '<div class="sec"><h3>✉ 今日来た方へのアンケート' + (s.program ? '　<span class="small">今日は ' + pgChip(s.program) + 'の日</span>' : '') + '</h3>' +
     '<label class="pointsSw"><input type="checkbox" id="surveyChk"' + (s.on ? ' checked' : '') + '> 毎日 <b>' + s.hour + '時</b> に自動で送る</label>' +
     '<div class="small muted" style="margin:2px 0 0 30px">今日来た子 ' + s.kids + '人（メールのある家庭 ' + s.families + '）</div>' +
@@ -3277,6 +3327,23 @@ document.addEventListener('click', function (ev) {
     else { var mp = visitMonth.split('/').map(Number), nd = new Date(mp[0], mp[1] - 1 + nv, 1); visitMonth = nd.getFullYear() + '/' + ('0' + (nd.getMonth() + 1)).slice(-2); }
     visitDay = ''; renderVisits();
   }
+  else if (act === 'stampMonth') { visitMonth = a.getAttribute('data-v'); stampMode = true; stampPending = {}; visitDay = ''; renderVisits(); $('panel').scrollTop = 0; }
+  else if (act === 'stampStart') { stampMode = true; stampPending = {}; visitDay = ''; renderVisits(); }
+  else if (act === 'stampPick') { stamp = a.getAttribute('data-v'); renderVisits(); }
+  else if (act === 'stampDay') { stampDay(a.getAttribute('data-v')); renderVisits(); }
+  else if (act === 'stampCancel') {
+    if (Object.keys(stampPending).length && !confirm('押した日を登録しないで、やめますか？')) return;
+    stampMode = false; stampPending = {}; renderVisits();
+  }
+  else if (act === 'stampSave') {
+    var chg = Object.keys(stampPending).sort().map(function (d) { return { day: d, program: stampPending[d] }; });
+    if (!chg.length) return;
+    run('setSchedule', [chg], function () {
+      stampMode = false; stampPending = {}; renderVisits();
+      var add = chg.filter(function (c) { return c.program; }).length, del = chg.length - add;
+      toast('登録しました（' + [add ? add + '日を入れました' : '', del ? del + '日を消しました' : ''].filter(Boolean).join('・') + '）');
+    }, '登録しています…');
+  }
   else if (act === 'calDay') { var cd = a.getAttribute('data-v'); visitDay = visitDay === cd ? '' : cd; renderVisits(); }
   else if (act === 'visitsPrint') printVisits();
   else if (act === 'surveyNow') {
@@ -3305,11 +3372,6 @@ $('pClose').onclick = closePanel;
 $('shade').onclick = closePanel;
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('panel').classList.contains('hidden')) closePanel(); });
 $('yearSel').onchange = function () { yearFilter = this.value; render(); };
-document.addEventListener('change', function (ev) {
-  if (ev.target.id !== 'dayPg') return;
-  var day = ev.target.getAttribute('data-day'), v = ev.target.value;
-  run('setDayProgram', [day, v], function () { renderVisits(); toast(v ? dayLabel(day) + 'を「' + v + '」の日にしました' : dayLabel(day) + 'は子育て支援の日ではなくしました'); });
-});
 document.addEventListener('change', function (ev) {
   if (ev.target.id !== 'surveyChk') return;
   var on = ev.target.checked;
