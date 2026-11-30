@@ -248,6 +248,15 @@ button { cursor: pointer; }
 /* アクションアイテム */
 .act-head, .act-row { display: grid; grid-template-columns: 26px 150px 140px 1fr 32px; gap: 8px; align-items: center; }
 .act-head { font-size: 13px; font-weight: bold; color: var(--sub); margin-bottom: 4px; }
+/* 反省：担当ごとの欄 */
+.tanto-block { border: 1px solid #ddd; border-left: 5px solid var(--g); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+.tanto-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.tanto-head .lbl { font-weight: bold; white-space: nowrap; }
+.tanto-head input { flex: 1; min-width: 140px; font-size: 16px; padding: 6px 8px; border: 1px solid #bbb; border-radius: 8px; font-family: inherit; }
+.tanto-head .x { border: 0; background: none; color: #999; font-size: 20px; cursor: pointer; padding: 2px 8px; }
+.tanto-head .x:hover { color: #c00; }
+.rich-view .tanto-h { font-weight: bold; margin: .7em 0 .2em; padding: 1px 0 1px 6px; border-left: 4px solid #999; }
+.rich-view .tanto-h:first-child { margin-top: 0; }
 .act-row { margin-bottom: 6px; padding: 4px; border-radius: 8px; }
 .act-row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--g); }
 .act-row input[type=date], .act-row input[type=text] { width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
@@ -580,7 +589,16 @@ button { cursor: pointer; }
     </div>
     <div class="section" id="secReflection">
       <h3>反省</h3>
-      <div class="field"><div class="rich" id="f_reflection" data-rows="5"></div></div>
+      <p class="hint">全体の反省のほかに、担当ごとの欄を足せます（例：受付、放送、競技、写真）。担当の欄は「これをもとに作る」と、担当の名前だけ来年に引き継がれます。</p>
+      <div id="f_reflection" class="tanto-wrap">
+        <div class="tanto-block tanto-main">
+          <div class="tanto-head"><b>全体の反省</b></div>
+          <div class="field"><div class="rich" id="f_reflectionMain" data-rows="4"></div></div>
+        </div>
+        <div id="tantoList"></div>
+      </div>
+      <button type="button" class="btn small" onclick="addTanto(true)">＋ 担当の欄を追加</button>
+      <span class="img-count" id="tantoCount"></span>
     </div>
     <div class="section" id="secNext">
       <h3>次年度へ向けての課題</h3>
@@ -1106,7 +1124,7 @@ function openNewChooser() {
     '<button class="choice" onclick="closeModal();newEvent()"><b>📝 白紙から作る</b><span>何も入っていない記録を作ります。</span></button>' +
     '<button class="choice" onclick="closeModal();newEvent(FREE)"><b>🗒 自由記述の記録を作る</b><span>記録日・記録名・記入者・記録すること・次年度へ向けての課題・画像だけの記録です。</span></button>' +
     (past.length ? '<div style="font-weight:bold;margin:16px 0 4px">📋 前の記録をもとに作る</div>' +
-      '<div style="color:var(--sub);font-size:14px">ねらい・タイムスケジュール・計画・環境構成・内容・準備物・アクションアイテム（担当とやることだけ）などがコピーされます。実施日・反省・課題・実際の時刻・期限はコピーしません。</div>' +
+      '<div style="color:var(--sub);font-size:14px">ねらい・タイムスケジュール・計画・環境構成・内容・準備物・アクションアイテム（担当とやることだけ）・反省の担当の名前などがコピーされます。実施日・反省の文・課題・実際の時刻・期限はコピーしません。</div>' +
       '<div style="color:var(--sub);font-size:14px">画像はコピーしません。</div>' +
       '<div class="src-list">' + past.map(function (e) {
         return '<button class="src-item" onclick="closeModal();copyFrom(\'' + esc(e.id) + '\')"><span class="d">' +
@@ -1146,6 +1164,8 @@ function copyFrom(id) {
     // アクションアイテムは「担当・やること」だけ引き継ぐ（期限は新しく入れ直す）
     ev.actions = (src.actions || []).map(function (x) { return { due: '', who: x.who, what: x.what, done: false }; });
     // 画像はコピーしない（同じ画像を2つの記録で使うと、片方で外したときに消えてしまうため）
+    // 反省は、担当の名前だけ引き継ぐ（文は空）
+    ev.reflection = tantoNamesOnly(src.reflection);
     ev.kind = src.kind || '';
     ev.hidden = src.hidden || '';   // 使う項目も引き継ぐ
     ev.sourceId = src.id;
@@ -1196,6 +1216,9 @@ function richHtml(text) {
         for (var c = 0; c < cols; c++) tds += '<td>' + (richInline(r[c] || '').replace(/&lt;br&gt;/g, '<br>') || '<br>') + '</td>';
         return '<tr>' + tds + '</tr>';
       }).join('') + '</tbody></table></div>';
+    } else if ((m = TANTO_LINE.exec(ln))) {
+      // 反省の担当ごとの区切り
+      html += '<div class="tanto-h">担当：' + (esc(m[1].trim()) || '（名前なし）') + '</div>';
     } else if ((m = /^## (.*)$/.exec(ln))) {
       html += '<h3>' + (richInline(m[1].replace(/\*\*/g, '')) || '<br>') + '</h3>';
     } else if ((m = /^([☐☑]) ?(.*)$/.exec(ln))) {
@@ -1208,7 +1231,101 @@ function richHtml(text) {
 }
 // 印刷・一覧などで、記号をのぞいた文字だけにする
 function richPlain(text) {
-  return String(text || '').replace(/\*\*/g, '').replace(/^## /gm, '').replace(/<br>/g, ' ');
+  return String(text || '').replace(/\*\*/g, '').replace(/^## /gm, '').replace(/^【担当】/gm, '担当：').replace(/<br>/g, ' ');
+}
+
+// ===== 反省：担当ごとの欄 =====
+// シートの「反省」の列に、1つの文としてしまう：
+//   全体の反省の文
+//   【担当】受付
+//   受付の反省の文
+//   【担当】放送
+//   …
+var TANTO_LINE = /^【担当】(.*)$/;
+var TANTO_MARK = '【担当】';
+function splitTanto(text) {
+  var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  var main = [], list = [], cur = null;
+  lines.forEach(function (ln) {
+    var m = TANTO_LINE.exec(ln);
+    if (m) { cur = { name: m[1].trim(), text: [] }; list.push(cur); }
+    else (cur ? cur.text : main).push(ln);
+  });
+  var trim = function (a) { return a.join('\n').replace(/^\n+|\s+$/g, ''); };
+  return { main: trim(main), list: list.map(function (t) { return { name: t.name, text: trim(t.text) }; }) };
+}
+function joinTanto(main, list) {
+  // 文の中に「【担当】」で始まる行があっても区切りにならないよう、少し変えておく
+  var safe = function (s) { return String(s || '').replace(/^【担当】/gm, '【担当 】').replace(/\s+$/, ''); };
+  var parts = [safe(main)];
+  (list || []).forEach(function (t) {
+    var name = String(t.name || '').replace(/[\r\n]+/g, ' ').trim();
+    if (!name && !String(t.text || '').trim()) return;   // 名前も文もない欄はしまわない
+    parts.push(TANTO_MARK + name + (safe(t.text) ? '\n' + safe(t.text) : ''));
+  });
+  return parts.join('\n').replace(/^\n+/, '');
+}
+// 印刷用：文のない担当はのぞく
+function reflectionForPrint(text) {
+  var s = splitTanto(text);
+  return joinTanto(s.main, s.list.filter(function (t) { return t.text.trim(); }));
+}
+// 担当の名前だけ残す（これをもとに作るとき）
+function tantoNamesOnly(text) {
+  return joinTanto('', splitTanto(text).list.filter(function (t) { return t.name; }).map(function (t) { return { name: t.name, text: '' }; }));
+}
+// 反省が書いてあるか（担当の名前だけのときは、まだ書いていないとみなす）
+function reflectionWritten(text) {
+  return !!String(text || '').split(/\r?\n/).filter(function (ln) { return !TANTO_LINE.test(ln); }).join('').trim();
+}
+var tantoSeq = 0;
+function addTanto(focus, t) {
+  t = t || { name: '', text: '' };
+  var id = 'f_tanto' + (++tantoSeq);
+  var blk = document.createElement('div');
+  blk.className = 'tanto-block';
+  blk.innerHTML = '<div class="tanto-head"><span class="lbl">担当</span>' +
+    '<input type="text" class="tanto-name" maxlength="40" placeholder="例：受付、放送、競技、写真" list="tantoNameList">' +
+    '<button type="button" class="x" title="この担当の欄を消す" aria-label="消す">✕</button></div>' +
+    '<div class="field"><div class="rich" id="' + id + '" data-rows="3"></div></div>';
+  $('tantoList').appendChild(blk);
+  blk.querySelector('.tanto-name').value = t.name || '';
+  setupRich(blk.querySelector('.rich'));
+  $(id).value = t.text || '';
+  blk.querySelector('.x').onclick = function () {
+    var name = blk.querySelector('.tanto-name').value.trim();
+    if ((name || $(id).value.trim()) && !confirm('「' + (name || '名前なし') + '」の担当の欄を消しますか？（書いた反省も消えます）')) return;
+    blk.remove(); updateTantoCount(); markDirty();
+  };
+  updateTantoCount();
+  if (focus) { blk.querySelector('.tanto-name').focus(); markDirty(); }
+}
+function updateTantoCount() {
+  var n = $('tantoList').children.length;
+  $('tantoCount').textContent = n ? '担当 ' + n + 'つ' : '';
+}
+function setupTanto() {
+  var wrap = $('f_reflection');
+  Object.defineProperty(wrap, 'value', {
+    get: function () {
+      var list = Array.prototype.map.call($('tantoList').children, function (b) {
+        return { name: b.querySelector('.tanto-name').value, text: b.querySelector('.rt-ed').value };
+      });
+      return joinTanto($('f_reflectionMain').value, list);
+    },
+    set: function (v) {
+      var s = splitTanto(v);
+      $('f_reflectionMain').value = s.main;
+      $('tantoList').innerHTML = '';
+      s.list.forEach(function (t) { addTanto(false, t); });
+      updateTantoCount();
+    }
+  });
+  // 担当の名前の候補（よく使うもの）
+  var dl = document.createElement('datalist');
+  dl.id = 'tantoNameList';
+  dl.innerHTML = ['受付', '放送', '進行', '競技', '用具', '会場', '駐車場', '写真', '衣装', '救護', '片付け'].map(function (n) { return '<option value="' + n + '">'; }).join('');
+  document.body.appendChild(dl);
 }
 function isBoldEl(el) {
   var t = el.tagName;
@@ -1493,6 +1610,7 @@ function setupRich(holder) {
 }
 try { document.execCommand('defaultParagraphSeparator', false, 'div'); document.execCommand('styleWithCSS', false, false); } catch (e) {}
 document.querySelectorAll('.rich').forEach(setupRich);
+setupTanto();
 
 // ===== 書く画面 =====
 var TEXT_FIELDS = ['date', 'name', 'place', 'author', 'aim', 'environment', 'care', 'record', 'reflection', 'nextIssues', 'other'];
@@ -2414,7 +2532,7 @@ function printHtml(ev) {
     prepBox +
     (jimu ? box('記録すること', ev.record, false, 'record') : box('計画・環境構成など', ev.environment, false, 'environment') + box('内容など', ev.care, false, 'care')) +
     actionTable +
-    box('反省', ev.reflection, false, 'reflection') +
+    box('反省', reflectionForPrint(ev.reflection), false, 'reflection') +
     box('次年度へ向けての課題', ev.nextIssues, false, 'nextIssues') +
     box('その他', ev.other, false, 'other');
   var atts = use('images') ? (ev.images || []) : [];
@@ -2549,7 +2667,7 @@ function demoDb() {
 function demoSummary(e, db) {
   var cs = (db.comments || []).filter(function (c) { return c.eventId === e.id; });
   return { id: e.id, grade: e.grade, section: e.grade === JIMU ? e.section || '' : '', kind: e.kind || '', fiscalYear: fiscalYearOf(e.date), date: e.date, name: e.name, place: e.place, status: e.status, author: e.author,
-    updatedAt: e.updatedAt, sourceId: e.sourceId || '', hasReflection: !!String(e.reflection || '').trim(), hidden: e.hidden || '', imageCount: (e.images || []).length,
+    updatedAt: e.updatedAt, sourceId: e.sourceId || '', hasReflection: reflectionWritten(e.reflection), hidden: e.hidden || '', imageCount: (e.images || []).length,
     confirmCount: cs.filter(function (c) { return c.type === '確認'; }).length, commentCount: cs.filter(function (c) { return c.type !== '確認'; }).length };
 }
 function demoSave(db) { store(DEMO_STORE, JSON.stringify(db)); }
