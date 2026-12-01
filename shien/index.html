@@ -185,7 +185,7 @@ input:focus { border-color: var(--orange); background: #fff; }
 .book .slot .sd { position: absolute; bottom: 4%; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 700; color: #9A6B00; }
 
 /* ガチャ */
-.gacha { position: fixed; inset: 0; z-index: 20; background: rgba(255, 244, 226, .97); display: grid; place-items: center; padding: 20px; }
+.gacha { position: fixed; inset: 0; z-index: 20; background: #FFF4E2; display: grid; place-items: center; padding: 20px; }
 .gacha.hidden { display: none; }
 .gbox { width: 100%; max-width: 360px; text-align: center; }
 .gwho { font-size: 18px; font-weight: 900; color: var(--orange-d); }
@@ -926,7 +926,8 @@ function showDone(r, registered) {
   $('stamps').innerHTML = gacha.length ? '' : cards;
   // 「受付しました」の絵：ガチャで出たキャラクター（出なかったときは、かばちゃん）
   $('doneKaba').classList.toggle('hidden', !!gacha.length);
-  $('doneChars').className = 'donechars' + (gacha.length ? '' : ' hidden') + (gacha.length > 1 ? ' many' : '');
+  // ガチャが終わるまでは、うしろの「受付しました」の画面にもキャラクターを出さない
+  $('doneChars').className = 'donechars hidden' + (gacha.length > 1 ? ' many' : '');
   $('doneChars').innerHTML = gacha.map(function (g) {
     return '<figure><img src="' + g.ch.src + '" alt="' + esc(g.ch.name) + '"><figcaption>' + esc(g.ch.name) + '</figcaption></figure>';
   }).join('');
@@ -941,6 +942,7 @@ function showDone(r, registered) {
   doneBack = null;
   show('vDone');
   if (gacha.length) startGacha(gacha, function () {
+    $('doneChars').classList.remove('hidden');
     $('stamps').innerHTML = cards;
     confetti();
     var st = $('stamps').firstElementChild;
