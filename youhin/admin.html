@@ -1395,12 +1395,19 @@ function renderDetail() {
 
   if (o.note && !editingInfo) html += '<div class="note"><div class="s-label">保護者からの備考</div>' + esc(o.note) + '</div>';
   html += '<div class="d-foot">'
+    + '<button type="button" class="btn btn-small" data-print-order="1">🖨 明細を印刷</button>'
     + (o.editUrl ? '<button type="button" class="btn btn-small" data-act="copyLink" title="保護者が自分で注文を確かめる・変えるリンクです。メールが見つからないと言われたときに、保護者にだけ伝えてください">🔗 保護者用の変更リンクをコピー</button><span style="flex:1"></span>' : '')
     + '<button type="button" class="btn btn-danger btn-small" data-act="cancel">この注文を取り消す</button></div>';
   $('detail').innerHTML = html;
 }
 
 $('detail').addEventListener('click', function (ev) {
+  var pb = ev.target.closest('button[data-print-order]');
+  if (pb) {
+    var po = data.orders.filter(function (x) { return x.no === selectedNo; })[0];
+    if (po) printOrderSheet(po);
+    return;
+  }
   var b = ev.target.closest('button[data-act]');
   if (!b) return;
   var o = data.orders.filter(function (x) { return x.no === selectedNo; })[0];
@@ -1457,6 +1464,70 @@ $('detail').addEventListener('click', function (ev) {
       break;
   }
 });
+
+// 1件の注文の明細（A4）を新しいタブに出して、印刷の画面を開く
+function printOrderSheet(o) {
+  var w = window.open('', '_blank');
+  if (!w) { toast('新しいタブを開けませんでした。ポップアップを許可してください。', true); return; }
+  w.document.write('<p style="font-family:sans-serif">明細を作っています…</p>');
+  call('getSettingsForAdmin').then(function (s) {
+    var d = new Date();
+    var today = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+    var sp = splitAmount(o.items);
+    var rows = o.items.map(function (it, i) {
+      return '<tr><td class="c">' + (i + 1) + '</td><td class="c cat">' + esc(it.category) + '</td><td>' + esc(it.name) + '</td>'
+        + '<td class="c">' + esc(it.size || '—') + '</td><td class="n">' + it.qty + esc(it.unit || '') + '</td>'
+        + '<td class="n">' + yen(it.price) + '</td><td class="n">' + yen(it.amount) + '</td>'
+        + '<td class="c">' + (it.handed ? '✓' : '') + '</td></tr>';
+    }).join('');
+    var info = function (label, value) { return '<tr><th>' + label + '</th><td>' + esc(value || '') + '</td></tr>'; };
+    w.document.open();
+    w.document.write('<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>注文明細_' + esc(o.no) + '_' + esc(o.child) + '</title><style>'
+      + '@page { size: A4; margin: 15mm; }'
+      + 'body { font-family: "Yu Gothic", "Hiragino Sans", "Meiryo", sans-serif; color: #000; margin: 0; padding: 16px; font-size: 14px; }'
+      + 'h1 { text-align: center; font-size: 26px; letter-spacing: 0.3em; margin: 0 0 14px; border-bottom: 3px double #000; padding-bottom: 6px; }'
+      + '.top { display: flex; justify-content: space-between; margin-bottom: 12px; }'
+      + '.kinder { font-weight: bold; font-size: 16px; }'
+      + 'table { width: 100%; border-collapse: collapse; }'
+      + 'th, td { border: 1px solid #000; padding: 6px 8px; font-size: 14px; }'
+      + 'th { background: #eee; font-weight: bold; }'
+      + '.info { margin-bottom: 16px; } .info th { width: 8em; text-align: left; }'
+      + '.info .child { font-size: 20px; font-weight: bold; }'
+      + '.c { text-align: center; } .n { text-align: right; white-space: nowrap; } .cat { font-size: 12px; white-space: nowrap; }'
+      + 'tr.total td { font-weight: bold; font-size: 16px; border-top: 2px solid #000; }'
+      + 'tr.split td { font-size: 13px; }'
+      + '.paid { margin-top: 12px; font-size: 15px; }'
+      + '.note { border: 1px solid #000; padding: 6px 8px; margin-top: 14px; white-space: pre-wrap; min-height: 40px; }'
+      + '.note b { display: block; margin-bottom: 4px; }'
+      + '.bar { margin-bottom: 14px; } .bar button { font-size: 15px; padding: 8px 18px; }'
+      + '@media print { .bar { display: none; } body { padding: 0; } }'
+      + '</style></head><body>'
+      + '<div class="bar"><button onclick="print()">🖨 印刷する</button></div>'
+      + '<h1>ご注文の明細</h1>'
+      + '<div class="top"><span class="kinder">' + esc(s.kindergarten || '') + '</span><span>印刷日：' + today + '</span></div>'
+      + '<table class="info"><tbody>'
+      + '<tr><th>園児名</th><td><span class="child">' + esc(o.child) + '</span>　（' + esc(o.age) + '）</td></tr>'
+      + info('注文番号', o.no) + info('注文日時', o.date + (o.changed ? '（' + o.changed + ' に保護者が変更）' : ''))
+      + info('保護者名', o.parent) + info('電話番号', o.tel) + info('メール', o.email)
+      + '</tbody></table>'
+      + '<table><thead><tr><th style="width:2.2em">No.</th><th style="width:5.5em">分類</th><th>品名</th><th style="width:6.5em">サイズ・種類</th>'
+      + '<th style="width:4.5em">数</th><th style="width:5.5em">単価</th><th style="width:6.5em">金額</th><th style="width:3.5em">渡した</th></tr></thead><tbody>'
+      + rows
+      + '<tr class="total"><td colspan="4" class="c">合計</td><td class="n">' + o.qty + '点</td><td></td><td class="n">' + yen(o.amount) + '</td><td></td></tr>'
+      + (sp.kanyu ? '<tr class="split"><td colspan="6">うち ' + SEPARATE_WORD + '</td><td class="n">' + yen(sp.kanyu) + '</td><td></td></tr>'
+        + '<tr class="split"><td colspan="6">' + SEPARATE_WORD + 'を除いた代金</td><td class="n">' + yen(sp.other) + '</td><td></td></tr>' : '')
+      + '</tbody></table>'
+      + '<div class="paid">代金：<b>' + (o.paid ? '受け取り済み' : '未受領') + '</b>'
+      + (o.event ? '　／　🛍 用品販売の日に購入する' : '') + '</div>'
+      + (o.note ? '<div class="note"><b>保護者からの備考</b>' + esc(o.note) + '</div>' : '')
+      + '<script>window.onload = function () { setTimeout(function () { print(); }, 300); };<\/script>'
+      + '</body></html>');
+    w.document.close();
+  }).catch(function (e) {
+    w.close();
+    toast('明細を作れませんでした：' + errMsg(e), true);
+  });
+}
 
 // 代金を受け取ったあと、領収書をすぐ送るか聞く
 var receiptAskNo = '';
