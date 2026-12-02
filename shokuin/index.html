@@ -56,6 +56,7 @@ h2 { font-size: 19px; margin: 26px 0 10px; }
 .c1 { --c: #2b6cb0; --soft: #e6effa; }
 .c2 { --c: #c0602a; --soft: #fbeee4; }
 .c3 { --c: #7a5aa8; --soft: #efe9f7; }
+.c4 { --c: #2a7f8f; --soft: #e2f3f5; }
 
 /* やりたいことから探す */
 .find { background: #fff; border: 2px solid var(--main); border-radius: 14px; padding: 14px; }
@@ -164,6 +165,13 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 3
       <a class="open" href="../gyouji/">開く</a>
       <p class="who">園のパスワードで入ります（最初の1回だけ）</p>
     </section>
+    <section class="app c4">
+      <p class="name"><span class="ic">📌</span>職員の連絡帳</p>
+      <p class="what">毎日の職員の連絡を、日付ごとに残して読む・探す。</p>
+      <div class="tags"><span>今日の連絡</span><span>日報</span><span>大事な連絡</span><span>締切</span><span>前の連絡を探す</span></div>
+      <a class="open" href="../renraku/">開く</a>
+      <p class="who">連絡帳のパスワードで入ります（最初の1回だけ）</p>
+    </section>
   </div>
 
   <!-- リンク -->
@@ -271,6 +279,39 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 3
     </div>
   </details>
 
+  <details class="howto c4" id="how-renraku">
+    <summary>📌 職員の連絡帳の使い方</summary>
+    <div class="body">
+      <h3>入り方</h3>
+      <ol>
+        <li>上の「職員の連絡帳」の <span class="b">開く</span> を押します。</li>
+        <li>はじめての端末では連絡帳のパスワードを聞かれます。1回入れると、その端末は次から入れなくてすみます。</li>
+      </ol>
+      <h3>読む</h3>
+      <ul>
+        <li>一覧は日付ごとにまとまっています（新しい日が上）。いちばん上に「📌 大事な連絡」と「⏰ 締切が近い連絡」が出ます。</li>
+        <li><span class="b">📖 今日の連絡をまとめて読む</span> … その日の連絡を、本文まで1枚で読めます。◀ ▶ で前の日・次の日へ。</li>
+        <li>連絡を押すと「見るだけ」の画面が開きます。直すときは <span class="b">✏ 直す</span>。</li>
+      </ul>
+      <h3>書く</h3>
+      <ul>
+        <li>右上の <span class="b">✏ 連絡を書く</span> → 分類・タイトル・本文を書いて <b>保存する</b>。締切や「📌 大事な連絡」の印も付けられます。</li>
+        <li>保存すると LINE WORKS に知らせる文が出ます。<span class="b">📋 文をコピーする</span> を押して、LINE WORKS に貼って送ってください。</li>
+        <li>前の連絡（LINE WORKS の掲示板など）を移すときは、日付をその日にして書きます。</li>
+      </ul>
+      <h3>探す</h3>
+      <ul>
+        <li>一覧のいちばん上の欄に言葉を入れます。空白で区切ると、全部の言葉が入っている連絡が出ます。カタカナ・ひらがなのちがいは気にしなくてだいじょうぶです。</li>
+        <li>分類のボタン（行事・保健・安全 など）でしぼれます。</li>
+      </ul>
+      <h3>困ったとき</h3>
+      <ul>
+        <li><b>「先に直しています」と出た</b> … 同じ連絡をほかの先生が直しています。上書きしてよいか確かめてから選んでください。</li>
+        <li><b>まちがえて消した</b> … スプレッドシートの「削除した連絡」シートに控えが残っています。管理者に言ってください。</li>
+      </ul>
+    </div>
+  </details>
+
   </div>
   </details>
 
@@ -312,7 +353,8 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 3
 // やりたいこと → どのアプリのどこ
 var APPS = {
   daicho: { label: 'クラス運営', cls: 'c1', url: '../daicho/', how: 'how-daicho' },
-  gyouji: { label: '記録と反省', cls: 'c2', url: '../gyouji/', how: 'how-gyouji' }
+  gyouji: { label: '記録と反省', cls: 'c2', url: '../gyouji/', how: 'how-gyouji' },
+  renraku: { label: '連絡帳', cls: 'c4', url: '../renraku/', how: 'how-renraku' }
 };
 var TASKS = [
   ['daicho', '園児の情報を見る・直す', '👧 園児 → 名前を押す', '住所 電話 保護者 連絡先 誕生日 生年月日 バス'],
@@ -344,9 +386,14 @@ var TASKS = [
   ['gyouji', '写真・PDF・Word・Excelを付ける', '記録の「画像・ファイル」', '写真 画像 添付 ファイル PDF'],
   ['gyouji', '前の記録を探す', '🔍 全部から探す', '検索 探す さがす'],
   ['gyouji', '1年分をまとめて印刷する', '🖨 まとめて印刷', '印刷 まとめて 年度'],
-  ['gyouji', '記録を確認してコメントする（園長・主任）', '記録を開く → 確認・コメント', '確認 検印 コメント']
+  ['gyouji', '記録を確認してコメントする（園長・主任）', '記録を開く → 確認・コメント', '確認 検印 コメント'],
+  ['renraku', '今日の職員の連絡を読む', '📖 今日の連絡をまとめて読む', '連絡 日報 今日 お知らせ 伝達 掲示板'],
+  ['renraku', '職員に連絡を書く', '✏ 連絡を書く → 保存 → LINE WORKS に貼る', '連絡 伝達 お知らせ 掲示板 LINE WORKS'],
+  ['renraku', '前の連絡を探す', '一覧のいちばん上の欄に言葉を入れる', '連絡 検索 探す さがす 掲示板 決まり'],
+  ['renraku', '大事な連絡・決まりごとを見る', '一覧の上の 📌 大事な連絡', '連絡 決まり ルール 手順 大事'],
+  ['renraku', '提出物などの締切を確かめる', '一覧の上の ⏰ 締切が近い連絡', '連絡 締切 提出 期限']
 ];
-var CHIPS = ['名簿', '印刷', '欠席', '春の陽', '体力', '要録', '進級', '行事', '反省', '写真', '探す'];
+var CHIPS = ['名簿', '印刷', '欠席', '春の陽', '体力', '要録', '進級', '行事', '反省', '写真', '連絡', '探す'];
 
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 // ひらがな・カタカナ、全角・半角、空白のちがいを気にせずさがす
@@ -355,7 +402,7 @@ function norm(s) {
     .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
     .replace(/\s+/g, '');
 }
-var READ = { '春の陽': 'はるのひ', '要録': 'ようろく', '名簿': 'めいぼ', '欠席': 'けっせき', '反省': 'はんせい', '写真': 'しゃしん', '探す': 'さがす', '体力': 'たいりょく', '進級': 'しんきゅう', '行事': 'ぎょうじ', '印刷': 'いんさつ', '出席簿': 'しゅっせきぼ', '注文': 'ちゅうもん', '代金': 'だいきん', '発注': 'はっちゅう', '領収書': 'りょうしゅうしょ', '袋詰め': 'ふくろづめ' };
+var READ = { '春の陽': 'はるのひ', '要録': 'ようろく', '名簿': 'めいぼ', '欠席': 'けっせき', '反省': 'はんせい', '写真': 'しゃしん', '探す': 'さがす', '体力': 'たいりょく', '進級': 'しんきゅう', '行事': 'ぎょうじ', '印刷': 'いんさつ', '出席簿': 'しゅっせきぼ', '注文': 'ちゅうもん', '代金': 'だいきん', '発注': 'はっちゅう', '領収書': 'りょうしゅうしょ', '袋詰め': 'ふくろづめ', '連絡': 'れんらく', '締切': 'しめきり', '日報': 'にっぽう' };
 function haystack(t) {
   var s = t[1] + ' ' + t[2] + ' ' + t[3] + ' ' + APPS[t[0]].label;
   Object.keys(READ).forEach(function (k) { if (s.indexOf(k) >= 0) s += ' ' + READ[k]; });
@@ -376,7 +423,7 @@ function render() {
   $tasks.innerHTML = h;
 }
 // 何も入れていないときに出す、よく使うもの
-var TOP = ['出席・欠席をつける', 'クラス名簿を印刷する', '春の陽を書く', '指導要録を書く', '行事の反省を書く', '去年の行事をもとに計画する', '前の記録を探す', '自分のパスワードを変える'];
+var TOP = ['今日の職員の連絡を読む', '出席・欠席をつける', 'クラス名簿を印刷する', '春の陽を書く', '指導要録を書く', '行事の反省を書く', '去年の行事をもとに計画する', '前の記録を探す', '自分のパスワードを変える'];
 
 var $q = document.getElementById('q'), $tasks = document.getElementById('tasks');
 document.getElementById('chips').innerHTML = CHIPS.map(function (c) { return '<button type="button">' + esc(c) + '</button>'; }).join('');
