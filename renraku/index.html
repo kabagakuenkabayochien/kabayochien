@@ -201,7 +201,6 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
     <button class="btn" onclick="openDay(todayStr())">📖 今日の連絡をまとめて読む</button>
     <button class="btn" onclick="openDay(addDays(todayStr(), -1))">きのう</button>
   </div>
-  <div class="chips" id="chips"></div>
   <div id="listBody"></div>
   <div class="list-tools">
     <button class="btn small" onclick="reload(true)">🔄 読み直す</button>
@@ -236,7 +235,7 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
     <button class="btn small" onclick="openDay(todayStr())">今日</button>
   </div>
   <div class="paper" id="dayBody"></div>
-  <div class="view-note">見るだけの画面です。連絡のタイトルを押すと、その連絡だけを開けます（直すのはそこから）。</div>
+  <div class="view-note">見るだけの画面です。「この連絡を開く」を押すと、その連絡だけを開けます（直すのはそこから）。</div>
 </div>
 
 <!-- 書く・直す -->
@@ -244,25 +243,14 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
   <div id="draftBox" class="draft hidden"></div>
   <div class="form">
     <h2 id="editTitle">✏ 連絡を書く</h2>
-    <div class="row2">
-      <div class="field">
-        <label for="fCategory">分類</label>
-        <select id="fCategory"></select>
-      </div>
-      <div class="field">
-        <label for="fDate">日付</label>
-        <input type="date" id="fDate">
-        <div class="hint">前の連絡（LINE WORKS の掲示板など）を移すときは、その日付にします。</div>
-      </div>
+    <div class="field">
+      <label for="fDate">日付</label>
+      <input type="date" id="fDate">
+      <div class="hint">前の連絡（LINE WORKS の掲示板など）を移すときは、その日付にします。</div>
     </div>
     <div class="field">
-      <label for="fTitle">タイトル</label>
-      <input type="text" id="fTitle" maxlength="100" placeholder="例：運動会の集合時間と持ち物">
-      <div class="hint">あとで探すときの手がかりになります。中身がわかる言葉を入れてください。</div>
-    </div>
-    <div class="field">
-      <label for="fBody">本文</label>
-      <textarea id="fBody" placeholder="連絡の中身を書きます。&#10;URL（https://…）を書くと、押して開けるリンクになります。"></textarea>
+      <label for="fBody">連絡</label>
+      <textarea id="fBody" placeholder="連絡の中身を書きます。&#10;1行目が一覧で太字になります。&#10;URL（https://…）を書くと、押して開けるリンクになります。"></textarea>
     </div>
     <div class="row2">
       <div class="field">
@@ -317,7 +305,6 @@ var appKey = '';
 var info = { kindergarten: '', staff: [], categories: [] };
 var posts = [];
 var loadedAt = 0;
-var cat = '';           // 選んでいる分類（'' はすべて）
 var shown = PAGE;
 var viewing = null;     // 見ている連絡
 var editing = null;     // 直している連絡（新しいときは {}）
@@ -470,11 +457,16 @@ function goList(fresh) {
   // 1分以上たっていたら、ほかの人の書いた連絡を読み直す
   if (!fresh && Date.now() - loadedAt > 60000) reload(false);
 }
-function allCategories() {
-  var list = (info.categories || []).slice();
-  posts.forEach(function (p) { if (p.category && list.indexOf(p.category) < 0) list.push(p.category); });
-  return list;
+// タイトルは書かない。本文の1行目を見出しの代わりにする
+function splitBody(b) {
+  var lines = String(b || '').replace(/^\s+/, '').split('\n');
+  return { first: lines[0].trim(), rest: lines.slice(1).join('\n').replace(/^\s+/, '') };
 }
+// 前にタイトルを付けて書いた連絡だけ、そのタイトルを返す（1行目から作ったものは ''）
+function ownTitle(p) { var f = splitBody(p.body).first; return p.title && f.indexOf(p.title) !== 0 ? p.title : ''; }
+function headLine(p) { return ownTitle(p) || splitBody(p.body).first || p.title || '（本文なし）'; }
+function restText(p) { return ownTitle(p) ? p.body : splitBody(p.body).rest; }
+function autoTitle(body) { return splitBody(body).first.slice(0, 60); }
 // 探すときの文字のそろえ方（全角英数→半角、カタカナ→ひらがな、大文字→小文字）
 function norm(s) {
   return String(s || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
@@ -482,10 +474,9 @@ function norm(s) {
     .replace(/　/g, ' ').toLowerCase();
 }
 function words() { return norm($('q').value).split(/\s+/).filter(String); }
-function postText(p) { return norm([p.title, p.body, p.category, p.author, p.editor, p.date, dateLong(p.date)].join(' ')); }
+function postText(p) { return norm([ownTitle(p), p.body, p.author, p.editor, p.date, dateLong(p.date)].join(' ')); }
 var searchTimer;
 function onSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(function () { shown = PAGE; renderList(); }, 150); }
-function setCat(c) { cat = c; shown = PAGE; renderList(); }
 
 // 言葉に色を付ける（カタカナ・ひらがなの違いや全角・半角の違いは無視して探す）
 function mark(text, ws) {
@@ -517,10 +508,10 @@ function snippet(body, ws) {
   var s = Math.max(0, at - 30);
   return (s ? '…' : '') + mark(b.slice(s, s + 140), ws);
 }
-// 上の「大事」「締切が近い」に出す、タイトルだけの小さい行
+// 上の「大事」「締切が近い」に出す、1行目だけの小さい行
 function miniCard(p) {
   return '<button class="post mini' + (p.pinned ? ' pinned' : '') + '" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'list\')">' +
-    (p.category ? '<span class="cat">' + esc(p.category) + '</span> ' : '') + '<b>' + esc(p.title) + '</b> ' + dueBadge(p) +
+    '<b>' + esc(headLine(p)) + '</b> ' + dueBadge(p) +
     '<span class="mini-date">' + dateShort(p.date) + '</span></button>';
 }
 // 日付の見出し（今年なら年は出さない）
@@ -549,48 +540,37 @@ function dayGroups(list, ws, limit) {
 }
 function card(p, ws, noDate) {
   return '<button class="post' + (p.pinned ? ' pinned' : '') + '" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'list\')">' +
-    '<div class="top">' + (p.category ? '<span class="cat">' + mark(p.category, ws) + '</span>' : '') +
+    '<div class="top">' +
       (noDate ? '' : '<span>' + dateShort(p.date) + '</span>') + '<span>✏ ' + mark(p.author, ws) + '</span>' +
       (p.pinned ? '<span class="badge pin">📌 大事</span>' : '') + dueBadge(p) +
       (p.editor ? '<span class="badge edited">直しあり</span>' : '') + '</div>' +
-    '<div class="ttl">' + mark(p.title, ws) + '</div>' +
-    (p.body ? '<div class="snip">' + snippet(p.body, ws) + '</div>' : '') + '</button>';
+    '<div class="ttl">' + mark(headLine(p), ws) + '</div>' +
+    (restText(p) ? '<div class="snip">' + snippet(restText(p), ws) + '</div>' : '') + '</button>';
 }
 function renderList() {
   var ws = words();
-  var cats = allCategories();
-  if (cat && cats.indexOf(cat) < 0) cat = '';
-  var inCat = function (p) { return !cat || p.category === cat; };
-  var count = {};
-  posts.forEach(function (p) { count[p.category] = (count[p.category] || 0) + 1; });
-  $('chips').innerHTML = '<button class="chip' + (cat ? '' : ' on') + '" onclick="setCat(\'\')">すべて<span class="n">' + posts.length + '</span></button>' +
-    cats.map(function (c) {
-      return '<button class="chip' + (c === cat ? ' on' : '') + '" data-c="' + esc(c) + '" onclick="setCat(this.dataset.c)">' + esc(c) + '<span class="n">' + (count[c] || 0) + '</span></button>';
-    }).join('') + '<button class="chip edit" onclick="openCategoryEditor()">✏ 分類を変える</button>';
-
   var html = '';
   if (ws.length) {
     // 探しているとき：全部の言葉が入っている連絡（新しい順）
-    var hit = posts.filter(function (p) { if (!inCat(p)) return false; var t = postText(p); return ws.every(function (w) { return t.indexOf(w) >= 0; }); });
-    html += '<div class="result-count">「' + esc($('q').value.trim()) + '」' + (cat ? '（' + esc(cat) + '）' : '') + 'の連絡：' + hit.length + '件</div>';
+    var hit = posts.filter(function (p) { var t = postText(p); return ws.every(function (w) { return t.indexOf(w) >= 0; }); });
+    html += '<div class="result-count">「' + esc($('q').value.trim()) + '」の連絡：' + hit.length + '件</div>';
     var g = dayGroups(hit, ws, shown);
     html += hit.length ? g.html : '<div class="empty">見つかりませんでした。<br>言葉を短くしたり、別の言い方で探してみてください。</div>';
     if (hit.length > g.used) html += '<div class="more"><button class="btn" onclick="shown+=PAGE;renderList()">もっと見る（あと' + (hit.length - g.used) + '件）</button></div>';
   } else {
-    var list = posts.filter(inCat);
+    var list = posts;
     if (!posts.length) {
       html = '<div class="empty">まだ連絡はありません。<br>右上の「✏ 連絡を書く」から書いてください。</div>';
     } else {
       var pins = list.filter(function (p) { return p.pinned; });
       var dues = list.filter(function (p) { var n = p.deadline ? daysLeft(p.deadline) : null; return n !== null && n >= 0 && n <= DUE_SOON; })
         .sort(function (a, b) { return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0; });
-      // 上には「大事」「締切が近い」をタイトルだけ。日付ごとの一覧には、その日に出た連絡を全部並べる
+      // 上には「大事」「締切が近い」を1行目だけ。日付ごとの一覧には、その日に出た連絡を全部並べる
       if (pins.length || dues.length) {
         html += '<div class="tops">' +
           (pins.length ? '<div class="sec-title pin">📌 大事な連絡</div>' + pins.map(miniCard).join('') : '') +
           (dues.length ? '<div class="sec-title due">⏰ 締切が近い連絡（' + DUE_SOON + '日以内）</div>' + dues.map(miniCard).join('') : '') + '</div>';
       }
-      if (!list.length) html += '<div class="empty">この分類の連絡はまだありません。</div>';
       var g2 = dayGroups(list, ws, shown);
       html += g2.html;
       if (list.length > g2.used) html += '<div class="more"><button class="btn" onclick="shown+=PAGE;renderList()">前の日の連絡をもっと見る（あと' + (list.length - g2.used) + '件）</button></div>';
@@ -646,11 +626,12 @@ function openDay(date) {
   html += list.map(function (p) {
     var n = p.deadline ? daysLeft(p.deadline) : null;
     return '<div class="day-post">' +
-      '<div class="meta">' + (p.category ? '<span class="cat">' + esc(p.category) + '</span>' : '') +
+      '<div class="meta">' +
         (p.pinned ? '<span class="badge pin">📌 大事</span>' : '') + '<span>✏ ' + esc(p.author) + '</span>' +
-        (p.editor ? '<span class="badge edited">' + esc(p.editor) + ' が直しました</span>' : '') + '</div>' +
-      '<h2><a onclick="openView(findPost(\'' + esc(p.id) + '\'), \'day\')">' + esc(p.title) + '</a></h2>' +
-      (p.deadline ? '<div class="deadline">' + dueBadge(p) + (n < 0 ? '' : '') + '</div>' : '') +
+        (p.editor ? '<span class="badge edited">' + esc(p.editor) + ' が直しました</span>' : '') +
+        '<span class="spacer" style="flex:1"></span><button class="linkbtn no-print" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'day\')">この連絡を開く ›</button></div>' +
+      (ownTitle(p) ? '<h2>' + esc(ownTitle(p)) + '</h2>' : '') +
+      (p.deadline ? '<div class="deadline">' + dueBadge(p) + '</div>' : '') +
       (p.body ? '<div class="body">' + linkify(p.body) + '</div>' : '') + '</div>';
   }).join('');
   html += '<div class="no-print" style="text-align:center;margin-top:16px"><button class="btn" onclick="newPost(curDay)">✏ この日の連絡を書く</button></div>';
@@ -675,9 +656,9 @@ function openView(p, from) {
   history.replaceState(null, '', location.pathname + location.search + '#p=' + p.id);
   var n = p.deadline ? daysLeft(p.deadline) : null;
   $('paper').innerHTML =
-    '<div class="meta">' + (p.category ? '<span class="cat">' + esc(p.category) + '</span>' : '') +
+    '<div class="meta">' +
       (p.pinned ? '<span class="badge pin">📌 大事な連絡</span>' : '') + '<span>' + dateLong(p.date) + '</span></div>' +
-    '<h1>' + esc(p.title) + '</h1>' +
+    (ownTitle(p) ? '<h1>' + esc(ownTitle(p)) + '</h1>' : '') +
     '<div class="who">✏ ' + esc(p.author) + (p.editor ? '　（' + esc(p.editor) + ' が ' + esc(String(p.updatedAt).replace(/:\d{2}$/, '')) + ' に直しました）' : '') + '</div>' +
     (p.deadline ? '<div class="deadline' + (n < 0 ? ' over' : '') + '">⏰ 締切：' + dateLong(p.deadline) +
       (n < 0 ? '（過ぎました）' : n === 0 ? '（今日まで）' : '（あと' + n + '日）') + '</div>' : '') +
@@ -703,7 +684,7 @@ function copyLink() { if (viewing) copyText(linkOf(viewing), 'この連絡のリ
 // ===== LINE WORKS に知らせる文 =====
 function notifyText(p, edited) {
   return '📌【職員の連絡帳】' + (edited ? '連絡を直しました' : '新しい連絡があります') + '\n' +
-    (p.category ? '［' + p.category + '］' : '') + p.title + '\n' +
+    headLine(p) + '\n' +
     (p.deadline ? '⏰ 締切：' + dateShort(p.deadline) + '\n' : '') +
     '（' + (edited ? (p.editor || p.author) : p.author) + '）\n' + linkOf(p);
 }
@@ -721,29 +702,25 @@ function openNotify(p, afterSave) {
 function closeModal() { $('modal').classList.add('hidden'); }
 
 // ===== 書く・直す =====
-function fillCategories(selected) {
-  var cats = allCategories();
-  if (selected && cats.indexOf(selected) < 0) cats.push(selected);
-  $('fCategory').innerHTML = cats.map(function (c) { return '<option' + (c === selected ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
-}
 function newPost(date) {
   if (!confirmLeave()) return;
   if (typeof date !== 'string') date = '';
   backTo = date ? 'day' : 'list';
   editing = {};
-  fillForm({ date: date || todayStr(), category: cat || (allCategories()[0] || ''), title: '', body: '', deadline: '', pinned: false, author: store(AUTHOR_STORE) || '' });
+  fillForm({ date: date || todayStr(), body: '', deadline: '', pinned: false, author: store(AUTHOR_STORE) || '' });
   $('editTitle').textContent = '✏ 連絡を書く';
   $('authorLabel').textContent = '書いた人';
   $('deleteRow').classList.add('hidden');
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   show('vEdit');
   checkDraft();
-  $('fTitle').focus();
+  $('fBody').focus();
 }
 function editPost(p) {
   if (!p) return;
   editing = p;
-  fillForm({ date: p.date, category: p.category, title: p.title, body: p.body, deadline: p.deadline, pinned: p.pinned, author: store(AUTHOR_STORE) || '' });
+  // 前にタイトルを付けて書いた連絡は、タイトルを本文の1行目に入れて直せるようにする
+  fillForm({ date: p.date, body: ownTitle(p) ? p.title + '\n' + (p.body || '') : p.body, deadline: p.deadline, pinned: p.pinned, author: store(AUTHOR_STORE) || '' });
   $('editTitle').textContent = '✏ 連絡を直す（書いた人：' + p.author + '）';
   $('authorLabel').textContent = '直す人（あなたの名前）';
   $('deleteRow').classList.remove('hidden');
@@ -751,9 +728,7 @@ function editPost(p) {
   checkDraft();
 }
 function fillForm(v) {
-  fillCategories(v.category);
   $('fDate').value = v.date || '';
-  $('fTitle').value = v.title || '';
   $('fBody').value = v.body || '';
   $('fDeadline').value = v.deadline || '';
   $('fPinned').checked = !!v.pinned;
@@ -763,13 +738,13 @@ function fillForm(v) {
 }
 function collect() {
   return { id: editing && editing.id || '', updatedAt: editing && editing.updatedAt || '',
-    date: $('fDate').value, category: $('fCategory').value, title: $('fTitle').value.trim(), body: $('fBody').value,
+    date: $('fDate').value, category: '', title: autoTitle($('fBody').value), body: $('fBody').value,
     deadline: $('fDeadline').value, pinned: $('fPinned').checked, author: $('fAuthor').value.trim() };
 }
 function autoGrow() { var t = $('fBody'); t.style.height = 'auto'; t.style.height = Math.max(220, t.scrollHeight + 4) + 'px'; }
 $('fBody').addEventListener('input', autoGrow);
 function markDirty() { dirty = true; saveDraft(); }
-['fDate', 'fCategory', 'fTitle', 'fBody', 'fDeadline', 'fPinned', 'fAuthor'].forEach(function (id) {
+['fDate', 'fBody', 'fDeadline', 'fPinned', 'fAuthor'].forEach(function (id) {
   $(id).addEventListener('input', markDirty);
   $(id).addEventListener('change', markDirty);
 });
@@ -795,15 +770,15 @@ function checkDraft() {
   var d = null;
   try { d = JSON.parse(store(DRAFT_STORE) || 'null'); } catch (e) {}
   if (!d || !d.v || (d.v.id || '') !== (editing && editing.id || '')) return;
-  if (!(d.v.title || d.v.body)) return;
+  if (!d.v.body) return;
   var t = new Date(d.at);
   box.innerHTML = '📝 ' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + t.getHours() + ':' + ('0' + t.getMinutes()).slice(-2) +
-    ' の書きかけ「' + esc(d.v.title || '（タイトルなし）') + '」が残っています。' +
+    ' の書きかけ「' + esc(autoTitle(d.v.body).slice(0, 30)) + '」が残っています。' +
     '<button class="btn small primary" id="draftUse">書きかけに戻す</button><button class="btn small" id="draftDrop">捨てる</button>';
   box.classList.remove('hidden');
   $('draftUse').onclick = function () {
     var v = d.v;
-    fillForm({ date: v.date, category: v.category, title: v.title, body: v.body, deadline: v.deadline, pinned: v.pinned, author: v.author });
+    fillForm({ date: v.date, body: v.body, deadline: v.deadline, pinned: v.pinned, author: v.author });
     dirty = true; box.classList.add('hidden');
   };
   $('draftDrop').onclick = function () { store(DRAFT_STORE, null); box.classList.add('hidden'); };
@@ -813,7 +788,7 @@ function savePost(force) {
   var v = collect();
   var miss = [];
   if (!v.date) miss.push(['日付', 'fDate']);
-  if (!v.title) miss.push(['タイトル', 'fTitle']);
+  if (!v.title) miss.push(['連絡', 'fBody']);
   if (!v.author) miss.push([editing && editing.id ? '直す人の名前' : '書いた人', 'fAuthor']);
   if (miss.length) { alert(miss.map(function (m) { return m[0]; }).join('・') + 'を入れてください。'); $(miss[0][1]).focus(); return; }
   store(AUTHOR_STORE, v.author);
@@ -844,7 +819,7 @@ function deleteCurrent() {
   if (!editing || !editing.id) return;
   var who = $('fAuthor').value.trim();
   if (!who) { alert('消す人の名前を「直す人」の欄に入れてください。'); $('fAuthor').focus(); return; }
-  if (!confirm('「' + editing.title + '」を消します。\n\n一覧から消えます（スプレッドシートの「削除した連絡」シートに控えが残ります）。よろしいですか？')) return;
+  if (!confirm('「' + headLine(editing) + '」を消します。\n\n一覧から消えます（スプレッドシートの「削除した連絡」シートに控えが残ります）。よろしいですか？')) return;
   busy(true);
   call('deletePost', editing.id, who).then(function () {
     return call('listPosts');
@@ -858,35 +833,14 @@ function deleteCurrent() {
   }).catch(function (e) { busy(false); showError(e); });
 }
 
-// ===== 分類を変える =====
-function openCategoryEditor() {
-  $('modalBody').innerHTML = '<h3>✏ 分類を変える</h3>' +
-    '<p style="margin:0 0 8px;color:var(--sub);font-size:14px">1行に1つずつ書きます。上からの順に並びます。<br>消しても、その分類の連絡は消えません（一覧の分類の最後に出ます）。</p>' +
-    '<textarea id="catText" style="min-height:220px">' + esc((info.categories || []).join('\n')) + '</textarea>' +
-    '<div class="btns"><button class="btn" onclick="closeModal()">やめる</button><button class="btn primary" onclick="saveCategories()">保存する</button></div>';
-  $('modal').classList.remove('hidden');
-}
-function saveCategories() {
-  var list = $('catText').value.split('\n').map(function (s) { return s.trim(); }).filter(String);
-  if (!list.length) { alert('分類を1つ以上入れてください。'); return; }
-  busy(true);
-  call('saveCategories', list).then(function (cats) {
-    busy(false);
-    info.categories = cats;
-    closeModal();
-    renderList();
-    toast('分類を保存しました');
-  }).catch(function (e) { busy(false); showError(e); });
-}
-
 // ===== 見本モード（この端末の中だけ） =====
-var DEMO_STORE = 'renraku_demo_db';
+var DEMO_STORE = 'renraku_demo_db2';
 function demoDb() {
   var db = null;
   try { db = JSON.parse(store(DEMO_STORE) || 'null'); } catch (e) {}
   if (db) return db;
   var t = todayStr(), d = function (n) { var x = parseDate(t); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
-  var mk = function (i, o) { return Object.assign({ id: 'R' + i, body: '', author: '山田', pinned: false, deadline: '', editor: '', createdAt: o.date.replace(/-/g, '/') + ' 08:0' + (i % 10) + ':00' }, o, { updatedAt: o.date.replace(/-/g, '/') + ' 08:0' + (i % 10) + ':00' }); };
+  var mk = function (i, o) { o.body = o.title + (o.body ? '\n' + o.body : ''); o.category = ''; return Object.assign({ id: 'R' + i, body: '', author: '山田', pinned: false, deadline: '', editor: '', createdAt: o.date.replace(/-/g, '/') + ' 08:0' + (i % 10) + ':00' }, o, { updatedAt: o.date.replace(/-/g, '/') + ' 08:0' + (i % 10) + ':00' }); };
   db = {
     info: { kindergarten: '蒲幼稚園（見本）', staff: ['山田', '鈴木', '佐藤', '田中'], categories: ['全体', '行事', '保健・安全', '事務・提出物', '会議の決定事項', '園バス', 'その他'] },
     posts: [
@@ -910,7 +864,7 @@ var demoApi = {
   listPosts: function () { return demoDb().posts; },
   savePost: function (v, force) {
     var db = demoDb(), now = demoNow();
-    if (!v.title) throw new Error('タイトルを入れてください。');
+    if (!v.title) throw new Error('連絡を書いてください。');
     if (v.id) {
       var old = db.posts.filter(function (x) { return x.id === v.id; })[0];
       if (!old) throw new Error('この連絡は、ほかの人が消したようです。');
@@ -921,8 +875,7 @@ var demoApi = {
     var p = { id: 'R' + Date.now(), date: v.date, category: v.category, title: v.title, body: v.body, author: v.author, pinned: v.pinned, deadline: v.deadline, createdAt: now, updatedAt: now, editor: '' };
     db.posts.push(p); demoSave(db); return p;
   },
-  deletePost: function (id) { var db = demoDb(); db.posts = db.posts.filter(function (x) { return x.id !== id; }); demoSave(db); return true; },
-  saveCategories: function (list) { var db = demoDb(); db.info.categories = list; demoSave(db); return list; }
+  deletePost: function (id) { var db = demoDb(); db.posts = db.posts.filter(function (x) { return x.id !== id; }); demoSave(db); return true; }
 };
 
 // ===== はじめ =====
