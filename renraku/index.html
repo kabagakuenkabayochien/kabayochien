@@ -1,1 +1,946 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>職員の連絡帳</title>
+<style>
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --ink: #26303a;
+  --sub: #66717c;
+  --line: #d9dfe5;
+  --main: #2f6db5;
+  --main-dark: #22548d;
+  --soft: #e7f0fb;
+  --danger: #b4443a;
+  --pin: #c47a00;
+  --pin-soft: #fff4dc;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
+  font-size: 16px; line-height: 1.6;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
 
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+.topbar .title { font-weight: bold; font-size: 18px; cursor: pointer; white-space: nowrap; }
+.topbar .kinder { color: var(--sub); font-size: 14px; }
+.topbar .spacer { flex: 1; }
+.demo-band { background: #fff3c4; color: #6b5300; text-align: center; font-size: 14px; padding: 4px 16px; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 18px 16px 120px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-weight: bold; white-space: nowrap; }
+.btn:hover { background: #eef1f4; }
+.btn.primary { background: var(--main); border-color: var(--main); color: #fff; }
+.btn.primary:hover { background: var(--main-dark); }
+.btn.danger { color: var(--danger); border-color: #e3b9b4; }
+.btn.small { padding: 5px 10px; font-size: 14px; }
+.linkbtn { background: none; border: none; color: var(--sub); text-decoration: underline; padding: 4px; }
+
+/* ログイン */
+.login { max-width: 420px; margin: 60px auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+.login h1 { margin: 0 0 6px; font-size: 22px; }
+.login p { color: var(--sub); margin: 0 0 18px; font-size: 15px; }
+.login input[type=password] { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 18px; }
+.login label.check { display: flex; gap: 8px; align-items: center; margin: 12px 0 18px; font-size: 15px; }
+.login .btn { width: 100%; padding: 12px; font-size: 17px; }
+.err { color: var(--danger); font-weight: bold; margin-top: 10px; }
+
+/* 一覧 */
+.searchbox { display: flex; gap: 8px; margin-bottom: 12px; }
+.searchbox input { flex: 1; min-width: 0; padding: 12px 14px; border: 2px solid var(--main); border-radius: 10px; font-size: 17px; background: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 14px; font-size: 14px; }
+.chip.on { background: var(--main); border-color: var(--main); color: #fff; font-weight: bold; }
+.chip .n { opacity: .7; margin-left: 4px; font-size: 12px; }
+.chip.edit { border-style: dashed; color: var(--sub); }
+.sec-title { margin: 20px 0 8px; font-size: 15px; color: var(--sub); font-weight: bold; border-bottom: 2px solid var(--line); padding-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.sec-title.pin { color: var(--pin); border-color: #f0d9a8; }
+.sec-title.due { color: var(--danger); border-color: #efc6c1; }
+.result-count { color: var(--sub); font-size: 14px; margin: 4px 0 10px; }
+.post { display: block; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+.post:hover { border-color: var(--main); background: #fbfdff; }
+.post.pinned { border-left: 5px solid var(--pin); }
+.post .top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--sub); }
+.post .ttl { font-size: 17px; font-weight: bold; margin-top: 2px; word-break: break-word; }
+.post .snip { font-size: 14px; color: var(--sub); margin-top: 2px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; }
+.cat { display: inline-block; background: var(--soft); color: var(--main-dark); border-radius: 999px; padding: 0 10px; font-weight: bold; font-size: 13px; }
+.badge { display: inline-block; border-radius: 999px; padding: 0 9px; font-size: 12px; font-weight: bold; }
+.badge.pin { background: var(--pin-soft); color: var(--pin); }
+.badge.due { background: #fde3e0; color: var(--danger); }
+.badge.due.later { background: #eef1f4; color: var(--sub); }
+.badge.due.over { background: #eceff1; color: #8a949d; text-decoration: line-through; }
+.badge.edited { background: #eef1f4; color: var(--sub); }
+.empty { text-align: center; color: var(--sub); padding: 36px 10px; background: var(--card); border-radius: 12px; border: 1px dashed var(--line); }
+.more { text-align: center; margin: 14px 0; }
+.list-tools { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+/* 見る */
+.view-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.view-head .spacer { flex: 1; }
+.paper { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+.paper .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--sub); font-size: 14px; }
+.paper h1 { font-size: 22px; margin: 8px 0 6px; word-break: break-word; }
+.paper .who { color: var(--sub); font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 14px; }
+.paper .body { white-space: pre-wrap; word-break: break-word; font-size: 16px; line-height: 1.8; }
+.paper .body a { color: var(--main); word-break: break-all; }
+.paper .deadline { background: #fde3e0; color: var(--danger); font-weight: bold; border-radius: 8px; padding: 6px 12px; margin-bottom: 12px; display: inline-block; }
+.paper .deadline.over { background: #eceff1; color: #6f7a83; }
+.view-note { color: var(--sub); font-size: 13px; margin-top: 10px; text-align: center; }
+
+/* 日付ごと */
+.day-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tops { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 2px 12px 8px; margin-bottom: 6px; }
+.tops .sec-title { margin: 10px 0 6px; }
+.post.mini { padding: 6px 10px; margin-bottom: 4px; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 15px; }
+.post.mini b { word-break: break-word; }
+.post.mini .mini-date { margin-left: auto; color: var(--sub); font-size: 13px; }
+.day { margin-top: 18px; }
+.day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-bottom: 2px solid var(--line); padding-bottom: 4px; margin-bottom: 8px; }
+.day-head .d { font-size: 18px; font-weight: bold; }
+.day-head .today { background: var(--main); color: #fff; border-radius: 999px; padding: 0 10px; font-size: 13px; font-weight: bold; }
+.day-head .yest { background: var(--soft); color: var(--main-dark); border-radius: 999px; padding: 0 10px; font-size: 13px; font-weight: bold; }
+.day-head .n { color: var(--sub); font-size: 14px; }
+.day-head .spacer { flex: 1; }
+.day-nav { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+.day-nav input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 16px; }
+.day-nav .btn:disabled { opacity: .4; cursor: default; }
+.day-title { font-size: 22px; font-weight: bold; margin: 0 0 4px; }
+.day-sub { color: var(--sub); font-size: 14px; margin-bottom: 8px; }
+.day-post { border-top: 2px solid var(--line); padding: 14px 0 6px; }
+.day-post .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--sub); font-size: 14px; }
+.day-post h2 { font-size: 19px; margin: 6px 0 2px; }
+.day-post h2 a { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--sub); cursor: pointer; }
+.day-post .body { white-space: pre-wrap; word-break: break-word; line-height: 1.8; margin-top: 8px; }
+.day-post .body a { color: var(--main); word-break: break-all; }
+.day-post .deadline { margin: 6px 0 0; font-size: 14px; }
+.day-empty { color: var(--sub); text-align: center; padding: 24px 0 10px; }
+
+/* 書く */
+.form { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.form h2 { margin: 0 0 12px; font-size: 20px; }
+.field { margin-bottom: 14px; }
+.field > label { display: block; font-weight: bold; margin-bottom: 4px; }
+.field .hint { color: var(--sub); font-size: 13px; margin-top: 2px; }
+.field input[type=text], .field input[type=date], .field select, .field textarea { padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.field input[type=text], .field textarea { width: 100%; }
+.field textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
+.row2 { display: flex; flex-wrap: wrap; gap: 16px; }
+.row2 .field { flex: 1; min-width: 200px; }
+.check { display: flex; gap: 8px; align-items: center; font-weight: bold; }
+.check input { width: 20px; height: 20px; accent-color: var(--pin); }
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(255,255,255,.97); border-top: 1px solid var(--line); padding: 10px 16px; display: flex; gap: 10px; justify-content: center; align-items: center; }
+.savebar .btn.primary { padding: 10px 30px; font-size: 17px; }
+.draft { background: #fff8e1; border: 1px solid #f0d98a; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* 小窓 */
+.modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal { background: var(--card); border-radius: 14px; padding: 22px; width: 100%; max-width: 520px; max-height: 88vh; overflow: auto; }
+.modal h3 { margin: 0 0 10px; }
+.modal textarea { width: 100%; min-height: 170px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; line-height: 1.6; }
+.modal .btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+.modal .steps { color: var(--sub); font-size: 14px; margin: 0 0 10px; padding-left: 20px; }
+
+.toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 50; background: #26303a; color: #fff; padding: 10px 20px; border-radius: 999px; font-weight: bold; box-shadow: 0 4px 16px rgba(0,0,0,.2); max-width: 90vw; text-align: center; }
+.loading { position: fixed; inset: 0; z-index: 60; background: rgba(244,246,248,.6); display: flex; align-items: center; justify-content: center; }
+.loading div { background: var(--card); padding: 14px 24px; border-radius: 12px; border: 1px solid var(--line); font-weight: bold; }
+
+@media (max-width: 600px) {
+  .topbar { padding: 8px 10px; gap: 6px; }
+  .topbar .kinder { display: none; }
+  .paper { padding: 16px 14px; }
+  .form { padding: 14px 12px; }
+  .hide-sp { display: none; }
+}
+@media print {
+  .topbar, .demo-band, .view-head, .view-note, .toast, .loading, .modal-bg, .day-nav, .no-print { display: none !important; }
+  .day-post { break-inside: avoid; page-break-inside: avoid; }
+  body { background: #fff; }
+  .wrap { padding: 0; max-width: none; }
+  .paper { border: none; padding: 0; }
+}
+</style>
+</head>
+<body>
+<div id="demoBand" class="demo-band hidden">見本モードです（この端末の中だけに保存されます。本物には書き込みません）</div>
+<div class="topbar">
+  <span class="title" onclick="goList()">📌 職員の連絡帳</span>
+  <span class="kinder" id="kinderName"></span>
+  <span class="spacer"></span>
+  <button id="newBtn" class="btn primary small hidden" onclick="newPost()">✏ 連絡を書く</button>
+  <button id="logoutBtn" class="linkbtn hidden" onclick="logout()"><span class="hide-sp">パスワードを</span>入れ直す</button>
+</div>
+
+<!-- パスワード -->
+<div id="vLogin" class="hidden">
+  <div class="login">
+    <h1>📌 職員の連絡帳</h1>
+    <p>職員用の画面です。園で決めたパスワードを入れてください。</p>
+    <input id="keyInput" type="password" autocomplete="current-password" placeholder="パスワード">
+    <label class="check"><input type="checkbox" id="keyRemember" checked> この端末でパスワードを覚えておく</label>
+    <button class="btn primary" onclick="login()">入る</button>
+    <div id="loginErr" class="err"></div>
+  </div>
+</div>
+
+<!-- 一覧・探す -->
+<div id="vList" class="wrap hidden">
+  <div class="searchbox">
+    <input id="q" type="search" placeholder="🔍 探す（例：運動会　集合）" enterkeyhint="search" oninput="onSearch()">
+  </div>
+  <div class="day-links">
+    <button class="btn" onclick="openDay(todayStr())">📖 今日の連絡をまとめて読む</button>
+    <button class="btn" onclick="openDay(addDays(todayStr(), -1))">きのう</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="listBody"></div>
+  <div class="list-tools">
+    <button class="btn small" onclick="reload(true)">🔄 読み直す</button>
+  </div>
+</div>
+
+<!-- 見る（書きかえはできない） -->
+<div id="vView" class="wrap hidden">
+  <div class="view-head">
+    <button class="btn" id="viewBack" onclick="goBack()">← 一覧に戻る</button>
+    <span class="spacer"></span>
+    <button class="btn" onclick="openNotify(viewing, false)">📣 LINE WORKS に知らせる</button>
+    <button class="btn" onclick="copyLink()">🔗 リンク</button>
+    <button class="btn" onclick="window.print()">🖨<span class="hide-sp"> 印刷</span></button>
+    <button class="btn primary" onclick="editPost(viewing)">✏ 直す</button>
+  </div>
+  <div class="paper" id="paper"></div>
+  <div class="view-note">見るだけの画面です。直すときは「✏ 直す」を押してください。</div>
+</div>
+
+<!-- 日報（1日分をまとめて読む） -->
+<div id="vDay" class="wrap hidden">
+  <div class="view-head">
+    <button class="btn" onclick="goList()">← 一覧に戻る</button>
+    <span class="spacer"></span>
+    <button class="btn" onclick="window.print()">🖨<span class="hide-sp"> この日を印刷</span></button>
+  </div>
+  <div class="day-nav">
+    <button class="btn" id="dayPrev" onclick="moveDay(-1)">◀</button>
+    <input type="date" id="dayPick" onchange="if(this.value)openDay(this.value)">
+    <button class="btn" id="dayNext" onclick="moveDay(1)">▶</button>
+    <button class="btn small" onclick="openDay(todayStr())">今日</button>
+  </div>
+  <div class="paper" id="dayBody"></div>
+  <div class="view-note">見るだけの画面です。連絡のタイトルを押すと、その連絡だけを開けます（直すのはそこから）。</div>
+</div>
+
+<!-- 書く・直す -->
+<div id="vEdit" class="wrap hidden">
+  <div id="draftBox" class="draft hidden"></div>
+  <div class="form">
+    <h2 id="editTitle">✏ 連絡を書く</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="fCategory">分類</label>
+        <select id="fCategory"></select>
+      </div>
+      <div class="field">
+        <label for="fDate">日付</label>
+        <input type="date" id="fDate">
+        <div class="hint">前の連絡（LINE WORKS の掲示板など）を移すときは、その日付にします。</div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fTitle">タイトル</label>
+      <input type="text" id="fTitle" maxlength="100" placeholder="例：運動会の集合時間と持ち物">
+      <div class="hint">あとで探すときの手がかりになります。中身がわかる言葉を入れてください。</div>
+    </div>
+    <div class="field">
+      <label for="fBody">本文</label>
+      <textarea id="fBody" placeholder="連絡の中身を書きます。&#10;URL（https://…）を書くと、押して開けるリンクになります。"></textarea>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="fDeadline">締切（あれば）</label>
+        <input type="date" id="fDeadline">
+        <button type="button" class="linkbtn" onclick="$('fDeadline').value='';markDirty()">締切なしにする</button>
+        <div class="hint">提出物などの締切。近づくと一覧の上に出ます。</div>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <label class="check"><input type="checkbox" id="fPinned"> 📌 大事な連絡（いつも一覧のいちばん上に出す）</label>
+        <div class="hint">決まりごと・毎年使う手順など、ずっと見られるようにしたいものに。</div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fAuthor" id="authorLabel">書いた人</label>
+      <input type="text" id="fAuthor" maxlength="40" list="staffList" placeholder="名前" style="max-width:260px">
+      <datalist id="staffList"></datalist>
+    </div>
+    <div id="deleteRow" class="hidden" style="text-align:right">
+      <button class="btn danger small" onclick="deleteCurrent()">🗑 この連絡を消す</button>
+    </div>
+  </div>
+  <div class="savebar">
+    <button class="btn" onclick="cancelEdit()">やめる</button>
+    <button class="btn primary" onclick="savePost()">保存する</button>
+  </div>
+</div>
+
+<div id="modal" class="modal-bg hidden"><div class="modal" id="modalBody"></div></div>
+<div id="toast" class="toast hidden"></div>
+<div id="loading" class="loading hidden"><div>読み込んでいます…</div></div>
+
+<script>
+// ===== 設定 =====
+// Apps Script を「ウェブアプリ」としてデプロイしたときの /exec のURL（空なら見本モード）
+var API_URL = 'https://script.google.com/macros/s/AKfycbxokrJVzCZiCmD1GijlsE0wNQdjs6gwKMLJspoC50HsqjEsAJUK1CdUdNR2DDEZkpgWHA/exec';
+// 職員が開く画面のURL（LINE WORKS に貼るリンクに使う）
+var PUBLIC_URL = 'https://kabagakuenkabayochien.github.io/kabayochien/renraku/';
+var DEMO = !API_URL || /[?&]demo/.test(location.search);
+
+var KEY_STORE = 'renraku_key';
+var AUTHOR_STORE = 'renraku_author';
+var DRAFT_STORE = 'renraku_draft';
+var PAGE = 50;          // 一度に出す件数
+var DUE_SOON = 7;       // 締切が何日以内なら上に出すか
+
+var $ = function (id) { return document.getElementById(id); };
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+
+var appKey = '';
+var info = { kindergarten: '', staff: [], categories: [] };
+var posts = [];
+var loadedAt = 0;
+var cat = '';           // 選んでいる分類（'' はすべて）
+var shown = PAGE;
+var viewing = null;     // 見ている連絡
+var editing = null;     // 直している連絡（新しいときは {}）
+var dirty = false;
+
+// ===== サーバーを呼ぶ =====
+var READ_FNS = { hello: 1, listPosts: 1 };
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (DEMO) {
+    return new Promise(function (resolve, reject) {
+      setTimeout(function () { try { resolve(JSON.parse(JSON.stringify(demoApi[fn].apply(null, args)))); } catch (e) { reject(e); } }, 150);
+    });
+  }
+  var read = !!READ_FNS[fn];
+  var body = JSON.stringify({ key: appKey, fn: fn, args: args });
+  var once = function () { return postOnce(body, read ? 45000 : 120000, read); };
+  return once().catch(function (e) {
+    if (read && e && e.retry) return new Promise(function (r) { setTimeout(r, 1500); }).then(once);
+    throw e;
+  }).then(function (res) {
+    if (!res || !res.ok) throw new Error((res && res.error) || '時間をおいて、もう一度お試しください。');
+    return res.result;
+  });
+}
+function postOnce(body, wait, read) {
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timedOut = false;
+  var timer = setTimeout(function () { timedOut = true; if (ctrl) ctrl.abort(); }, wait);
+  var fail = function (msg) { var e = new Error(msg); e.retry = true; return e; };
+  // text/plain にして、ブラウザの事前確認（プリフライト）が起きないようにする
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: ctrl ? ctrl.signal : undefined })
+    .then(function (r) {
+      return r.text().then(function (t) {
+        try { return JSON.parse(t); } catch (e) { throw fail('サーバーが混み合っているようです。少し待ってから、もう一度お試しください。'); }
+      });
+    }).catch(function (e) {
+      if (e && e.retry) throw e;
+      if (timedOut) throw fail(read ? '読み込みに時間がかかりすぎたので、止めました。もう一度お試しください。' : '返事が来ませんでした。保存できたかどうか、一覧で確かめてください。');
+      throw fail('通信できませんでした。インターネットにつながっているか確かめてください。');
+    }).then(function (res) { clearTimeout(timer); return res; }, function (e) { clearTimeout(timer); throw e; });
+}
+
+function busy(on) { $('loading').classList.toggle('hidden', !on); }
+var toastTimer;
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600);
+}
+function showError(e) {
+  var m = (e && e.message) || String(e);
+  if (m.indexOf('KEY|') === 0) { store(KEY_STORE, null); showLogin(m.slice(4)); return; }
+  alert(m);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+}
+
+// ===== 日付 =====
+var WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+function parseDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function reiwa(y) { var n = y - 2018; return n === 1 ? '元' : String(n); }
+function dateShort(s) { var d = parseDate(s); return d ? (d.getMonth() + 1) + '/' + d.getDate() + '（' + WEEK[d.getDay()] + '）' : ''; }
+function dateLong(s) { var d = parseDate(s); return d ? '令和' + reiwa(d.getFullYear()) + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WEEK[d.getDay()] + '）' : ''; }
+function monthLabel(s) { var d = parseDate(s); return d ? '令和' + reiwa(d.getFullYear()) + '年' + (d.getMonth() + 1) + '月' : '日付なし'; }
+function daysLeft(s) { var d = parseDate(s), t = parseDate(todayStr()); return d ? Math.round((d - t) / 86400000) : null; }
+function dueBadge(p) {
+  if (!p.deadline) return '';
+  var n = daysLeft(p.deadline);
+  if (n < 0) return '<span class="badge due over">締切 ' + dateShort(p.deadline) + '</span>';
+  if (n <= DUE_SOON) return '<span class="badge due">締切 ' + dateShort(p.deadline) + (n === 0 ? '・今日まで' : '・あと' + n + '日') + '</span>';
+  return '<span class="badge due later">締切 ' + dateShort(p.deadline) + '</span>';
+}
+
+// ===== 画面の切り替え =====
+function show(view) {
+  ['vLogin', 'vList', 'vView', 'vEdit', 'vDay'].forEach(function (v) { $(v).classList.toggle('hidden', v !== view); });
+  var inside = view !== 'vLogin';
+  $('logoutBtn').classList.toggle('hidden', !inside || DEMO);
+  $('newBtn').classList.toggle('hidden', !inside || view === 'vEdit');
+  window.scrollTo(0, 0);
+}
+
+// ===== パスワード =====
+function showLogin(msg) {
+  show('vLogin');
+  $('loginErr').textContent = msg || '';
+  $('keyInput').value = '';
+  setTimeout(function () { $('keyInput').focus(); }, 50);
+}
+function login() {
+  var k = $('keyInput').value.trim();
+  if (!k) { $('loginErr').textContent = 'パスワードを入れてください。'; return; }
+  appKey = k;
+  start($('keyRemember').checked);
+}
+$('keyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+function logout() {
+  if (!confirmLeave()) return;
+  store(KEY_STORE, null); appKey = ''; showLogin('');
+}
+function start(remember) {
+  busy(true);
+  Promise.all([call('hello'), call('listPosts')]).then(function (r) {
+    busy(false);
+    if (remember === true) store(KEY_STORE, appKey); else if (remember === false) store(KEY_STORE, null);
+    info = r[0] || info;
+    setPosts(r[1]);
+    $('kinderName').textContent = info.kindergarten || '';
+    $('staffList').innerHTML = (info.staff || []).map(function (t) { return '<option value="' + esc(t) + '">'; }).join('');
+    // リンク（…#p=ID）から開いたときは、その連絡を出す
+    var m = /p=([\w-]+)/.exec(location.hash);
+    var dm = /d=(\d{4}-\d{2}-\d{2})/.exec(location.hash);
+    var p = m && findPost(m[1]);
+    if (p) openView(p, 'list');
+    else if (dm) openDay(dm[1]);
+    else { if (m) toast('リンクの連絡が見つかりませんでした（消されたかもしれません）'); goList(true); }
+  }).catch(function (e) {
+    busy(false);
+    var m = e.message || '';
+    if (m.indexOf('KEY|') === 0 || !store(KEY_STORE)) { store(KEY_STORE, null); showLogin(m.indexOf('KEY|') === 0 ? m.slice(4) : m); }
+    else alert(m);
+  });
+}
+function setPosts(list) {
+  posts = (list || []).slice();
+  // 新しい日付の順（同じ日の中は、日報のように書いた順＝朝のものが上）
+  posts.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0); });
+  loadedAt = Date.now();
+}
+function findPost(id) { return posts.filter(function (p) { return p.id === id; })[0]; }
+function reload(manual) {
+  busy(true);
+  return call('listPosts').then(function (list) {
+    busy(false);
+    setPosts(list);
+    renderList();
+    if (manual) toast('最新の連絡を読み込みました');
+  }).catch(function (e) { busy(false); showError(e); });
+}
+
+// ===== 一覧・探す =====
+function goList(fresh) {
+  if (!confirmLeave()) return;
+  viewing = null; editing = null;
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  show('vList');
+  renderList();
+  // 1分以上たっていたら、ほかの人の書いた連絡を読み直す
+  if (!fresh && Date.now() - loadedAt > 60000) reload(false);
+}
+function allCategories() {
+  var list = (info.categories || []).slice();
+  posts.forEach(function (p) { if (p.category && list.indexOf(p.category) < 0) list.push(p.category); });
+  return list;
+}
+// 探すときの文字のそろえ方（全角英数→半角、カタカナ→ひらがな、大文字→小文字）
+function norm(s) {
+  return String(s || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
+    .replace(/　/g, ' ').toLowerCase();
+}
+function words() { return norm($('q').value).split(/\s+/).filter(String); }
+function postText(p) { return norm([p.title, p.body, p.category, p.author, p.editor, p.date, dateLong(p.date)].join(' ')); }
+var searchTimer;
+function onSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(function () { shown = PAGE; renderList(); }, 150); }
+function setCat(c) { cat = c; shown = PAGE; renderList(); }
+
+// 言葉に色を付ける（カタカナ・ひらがなの違いや全角・半角の違いは無視して探す）
+function mark(text, ws) {
+  text = String(text || '');
+  if (!ws.length) return esc(text);
+  var n = norm(text);   // 文字数は変わらないので、位置はそのまま使える
+  var hits = [];
+  ws.forEach(function (w) {
+    var i = n.indexOf(w);
+    while (i >= 0) { hits.push([i, i + w.length]); i = n.indexOf(w, i + w.length); }
+  });
+  if (!hits.length) return esc(text);
+  hits.sort(function (a, b) { return a[0] - b[0]; });
+  var out = '', pos = 0;
+  hits.forEach(function (h) {
+    if (h[0] < pos) return;
+    out += esc(text.slice(pos, h[0])) + '<mark>' + esc(text.slice(h[0], h[1])) + '</mark>';
+    pos = h[1];
+  });
+  return out + esc(text.slice(pos));
+}
+// 本文のうち、言葉が出てくるあたりを抜き出す
+function snippet(body, ws) {
+  var b = String(body || '').replace(/\s+/g, ' ');
+  if (!ws.length) return esc(b.slice(0, 120));
+  var n = norm(b), at = -1;
+  ws.forEach(function (w) { var i = n.indexOf(w); if (i >= 0 && (at < 0 || i < at)) at = i; });
+  if (at < 0) return esc(b.slice(0, 120));
+  var s = Math.max(0, at - 30);
+  return (s ? '…' : '') + mark(b.slice(s, s + 140), ws);
+}
+// 上の「大事」「締切が近い」に出す、タイトルだけの小さい行
+function miniCard(p) {
+  return '<button class="post mini' + (p.pinned ? ' pinned' : '') + '" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'list\')">' +
+    (p.category ? '<span class="cat">' + esc(p.category) + '</span> ' : '') + '<b>' + esc(p.title) + '</b> ' + dueBadge(p) +
+    '<span class="mini-date">' + dateShort(p.date) + '</span></button>';
+}
+// 日付の見出し（今年なら年は出さない）
+function dayLabel(s) {
+  var d = parseDate(s);
+  if (!d) return '日付なし';
+  return (d.getFullYear() === new Date().getFullYear() ? '' : '令和' + reiwa(d.getFullYear()) + '年') + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WEEK[d.getDay()] + '）';
+}
+function dayHead(date, n) {
+  var t = daysLeft(date);
+  return '<div class="day-head"><span class="d">' + dayLabel(date) + '</span>' +
+    (t === 0 ? '<span class="today">今日</span>' : t === -1 ? '<span class="yest">きのう</span>' : '') +
+    '<span class="n">' + n + '件</span><span class="spacer"></span>' +
+    (date ? '<button class="btn small" onclick="openDay(\'' + esc(date) + '\')">📖 この日をまとめて読む</button>' : '') + '</div>';
+}
+// 日付ごとにまとめて並べる（新しい日が上。同じ日の中は書いた順）
+function dayGroups(list, ws, limit) {
+  var html = '', i = 0;
+  while (i < list.length && i < limit) {
+    var d = list[i].date, j = i;
+    while (j < list.length && list[j].date === d) j++;
+    html += '<div class="day">' + dayHead(d, j - i) + list.slice(i, j).map(function (p) { return card(p, ws, true); }).join('') + '</div>';
+    i = j;
+  }
+  return { html: html, used: i };
+}
+function card(p, ws, noDate) {
+  return '<button class="post' + (p.pinned ? ' pinned' : '') + '" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'list\')">' +
+    '<div class="top">' + (p.category ? '<span class="cat">' + mark(p.category, ws) + '</span>' : '') +
+      (noDate ? '' : '<span>' + dateShort(p.date) + '</span>') + '<span>✏ ' + mark(p.author, ws) + '</span>' +
+      (p.pinned ? '<span class="badge pin">📌 大事</span>' : '') + dueBadge(p) +
+      (p.editor ? '<span class="badge edited">直しあり</span>' : '') + '</div>' +
+    '<div class="ttl">' + mark(p.title, ws) + '</div>' +
+    (p.body ? '<div class="snip">' + snippet(p.body, ws) + '</div>' : '') + '</button>';
+}
+function renderList() {
+  var ws = words();
+  var cats = allCategories();
+  if (cat && cats.indexOf(cat) < 0) cat = '';
+  var inCat = function (p) { return !cat || p.category === cat; };
+  var count = {};
+  posts.forEach(function (p) { count[p.category] = (count[p.category] || 0) + 1; });
+  $('chips').innerHTML = '<button class="chip' + (cat ? '' : ' on') + '" onclick="setCat(\'\')">すべて<span class="n">' + posts.length + '</span></button>' +
+    cats.map(function (c) {
+      return '<button class="chip' + (c === cat ? ' on' : '') + '" data-c="' + esc(c) + '" onclick="setCat(this.dataset.c)">' + esc(c) + '<span class="n">' + (count[c] || 0) + '</span></button>';
+    }).join('') + '<button class="chip edit" onclick="openCategoryEditor()">✏ 分類を変える</button>';
+
+  var html = '';
+  if (ws.length) {
+    // 探しているとき：全部の言葉が入っている連絡（新しい順）
+    var hit = posts.filter(function (p) { if (!inCat(p)) return false; var t = postText(p); return ws.every(function (w) { return t.indexOf(w) >= 0; }); });
+    html += '<div class="result-count">「' + esc($('q').value.trim()) + '」' + (cat ? '（' + esc(cat) + '）' : '') + 'の連絡：' + hit.length + '件</div>';
+    var g = dayGroups(hit, ws, shown);
+    html += hit.length ? g.html : '<div class="empty">見つかりませんでした。<br>言葉を短くしたり、別の言い方で探してみてください。</div>';
+    if (hit.length > g.used) html += '<div class="more"><button class="btn" onclick="shown+=PAGE;renderList()">もっと見る（あと' + (hit.length - g.used) + '件）</button></div>';
+  } else {
+    var list = posts.filter(inCat);
+    if (!posts.length) {
+      html = '<div class="empty">まだ連絡はありません。<br>右上の「✏ 連絡を書く」から書いてください。</div>';
+    } else {
+      var pins = list.filter(function (p) { return p.pinned; });
+      var dues = list.filter(function (p) { var n = p.deadline ? daysLeft(p.deadline) : null; return n !== null && n >= 0 && n <= DUE_SOON; })
+        .sort(function (a, b) { return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0; });
+      // 上には「大事」「締切が近い」をタイトルだけ。日付ごとの一覧には、その日に出た連絡を全部並べる
+      if (pins.length || dues.length) {
+        html += '<div class="tops">' +
+          (pins.length ? '<div class="sec-title pin">📌 大事な連絡</div>' + pins.map(miniCard).join('') : '') +
+          (dues.length ? '<div class="sec-title due">⏰ 締切が近い連絡（' + DUE_SOON + '日以内）</div>' + dues.map(miniCard).join('') : '') + '</div>';
+      }
+      if (!list.length) html += '<div class="empty">この分類の連絡はまだありません。</div>';
+      var g2 = dayGroups(list, ws, shown);
+      html += g2.html;
+      if (list.length > g2.used) html += '<div class="more"><button class="btn" onclick="shown+=PAGE;renderList()">前の日の連絡をもっと見る（あと' + (list.length - g2.used) + '件）</button></div>';
+    }
+  }
+  $('listBody').innerHTML = html;
+}
+
+// ===== 見る =====
+// 本文の URL を押せるリンクにする
+function linkify(text) {
+  var out = '', re = /https?:\/\/[^\s<>"'（）「」、。]+/g, pos = 0, m;
+  text = String(text || '');
+  while ((m = re.exec(text))) {
+    out += esc(text.slice(pos, m.index)) + '<a href="' + esc(m[0]) + '" target="_blank" rel="noopener">' + esc(m[0]) + '</a>';
+    pos = m.index + m[0].length;
+  }
+  return out + esc(text.slice(pos));
+}
+// ===== 日報（1日分をまとめて読む） =====
+var curDay = '';
+var backTo = 'list';    // 1つの連絡を閉じたときに戻る画面（'list' か 'day'）
+function addDays(s, n) {
+  var d = parseDate(s); d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+// 連絡がある日だけを並べたもの（古い順）
+function postDays() {
+  var seen = {}, out = [];
+  posts.forEach(function (p) { if (p.date && !seen[p.date]) { seen[p.date] = 1; out.push(p.date); } });
+  return out.sort();
+}
+function openDay(date) {
+  if (!date || !confirmLeave()) return;
+  curDay = date; viewing = null; editing = null;
+  history.replaceState(null, '', location.pathname + location.search + '#d=' + date);
+  var list = posts.filter(function (p) { return p.date === date; });
+  var days = postDays();
+  var prev = days.filter(function (d) { return d < date; }).pop();
+  var next = days.filter(function (d) { return d > date; })[0];
+  $('dayPick').value = date;
+  $('dayPrev').disabled = !prev; $('dayPrev').dataset.to = prev || '';
+  $('dayNext').disabled = !next; $('dayNext').dataset.to = next || '';
+  $('dayPrev').textContent = prev ? '◀ ' + dateShort(prev) : '◀';
+  $('dayNext').textContent = next ? dateShort(next) + ' ▶' : '▶';
+  $('dayPrev').title = '前の連絡がある日'; $('dayNext').title = '次の連絡がある日';
+  var t = daysLeft(date);
+  var html = '<div class="day-title">📅 ' + dateLong(date) + (t === 0 ? '　<span class="badge pin" style="font-size:14px">今日</span>' : '') + '</div>' +
+    '<div class="day-sub">' + esc(info.kindergarten || '') + '　職員の連絡　' + list.length + '件</div>';
+  if (!list.length) {
+    html += '<div class="day-empty">この日の連絡はありません。<br>上の ◀ ▶ で、連絡がある日に移れます。</div>';
+  }
+  html += list.map(function (p) {
+    var n = p.deadline ? daysLeft(p.deadline) : null;
+    return '<div class="day-post">' +
+      '<div class="meta">' + (p.category ? '<span class="cat">' + esc(p.category) + '</span>' : '') +
+        (p.pinned ? '<span class="badge pin">📌 大事</span>' : '') + '<span>✏ ' + esc(p.author) + '</span>' +
+        (p.editor ? '<span class="badge edited">' + esc(p.editor) + ' が直しました</span>' : '') + '</div>' +
+      '<h2><a onclick="openView(findPost(\'' + esc(p.id) + '\'), \'day\')">' + esc(p.title) + '</a></h2>' +
+      (p.deadline ? '<div class="deadline">' + dueBadge(p) + (n < 0 ? '' : '') + '</div>' : '') +
+      (p.body ? '<div class="body">' + linkify(p.body) + '</div>' : '') + '</div>';
+  }).join('');
+  html += '<div class="no-print" style="text-align:center;margin-top:16px"><button class="btn" onclick="newPost(curDay)">✏ この日の連絡を書く</button></div>';
+  $('dayBody').innerHTML = html;
+  show('vDay');
+}
+function moveDay(dir) {
+  var to = $(dir < 0 ? 'dayPrev' : 'dayNext').dataset.to;
+  if (to) openDay(to);
+}
+function goBack() {
+  if (backTo === 'day' && curDay) openDay(curDay); else goList();
+}
+
+// from：'list'（一覧から）・'day'（日報から）。書いたあと・直したあとは省いて、前の戻り先のまま
+function openView(p, from) {
+  if (!p) return;
+  if (!confirmLeave()) return;
+  if (from) backTo = from;
+  $('viewBack').textContent = backTo === 'day' ? '← ' + dateShort(curDay) + ' の日報に戻る' : '← 一覧に戻る';
+  viewing = p; editing = null;
+  history.replaceState(null, '', location.pathname + location.search + '#p=' + p.id);
+  var n = p.deadline ? daysLeft(p.deadline) : null;
+  $('paper').innerHTML =
+    '<div class="meta">' + (p.category ? '<span class="cat">' + esc(p.category) + '</span>' : '') +
+      (p.pinned ? '<span class="badge pin">📌 大事な連絡</span>' : '') + '<span>' + dateLong(p.date) + '</span></div>' +
+    '<h1>' + esc(p.title) + '</h1>' +
+    '<div class="who">✏ ' + esc(p.author) + (p.editor ? '　（' + esc(p.editor) + ' が ' + esc(String(p.updatedAt).replace(/:\d{2}$/, '')) + ' に直しました）' : '') + '</div>' +
+    (p.deadline ? '<div class="deadline' + (n < 0 ? ' over' : '') + '">⏰ 締切：' + dateLong(p.deadline) +
+      (n < 0 ? '（過ぎました）' : n === 0 ? '（今日まで）' : '（あと' + n + '日）') + '</div>' : '') +
+    '<div class="body">' + (p.body ? linkify(p.body) : '<span style="color:var(--sub)">（本文はありません）</span>') + '</div>';
+  show('vView');
+}
+function linkOf(p) { return (DEMO || location.protocol === 'file:' ? location.href.split('#')[0] : PUBLIC_URL) + '#p=' + p.id; }
+function copyText(text, msg) {
+  var done = function () { toast(msg); };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var t = document.createElement('textarea');
+  t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+  document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(t);
+}
+function copyLink() { if (viewing) copyText(linkOf(viewing), 'この連絡のリンクをコピーしました'); }
+
+// ===== LINE WORKS に知らせる文 =====
+function notifyText(p, edited) {
+  return '📌【職員の連絡帳】' + (edited ? '連絡を直しました' : '新しい連絡があります') + '\n' +
+    (p.category ? '［' + p.category + '］' : '') + p.title + '\n' +
+    (p.deadline ? '⏰ 締切：' + dateShort(p.deadline) + '\n' : '') +
+    '（' + (edited ? (p.editor || p.author) : p.author) + '）\n' + linkOf(p);
+}
+function openNotify(p, afterSave) {
+  if (!p) return;
+  var edited = afterSave === 'edit';
+  $('modalBody').innerHTML = '<h3>' + (afterSave === 'new' ? '✅ 保存しました。LINE WORKS で知らせましょう' : afterSave === 'edit' ? '✅ 直しました' : '📣 LINE WORKS に知らせる') + '</h3>' +
+    (edited ? '<p style="margin:0 0 10px;color:var(--sub);font-size:14px">大事な直しなら、LINE WORKS で知らせてください。小さな直しなら、知らせなくてもかまいません。</p>' : '') +
+    '<ol class="steps"><li>下の「文をコピーする」を押す</li><li>LINE WORKS の掲示板（またはトーク）に貼り付けて送る</li></ol>' +
+    '<textarea id="notifyText" readonly>' + esc(notifyText(p, edited)) + '</textarea>' +
+    '<div class="btns"><button class="btn" onclick="closeModal()">閉じる</button>' +
+    '<button class="btn primary" onclick="copyText($(\'notifyText\').value, \'コピーしました。LINE WORKS に貼り付けてください\')">📋 文をコピーする</button></div>';
+  $('modal').classList.remove('hidden');
+}
+function closeModal() { $('modal').classList.add('hidden'); }
+
+// ===== 書く・直す =====
+function fillCategories(selected) {
+  var cats = allCategories();
+  if (selected && cats.indexOf(selected) < 0) cats.push(selected);
+  $('fCategory').innerHTML = cats.map(function (c) { return '<option' + (c === selected ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+}
+function newPost(date) {
+  if (!confirmLeave()) return;
+  if (typeof date !== 'string') date = '';
+  backTo = date ? 'day' : 'list';
+  editing = {};
+  fillForm({ date: date || todayStr(), category: cat || (allCategories()[0] || ''), title: '', body: '', deadline: '', pinned: false, author: store(AUTHOR_STORE) || '' });
+  $('editTitle').textContent = '✏ 連絡を書く';
+  $('authorLabel').textContent = '書いた人';
+  $('deleteRow').classList.add('hidden');
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  show('vEdit');
+  checkDraft();
+  $('fTitle').focus();
+}
+function editPost(p) {
+  if (!p) return;
+  editing = p;
+  fillForm({ date: p.date, category: p.category, title: p.title, body: p.body, deadline: p.deadline, pinned: p.pinned, author: store(AUTHOR_STORE) || '' });
+  $('editTitle').textContent = '✏ 連絡を直す（書いた人：' + p.author + '）';
+  $('authorLabel').textContent = '直す人（あなたの名前）';
+  $('deleteRow').classList.remove('hidden');
+  show('vEdit');
+  checkDraft();
+}
+function fillForm(v) {
+  fillCategories(v.category);
+  $('fDate').value = v.date || '';
+  $('fTitle').value = v.title || '';
+  $('fBody').value = v.body || '';
+  $('fDeadline').value = v.deadline || '';
+  $('fPinned').checked = !!v.pinned;
+  $('fAuthor').value = v.author || '';
+  dirty = false;
+  autoGrow();
+}
+function collect() {
+  return { id: editing && editing.id || '', updatedAt: editing && editing.updatedAt || '',
+    date: $('fDate').value, category: $('fCategory').value, title: $('fTitle').value.trim(), body: $('fBody').value,
+    deadline: $('fDeadline').value, pinned: $('fPinned').checked, author: $('fAuthor').value.trim() };
+}
+function autoGrow() { var t = $('fBody'); t.style.height = 'auto'; t.style.height = Math.max(220, t.scrollHeight + 4) + 'px'; }
+$('fBody').addEventListener('input', autoGrow);
+function markDirty() { dirty = true; saveDraft(); }
+['fDate', 'fCategory', 'fTitle', 'fBody', 'fDeadline', 'fPinned', 'fAuthor'].forEach(function (id) {
+  $(id).addEventListener('input', markDirty);
+  $(id).addEventListener('change', markDirty);
+});
+function confirmLeave() {
+  if (!dirty) return true;
+  if (!confirm('保存していない書きかけがあります。このまま移りますか？\n（書きかけはこの端末に残るので、次に書くときに戻せます）')) return false;
+  dirty = false;
+  return true;
+}
+window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+function cancelEdit() {
+  if (!confirmLeave()) return;
+  var p = editing && editing.id ? findPost(editing.id) : null;
+  dirty = false;
+  if (p) openView(p); else goBack();
+}
+
+// 書きかけをこの端末に残す（閉じてしまっても戻せるように）
+function saveDraft() { store(DRAFT_STORE, JSON.stringify({ at: Date.now(), v: collect() })); }
+function checkDraft() {
+  var box = $('draftBox');
+  box.classList.add('hidden');
+  var d = null;
+  try { d = JSON.parse(store(DRAFT_STORE) || 'null'); } catch (e) {}
+  if (!d || !d.v || (d.v.id || '') !== (editing && editing.id || '')) return;
+  if (!(d.v.title || d.v.body)) return;
+  var t = new Date(d.at);
+  box.innerHTML = '📝 ' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + t.getHours() + ':' + ('0' + t.getMinutes()).slice(-2) +
+    ' の書きかけ「' + esc(d.v.title || '（タイトルなし）') + '」が残っています。' +
+    '<button class="btn small primary" id="draftUse">書きかけに戻す</button><button class="btn small" id="draftDrop">捨てる</button>';
+  box.classList.remove('hidden');
+  $('draftUse').onclick = function () {
+    var v = d.v;
+    fillForm({ date: v.date, category: v.category, title: v.title, body: v.body, deadline: v.deadline, pinned: v.pinned, author: v.author });
+    dirty = true; box.classList.add('hidden');
+  };
+  $('draftDrop').onclick = function () { store(DRAFT_STORE, null); box.classList.add('hidden'); };
+}
+
+function savePost(force) {
+  var v = collect();
+  var miss = [];
+  if (!v.date) miss.push(['日付', 'fDate']);
+  if (!v.title) miss.push(['タイトル', 'fTitle']);
+  if (!v.author) miss.push([editing && editing.id ? '直す人の名前' : '書いた人', 'fAuthor']);
+  if (miss.length) { alert(miss.map(function (m) { return m[0]; }).join('・') + 'を入れてください。'); $(miss[0][1]).focus(); return; }
+  store(AUTHOR_STORE, v.author);
+  var isNew = !v.id;
+  busy(true);
+  call('savePost', v, !!force).then(function (saved) {
+    store(DRAFT_STORE, null);
+    dirty = false;
+    return call('listPosts').then(function (list) {
+      busy(false);
+      setPosts(list);
+      var p = findPost(saved.id) || saved;
+      if (backTo === 'day') curDay = p.date;   // 日付を変えたときは、その日の日報に戻る
+      openView(p);
+      openNotify(p, isNew ? 'new' : 'edit');
+    });
+  }).catch(function (e) {
+    busy(false);
+    var m = e.message || '';
+    if (m.indexOf('CONFLICT|') === 0) {
+      if (confirm(m.slice(9) + '\n\nあなたの内容で上書きしますか？\n（「キャンセル」を押すと上書きしません。書きかけはこの端末に残っています）')) savePost(true);
+      return;
+    }
+    showError(e);
+  });
+}
+function deleteCurrent() {
+  if (!editing || !editing.id) return;
+  var who = $('fAuthor').value.trim();
+  if (!who) { alert('消す人の名前を「直す人」の欄に入れてください。'); $('fAuthor').focus(); return; }
+  if (!confirm('「' + editing.title + '」を消します。\n\n一覧から消えます（スプレッドシートの「削除した連絡」シートに控えが残ります）。よろしいですか？')) return;
+  busy(true);
+  call('deletePost', editing.id, who).then(function () {
+    return call('listPosts');
+  }).then(function (list) {
+    busy(false);
+    store(DRAFT_STORE, null);
+    dirty = false;
+    setPosts(list);
+    goList(true);
+    toast('連絡を消しました');
+  }).catch(function (e) { busy(false); showError(e); });
+}
+
+// ===== 分類を変える =====
+function openCategoryEditor() {
+  $('modalBody').innerHTML = '<h3>✏ 分類を変える</h3>' +
+    '<p style="margin:0 0 8px;color:var(--sub);font-size:14px">1行に1つずつ書きます。上からの順に並びます。<br>消しても、その分類の連絡は消えません（一覧の分類の最後に出ます）。</p>' +
+    '<textarea id="catText" style="min-height:220px">' + esc((info.categories || []).join('\n')) + '</textarea>' +
+    '<div class="btns"><button class="btn" onclick="closeModal()">やめる</button><button class="btn primary" onclick="saveCategories()">保存する</button></div>';
+  $('modal').classList.remove('hidden');
+}
+function saveCategories() {
+  var list = $('catText').value.split('\n').map(function (s) { return s.trim(); }).filter(String);
+  if (!list.length) { alert('分類を1つ以上入れてください。'); return; }
+  busy(true);
+  call('saveCategories', list).then(function (cats) {
+    busy(false);
+    info.categories = cats;
+    closeModal();
+    renderList();
+    toast('分類を保存しました');
+  }).catch(function (e) { busy(false); showError(e); });
+}
+
+// ===== 見本モード（この端末の中だけ） =====
+var DEMO_STORE = 'renraku_demo_db';
+function demoDb() {
+  var db = null;
+  try { db = JSON.parse(store(DEMO_STORE) || 'null'); } catch (e) {}
+  if (db) return db;
+  var t = todayStr(), d = function (n) { var x = parseDate(t); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
+  var mk = function (i, o) { return Object.assign({ id: 'R' + i, body: '', author: '山田', pinned: false, deadline: '', editor: '', createdAt: o.date.replace(/-/g, '/') + ' 08:0' + (i % 10) + ':00' }, o, { updatedAt: o.date.replace(/-/g, '/') + ' 08:0' + (i % 10) + ':00' }); };
+  db = {
+    info: { kindergarten: '蒲幼稚園（見本）', staff: ['山田', '鈴木', '佐藤', '田中'], categories: ['全体', '行事', '保健・安全', '事務・提出物', '会議の決定事項', '園バス', 'その他'] },
+    posts: [
+      mk(1, { date: d(-2), category: '行事', title: '運動会の集合時間と持ち物', body: '運動会当日の職員の集合は 7:30 です。\n\n・名札、帽子、水筒を持ってきてください。\n・雨天の判断は 6:00 に園長が決め、LINE WORKS で知らせます。\n\nプログラム：https://example.com/program', author: '鈴木', deadline: d(5) }),
+      mk(2, { date: d(-40), category: '会議の決定事項', title: '午睡中の見回りの決まり', body: '職員会議（10/3）で決まったこと。\n・15分ごとに見回り、チェック表に記入する。\n・チェック表は各クラスの棚の上に置く。', author: '佐藤', pinned: true }),
+      mk(3, { date: d(-10), category: '事務・提出物', title: '年末調整の書類の提出', body: '扶養控除等申告書を事務室の箱に入れてください。', author: '田中', deadline: d(3) }),
+      mk(4, { date: d(-15), category: '保健・安全', title: 'インフルエンザの出席停止の目安', body: '発症した後5日を経過し、かつ解熱した後2日（幼児は3日）を経過するまで。\n保護者から連絡があったら、保健の記録に書いてください。', author: '山田', pinned: true }),
+      mk(5, { date: d(-70), category: '園バス', title: 'バスの乗車名簿の置き場所', body: '乗車名簿は職員室の青いファイルに入れます。', author: '鈴木' }),
+      mk(6, { date: d(-1), category: '全体', title: '12月の職員会議の日程', body: '12/18（木）15:30〜 ホールで行います。', author: '佐藤', deadline: d(-1) }),
+      mk(7, { date: t, category: '全体', title: '今日の欠席・お休み', body: '・星組　たなか ゆい（発熱）\n・月組　すずき はると（家庭の都合）\n・職員：佐藤先生は午後から出勤', author: '田中' }),
+      mk(8, { date: t, category: '園バス', title: '2号車の到着が10分遅れます', body: '道路工事のため、帰りの2号車が10分ほど遅れます。お迎えの保護者にはお便りで連絡済みです。', author: '鈴木' })
+    ]
+  };
+  store(DEMO_STORE, JSON.stringify(db));
+  return db;
+}
+function demoSave(db) { store(DEMO_STORE, JSON.stringify(db)); }
+function demoNow() { var x = new Date(); var z = function (n) { return ('0' + n).slice(-2); }; return x.getFullYear() + '/' + z(x.getMonth() + 1) + '/' + z(x.getDate()) + ' ' + z(x.getHours()) + ':' + z(x.getMinutes()) + ':' + z(x.getSeconds()); }
+var demoApi = {
+  hello: function () { return demoDb().info; },
+  listPosts: function () { return demoDb().posts; },
+  savePost: function (v, force) {
+    var db = demoDb(), now = demoNow();
+    if (!v.title) throw new Error('タイトルを入れてください。');
+    if (v.id) {
+      var old = db.posts.filter(function (x) { return x.id === v.id; })[0];
+      if (!old) throw new Error('この連絡は、ほかの人が消したようです。');
+      if (!force && v.updatedAt !== old.updatedAt) throw new Error('CONFLICT|' + (old.editor || old.author) + ' さんが先に直しています。');
+      Object.assign(old, { date: v.date, category: v.category, title: v.title, body: v.body, deadline: v.deadline, pinned: v.pinned, editor: v.author, updatedAt: now });
+      demoSave(db); return old;
+    }
+    var p = { id: 'R' + Date.now(), date: v.date, category: v.category, title: v.title, body: v.body, author: v.author, pinned: v.pinned, deadline: v.deadline, createdAt: now, updatedAt: now, editor: '' };
+    db.posts.push(p); demoSave(db); return p;
+  },
+  deletePost: function (id) { var db = demoDb(); db.posts = db.posts.filter(function (x) { return x.id !== id; }); demoSave(db); return true; },
+  saveCategories: function (list) { var db = demoDb(); db.info.categories = list; demoSave(db); return list; }
+};
+
+// ===== はじめ =====
+window.addEventListener('hashchange', function () {
+  var m = /p=([\w-]+)/.exec(location.hash);
+  var p = m && findPost(m[1]);
+  if (p && (!viewing || viewing.id !== p.id) && appKey) openView(p, 'list');
+});
+(function () {
+  if (DEMO) {
+    $('demoBand').classList.remove('hidden');
+    appKey = 'demo';
+    start();
+    return;
+  }
+  var k = store(KEY_STORE);
+  if (k) { appKey = k; start(); } else showLogin('');
+})();
+</script>
+</body>
+</html>
