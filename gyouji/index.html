@@ -403,6 +403,16 @@ button { cursor: pointer; }
 .p-page + .p-page { break-before: page; page-break-before: always; }
 .p-prep { columns: 2; column-gap: 8mm; }
 .p-prep div { break-inside: avoid; }
+.p-box .b.p-prep { min-height: 0; }
+.p-prep-h { font-weight: bold; font-size: 10pt; padding: 1mm 2.4mm 0; border-top: 1px dashed #888; break-after: avoid; page-break-after: avoid; }
+.p-box .h + .p-prep-h { border-top: none; }
+.view-sheet .p-prep-h { font-size: 15px; }
+/* 書く画面の準備物の枠 */
+.prep-group { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: #fcfbf8; }
+.prep-group .pg-title { font-weight: bold; margin-bottom: 8px; }
+.prep-group.other { border-style: dashed; }
+.prep-group .pg-hint { color: var(--sub); font-size: 13px; margin: -4px 0 8px; }
+.prep-row select.pg-move { flex: none; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 /* 事務分掌の係 */
 .sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .sec-btn { background: #fff; border: 2px solid var(--g); border-radius: 12px; padding: 14px 10px; cursor: pointer; text-align: center; font: inherit; color: var(--g); }
@@ -590,9 +600,8 @@ button { cursor: pointer; }
 
     <div class="section" id="secPrep">
       <h3>準備物・持ち物</h3>
-      <p class="hint">用意できたらチェックを入れます。来年「これをもとに作る」と、チェックを外した状態で引き継がれます。</p>
-      <div id="prepList"></div>
-      <button type="button" class="btn small" onclick="addPrepItem(true)">＋ 追加</button>
+      <p class="hint">誰が用意する物か、枠を分けて書きます。用意できたらチェックを入れます。来年「これをもとに作る」と、チェックを外した状態で引き継がれます。</p>
+      <div id="prepGroups"></div>
       <span class="img-count" id="prepCount"></span>
     </div>
 
@@ -1892,42 +1901,94 @@ document.addEventListener('change', function (e) {
   if (isRecordInput(e.target)) markDirty();
 });
 
-// ===== 準備物・持ち物 =====
+// ===== 準備物・持ち物（学年・担任・子ども の枠に分ける） =====
+// シートには「☐ 【学年】ロープ」のように、品名の前に枠の名前を付けて残す（印のない前の記録は「まだ分けていない物」）
+var PREP_GROUPS = [
+  { who: '学年', title: '🏫 学年で用意する物', ph: '例：ロープ（10m）2本' },
+  { who: '担任', title: '🧑‍🏫 担任が用意する物', ph: '例：名簿・笛' },
+  { who: '子ども', title: '🎒 子どもの持ち物', ph: '例：水筒・タオル' }
+];
+var PREP_OTHER = { who: '', title: '📦 まだ分けていない物', ph: '' };
+function prepWho(x) {
+  var m = /^【(学年|担任|子ども)】\s*([\s\S]*)$/.exec(String(x.text || ''));
+  return m ? { who: m[1], text: m[2], done: !!x.done } : { who: '', text: String(x.text || ''), done: !!x.done };
+}
+function prepJoin(x) { return { text: (x.who ? '【' + x.who + '】' : '') + x.text, done: !!x.done }; }
+// 枠ごとに分ける（中身のある枠だけ。印のない物は最後）
+function prepByGroup(list) {
+  var items = (list || []).map(prepWho).filter(function (x) { return x.text.trim(); });
+  return PREP_GROUPS.concat([PREP_OTHER]).map(function (g) {
+    return { g: g, items: items.filter(function (x) { return x.who === g.who; }) };
+  }).filter(function (b) { return b.items.length; });
+}
+function prepListEl(who) { return document.querySelector('#prepGroups .prep-list[data-who="' + who + '"]'); }
 function setPrep(list) {
-  $('prepList').innerHTML = '';
-  (list || []).forEach(function (x) { addPrepItem(false, x); });
-  if (!(list || []).length) addPrepItem(false);
+  var items = (list || []).map(prepWho).filter(function (x) { return x.text.trim(); });
+  var hasOther = items.some(function (x) { return !x.who; });
+  var groups = PREP_GROUPS.concat(hasOther ? [PREP_OTHER] : []);
+  $('prepGroups').innerHTML = groups.map(function (g) {
+    return '<div class="prep-group' + (g.who ? '' : ' other') + '"><div class="pg-title">' + g.title + '</div>' +
+      (g.who ? '' : '<div class="pg-hint">前に書いた物です。右の「枠を選ぶ」で、学年・担任・子どもの枠に移せます。</div>') +
+      '<div class="prep-list" data-who="' + g.who + '"></div>' +
+      (g.who ? '<button type="button" class="btn small" onclick="addPrepItem(true, null, null, \'' + g.who + '\')">＋ 追加</button>' : '') + '</div>';
+  }).join('');
+  items.forEach(function (x) { addPrepItem(false, x, null, x.who); });
+  PREP_GROUPS.forEach(function (g) { if (!prepListEl(g.who).children.length) addPrepItem(false, null, null, g.who); });
   updatePrepCount();
 }
-function addPrepItem(focus, x, after) {
+function addPrepItem(focus, x, after, who) {
   x = x || { text: '', done: false };
+  who = who || '';
+  var list = prepListEl(who);
+  if (!list) return;
+  var g = PREP_GROUPS.filter(function (p) { return p.who === who; })[0];
   var row = document.createElement('div');
   row.className = 'prep-row' + (x.done ? ' done' : '');
-  row.innerHTML = '<input type="checkbox" title="用意できた"><input type="text" maxlength="200" placeholder="例：ロープ（10m）2本"><button type="button" class="op" title="消す">✕</button>';
+  row.innerHTML = '<input type="checkbox" title="用意できた"><input type="text" maxlength="190" placeholder="' + (g ? g.ph : '') + '">' +
+    (who ? '' : '<select class="pg-move" title="枠を選ぶ"><option value="">枠を選ぶ</option>' +
+      PREP_GROUPS.map(function (p) { return '<option value="' + p.who + '">' + p.who + '</option>'; }).join('') + '</select>') +
+    '<button type="button" class="op" title="消す">✕</button>';
   var cb = row.querySelector('input[type=checkbox]'), tx = row.querySelector('input[type=text]');
   cb.checked = !!x.done; tx.value = x.text || '';
   cb.onchange = function () { row.classList.toggle('done', cb.checked); updatePrepCount(); };
   tx.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addPrepItem(true, null, row); }
+    if (e.key === 'Enter' && !e.isComposing && who) { e.preventDefault(); addPrepItem(true, null, row, who); }
   });
+  var mv = row.querySelector('.pg-move');
+  if (mv) mv.onchange = function () {
+    if (!mv.value) return;
+    var item = { text: tx.value, done: cb.checked };
+    var to = prepListEl(mv.value);
+    // 移す先の枠が空の1行だけなら、その行と入れかえる
+    if (to.children.length === 1 && !to.querySelector('input[type=text]').value.trim()) to.innerHTML = '';
+    addPrepItem(false, item, null, mv.value);
+    row.remove();
+    var box = prepListEl('');
+    if (box && !box.children.length) box.parentNode.remove();
+    markDirty(); updatePrepCount();
+  };
   row.querySelector('.op').onclick = function () {
     row.remove(); markDirty();
-    if (!$('prepList').children.length) addPrepItem(false);
+    if (!list.children.length) {
+      if (who) addPrepItem(false, null, null, who); else list.parentNode.remove();
+    }
     updatePrepCount();
   };
-  if (after && after.nextSibling) $('prepList').insertBefore(row, after.nextSibling); else $('prepList').appendChild(row);
+  if (after && after.nextSibling) list.insertBefore(row, after.nextSibling); else list.appendChild(row);
   if (focus) { tx.focus(); markDirty(); }
 }
+// 保存する形（品名の前に【学年】などを付ける）
 function collectPrep() {
-  return Array.prototype.map.call($('prepList').children, function (row) {
-    return { text: row.querySelector('input[type=text]').value.trim(), done: row.querySelector('input[type=checkbox]').checked };
-  }).filter(function (x) { return x.text; });
+  return Array.prototype.map.call(document.querySelectorAll('#prepGroups .prep-row'), function (row) {
+    var who = row.parentNode.getAttribute('data-who') || '';
+    return prepJoin({ who: who, text: row.querySelector('input[type=text]').value.trim(), done: row.querySelector('input[type=checkbox]').checked });
+  }).filter(function (x) { return prepWho(x).text; });
 }
 function updatePrepCount() {
   var list = collectPrep();
   $('prepCount').textContent = list.length ? list.filter(function (x) { return x.done; }).length + ' / ' + list.length + ' 用意できました' : '';
 }
-$('prepList').addEventListener('input', updatePrepCount);
+$('prepGroups').addEventListener('input', updatePrepCount);
 
 // ===== アクションアイテム（いつまでに・だれが・何をする） =====
 // 期限の早い順（期限なしは最後、同じ期限は入れた順のまま）
@@ -2556,9 +2617,14 @@ function printHtml(ev) {
       stamps.map(function () { return '<td></td>'; }).join('') + '</tr></table>' : '') +
     '</div>';
   if (!use('sched')) rows = [];
-  var prep = use('prep') ? (ev.prep || []).filter(function (x) { return x.text; }) : [];
-  var prepBox = prep.length ? '<div class="p-box"><div class="h">準備物・持ち物</div><div class="b p-prep">' +
-    prep.map(function (x) { return '<div>' + (x.done ? '☑' : '☐') + ' ' + esc(x.text) + '</div>'; }).join('') + '</div></div>' : '';
+  // 準備物は 学年・担任・子ども の枠ごとに（中身のある枠だけ。前の分けていない記録は、見出しなしで今までどおり）
+  var prepGroups = use('prep') ? prepByGroup(ev.prep) : [];
+  var onlyOld = prepGroups.length === 1 && !prepGroups[0].g.who;
+  var prepBox = prepGroups.length ? '<div class="p-box"><div class="h">準備物・持ち物</div>' +
+    prepGroups.map(function (b) {
+      return (onlyOld ? '' : '<div class="p-prep-h">' + esc(b.g.title.replace(/^\S+\s/, '')) + '</div>') +
+        '<div class="b p-prep">' + b.items.map(function (x) { return '<div>' + (x.done ? '☑' : '☐') + ' ' + esc(x.text) + '</div>'; }).join('') + '</div>';
+    }).join('') + '</div>' : '';
   var acts = use('actions') ? sortByDue((ev.actions || []).filter(function (x) { return x.what || x.who; })) : [];
   // 上の表：実施場所・時間は、使っていて書いてあるときだけ
   var cells = [['学年', gradeText(ev)], ['状態', ev.status || '計画中'], ['実施日', dateLong(ev.date)]];
