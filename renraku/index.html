@@ -33,6 +33,8 @@ button { cursor: pointer; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
 .topbar .title { font-weight: bold; font-size: 18px; cursor: pointer; white-space: nowrap; }
 .topbar .kinder { color: var(--sub); font-size: 14px; }
+.homebtn { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.homebtn:hover { background: var(--bg); }
 .topbar .spacer { flex: 1; }
 .demo-band { background: #fff3c4; color: #6b5300; text-align: center; font-size: 14px; padding: 4px 16px; }
 .wrap { max-width: 900px; margin: 0 auto; padding: 18px 16px 120px; }
@@ -173,6 +175,7 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
 <body>
 <div id="demoBand" class="demo-band hidden">見本モードです（この端末の中だけに保存されます。本物には書き込みません）</div>
 <div class="topbar">
+  <a class="homebtn" href="../shokuin/" title="職員アプリの入り口に戻る">🏠<span class="hide-sp"> 入り口</span></a>
   <span class="title" onclick="goList()">📌 職員の連絡帳</span>
   <span class="kinder" id="kinderName"></span>
   <span class="spacer"></span>
