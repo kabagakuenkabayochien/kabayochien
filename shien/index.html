@@ -406,8 +406,10 @@ footer svg { width: 100%; height: 34px; display: block; }
         <div id="ngOpts"></div>
       </div>
       <p id="ngNone" class="note hidden" style="margin-top:14px">事前面談の日にちは、あとで園からご相談します。</p>
-      <label class="f" for="mendanQ">事前面談について、ご質問などがあればお書きください<span class="opt">なくてもよい</span></label>
-      <textarea id="mendanQ" rows="3"></textarea>
+      <div id="mendanQBox">
+        <label class="f" for="mendanQ">事前面談について、ご質問などがあればお書きください<span class="opt">なくてもよい</span></label>
+        <textarea id="mendanQ" rows="3"></textarea>
+      </div>
       <label class="f" for="zaienIn">在園児がいる方は、名前とクラスを教えてください<span class="opt">なくてもよい</span></label>
       <input id="zaienIn" type="text" placeholder="例：蒲 一郎（さくら組）">
       <label class="f" for="sotsuenIn">ご家族に卒園生がいる方は、お名前と続柄または学年を教えてください<span class="opt">なくてもよい</span></label>
@@ -567,7 +569,8 @@ function demoCall(action, body) {
   if (action === 'shienInfo') return { howKnow: HOW_OPTS };
   if (action === 'shienMypage') return { setsuOpen: !demoClosed, kibouOpen: !demoClosed, howKnow: HOW_OPTS, noToken: body.token !== 'demo', children: body.token === 'demo' ? demoMp : [],
     sessions: ['第１回 ５月１６日（土） ９：００~１０：３０（対象：３歳児入園希望者）', '第２回 ５月２５日（月） １０：００~１１：３０（対象：３歳児入園希望者）', '第３回 ６月６日（土） ９：００~１０：３０（対象：満３歳児入園希望者）'],
-    mendanDays: ['7月13日（月）', '7月14日（火）', '7月15日（水）', '7月16日（木）'] };
+    mendanAsk: !params.has('nomendan'),
+    mendanDays: params.has('nomendan') ? [] : ['7月13日（月）', '7月14日（火）', '7月15日（水）', '7月16日（木）'] };
   if (action === 'shienLogin') return { sent: true };
   if (action === 'shienSetsu') return demoStage(body, function (c) { c.setsuDay = body.session; });
   if (action === 'shienKibou') return demoStage(body, function (c) { c.kibou = true; });
@@ -1131,8 +1134,11 @@ function showKibou() {
   var days = mp.mendanDays || [];
   $('ngOpts').innerHTML = days.map(function (d) { return '<label class="choice"><input type="checkbox" name="ng" value="' + esc(d) + '">' + esc(d) + '</label>'; }).join('') +
     '<label class="choice"><input type="checkbox" id="noNg">都合の悪い日はない（どの日でも大丈夫）</label>';
-  $('ngBox').classList.toggle('hidden', !days.length);
-  $('ngNone').classList.toggle('hidden', !!days.length);
+  // 面談のことを聞かない時期（設定で「しない」）は、面談の欄をみんな出さない
+  var ask = mp.mendanAsk !== false;
+  $('ngBox').classList.toggle('hidden', !ask || !days.length);
+  $('ngNone').classList.toggle('hidden', !ask || !!days.length);
+  $('mendanQBox').classList.toggle('hidden', !ask);
   $('mendanQ').value = ''; $('zaienIn').value = ''; $('sotsuenIn').value = '';
   $('kibouErr').classList.add('hidden');
   show('vKibou');
@@ -1153,7 +1159,7 @@ $('kibouBtn').onclick = function () {
   b.grade = checked('grade'); b.thought = checked('thought'); b.move = checked('move');
   b.ngDays = [].map.call(document.querySelectorAll('input[name=ng]:checked'), function (x) { return x.value; });
   b.noNg = !!($('noNg') && $('noNg').checked);
-  b.mendanQ = $('mendanQ').value.trim(); b.zaien = $('zaienIn').value.trim(); b.sotsuen = $('sotsuenIn').value.trim();
+  b.mendanQ = mp.mendanAsk === false ? '' : $('mendanQ').value.trim(); b.zaien = $('zaienIn').value.trim(); b.sotsuen = $('sotsuenIn').value.trim();
   if (!b.grade) return err('希望する学年を選んでください。');
   if (!b.thought) return err('入園についてのお考えを選んでください。');
   if (!b.move) return err('引っ越しや転勤の可能性を選んでください。');
