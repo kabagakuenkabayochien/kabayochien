@@ -160,6 +160,17 @@ input:focus { border-color: var(--orange); background: #fff; }
 .cp .cpini { width: 56px; height: 56px; margin: 8px 0; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 24px; }
 .cp.on { border-color: var(--orange); background: var(--orange-soft); }
 
+/* 幼稚園へ連絡をする（マイページ） */
+.contact { background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 16px; box-shadow: 0 3px 0 var(--line), 0 8px 24px rgba(180, 120, 60, .08); border: 3px solid #CDEBFA; }
+.contact h3 { margin: 0 0 4px; font-size: 18px; font-weight: 900; color: #3E7FA3; }
+.cbtn { display: flex; align-items: center; gap: 12px; border-radius: 18px; padding: 13px 16px; margin-top: 10px; text-decoration: none; color: #fff; transition: transform .1s; }
+.cbtn:active { transform: translateY(3px); }
+.cbtn .ci { font-size: 26px; line-height: 1; }
+.cbtn b { display: block; font-size: 18px; font-weight: 900; }
+.cbtn small { display: block; font-size: 14px; font-weight: 700; opacity: .9; }
+.cbtn.tel { background: var(--orange); box-shadow: 0 4px 0 var(--orange-d); }
+.cbtn.line { background: #06C755; box-shadow: 0 4px 0 #05A647; }
+
 /* かばちゃんずを集めよう（コレクション） */
 #homeCards { margin-top: 18px; }
 .coll { background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 16px; box-shadow: 0 3px 0 var(--line), 0 8px 24px rgba(180, 120, 60, .08); border: 3px solid #FFE2A8; }
@@ -354,6 +365,12 @@ footer svg { width: 100%; height: 34px; display: block; }
     <div id="homeKids"></div>
     <div id="homeBtns"></div>
     <div id="homeCards"></div>
+    <!-- 幼稚園へ連絡をする（電話・LINE。番号やリンクを変えるときはここ） -->
+    <div class="contact">
+      <h3>幼稚園へ連絡をする</h3>
+      <a class="cbtn tel" href="tel:0534612612"><span class="ci" aria-hidden="true">📞</span><span><b>電話をかける</b><small>053-461-2612</small></span></a>
+      <a class="cbtn line" href="https://line.me/R/ti/p/@278iptxr?oat_content=url&amp;ts=05122207" target="_blank" rel="noopener"><span class="ci" aria-hidden="true">💬</span><span><b>LINEで話しかける</b></span></a>
+    </div>
     <button class="link" id="homeReset">ちがうお子さんが出ているときは、こちら</button>
   </section>
 
@@ -566,7 +583,7 @@ var demoPointsOn = !params.has('nopoint');
 function demoYmd() { var d = new Date(); return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2); }
 function demoDays(n) { var out = [], t = new Date(); for (var i = n; i >= 1; i--) { var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 7 * i); out.push(d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2)); } return out; }
 var demoKids = [{ id: 'N0006', name: 'こばやし けん', cls: '1歳児', today: '', points: 8, dates: demoDays(8) }, { id: 'N0007', name: 'こばやし そら', cls: '0歳児', today: '', points: 3, dates: demoDays(3) }];
-var demoMp = [{ id: 'N0006', name: '小林 健', kana: 'こばやし けん', cls: '2歳児', shienNo: '12', setsuDay: '', kibou: false, mendan: '', needHow: false, dates: demoDays(23), points: 23 },
+var demoMp = [{ id: 'N0006', name: '小林 健', kana: 'こばやし けん', cls: '2歳児', shienNo: '12', setsuDay: '', kibou: false, mendan: '', gansho: params.has('gansho'), needHow: false, dates: demoDays(23), points: 23 },
   { id: 'N0007', name: '小林 空', kana: 'こばやし そら', cls: '0歳児', shienNo: '15', setsuDay: '', kibou: false, mendan: '', needHow: false, dates: demoDays(3), points: 3 }];
 var demoClosed = params.has('closed');
 var demoProgram = params.has('program') ? params.get('program') : 'ひよこクラブ'; // 見本：?program=おひさま など（空でなし）
@@ -1016,6 +1033,7 @@ function showHome() {
       (c.shienNo ? row('子育て支援', '登録済み（登録番号 ' + c.shienNo + '番）', true) : '') +
       row('入園説明会', c.setsuDay || 'まだ申し込んでいません', !!c.setsuDay) +
       row('入園希望届', c.kibou ? '提出済み' : 'まだ出していません', c.kibou) +
+      row('入園願書', c.gansho ? '受理済み' : '未提出', !!c.gansho) +
       (SHOW_MENDAN && c.kibou ? row('事前面談', c.mendan || '日にちを調整しています。決まったらメールでお知らせします', !!c.mendan) : '') + '</div>';
   }).join('');
   $('homeBtns').innerHTML = stageButtons(false);
