@@ -35,6 +35,8 @@ button { cursor: pointer; }
   padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line);
 }
 .topbar .title { font-weight: bold; font-size: 18px; }
+.homebtn { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.homebtn:hover { background: var(--bg); }
 .topbar .kinder { color: var(--sub); font-size: 14px; }
 .topbar .spacer { flex: 1; }
 .grade-chip {
@@ -462,6 +464,7 @@ button { cursor: pointer; }
 <div id="app">
   <div id="demoBand" class="demo-band hidden">見本モードです（このパソコンの中だけに保存されます。本物のスプレッドシートには書き込みません）</div>
   <div class="topbar">
+    <a class="homebtn" href="../shokuin/" title="職員アプリの入り口に戻る">🏠<span class="hide-sp"> 入り口</span></a>
     <span class="title">📒 記録と反省</span>
     <span class="kinder" id="kinderName"></span>
     <span id="topGrade" class="grade-chip hidden"></span>
