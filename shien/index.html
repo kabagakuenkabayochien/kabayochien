@@ -55,6 +55,15 @@ input:focus { border-color: var(--orange); background: #fff; }
 .err { color: var(--red); font-weight: 700; margin-top: 12px; background: #FDECEA; border-radius: 12px; padding: 10px 12px; font-size: 15px; }
 .note { background: #FFF6D8; border-radius: 16px; padding: 12px 14px; font-size: 15px; }
 .hidden { display: none !important; }
+/* 今日の子育て支援（カレンダーで入れた種類）「○○へ ようこそ！」 */
+.welcome { text-align: center; margin: -4px -4px 16px; padding: 14px 10px 12px; border-radius: 18px; background: #FFF1C9; border: 2px dashed #F4C64E; }
+.welcome .wi { font-size: 34px; line-height: 1; display: block; margin-bottom: 4px; animation: hop 2.4s ease-in-out infinite; }
+.welcome .wn { font-size: 25px; font-weight: 900; color: var(--orange-d); line-height: 1.3; }
+.welcome .wy { font-size: 18px; font-weight: 900; color: var(--ink); }
+.welcome.p1 { background: #FFE9D6; border-color: #F5A76C; }
+.welcome.p3 { background: var(--mint-soft); border-color: var(--mint); }
+.welcome.p3 .wn { color: #3E9A76; }
+@keyframes hop { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-6px); } 90% { transform: translateY(0); } }
 .demo { background: #FFF6D8; font-size: 13px; padding: 6px 18px; text-align: center; }
 .req { background: var(--orange); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; font-weight: 700; }
 .opt { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: 6px; }
@@ -444,6 +453,7 @@ footer svg { width: 100%; height: 34px; display: block; }
   <section id="vPick" class="hidden">
     <div id="foundNote" class="note hidden" style="margin-bottom:14px">見つかりました。次からは、QRコードを読むとこの画面が開きます。</div>
     <div class="card">
+      <div id="welcome" class="welcome hidden"></div>
       <h2><svg class="ic" aria-hidden="true"><use href="#ic-sun"/></svg>きょうは だれが来たかな？</h2>
       <p class="muted">来たお子さんに ✓ をつけて、「来ました」を押してください。</p>
       <div id="kids"></div>
@@ -559,6 +569,7 @@ var demoKids = [{ id: 'N0006', name: 'こばやし けん', cls: '1歳児', toda
 var demoMp = [{ id: 'N0006', name: '小林 健', kana: 'こばやし けん', cls: '2歳児', shienNo: '12', setsuDay: '', kibou: false, mendan: '', needHow: false, dates: demoDays(23), points: 23 },
   { id: 'N0007', name: '小林 空', kana: 'こばやし そら', cls: '0歳児', shienNo: '15', setsuDay: '', kibou: false, mendan: '', needHow: false, dates: demoDays(3), points: 3 }];
 var demoClosed = params.has('closed');
+var demoProgram = params.has('program') ? params.get('program') : 'ひよこクラブ'; // 見本：?program=おひさま など（空でなし）
 function demoStage(body, apply) {
   var kids = body.base ? [{ id: 'N0950', name: body.base.kids[0].kanji, cls: '', shienNo: '', setsuDay: '', kibou: false, mendan: '', needHow: true }] : demoMp.filter(function (c) { return body.ids.indexOf(c.id) >= 0; });
   if (body.base) demoMp = body.token === 'demo' ? demoMp.concat(kids) : kids;
@@ -574,7 +585,7 @@ function demoCall(action, body) {
   if (action === 'shienLogin') return { sent: true };
   if (action === 'shienSetsu') return demoStage(body, function (c) { c.setsuDay = body.session; });
   if (action === 'shienKibou') return demoStage(body, function (c) { c.kibou = true; });
-  if (action === 'shienFind') return body.tel.replace(/\D/g, '') === '09000001111' ? { found: true, token: 'demo', children: demoKids, pointsOn: demoPointsOn } : { found: false };
+  if (action === 'shienFind') return body.tel.replace(/\D/g, '') === '09000001111' ? { found: true, token: 'demo', children: demoKids, pointsOn: demoPointsOn, program: demoProgram } : { found: false };
   if (action === 'shienRegister') {
     var d0 = new Date(), t0 = ('0' + d0.getHours()).slice(-2) + ':' + ('0' + d0.getMinutes()).slice(-2);
     var added = body.kids.map(function (k, i) { return { id: 'N09' + (demoKids.length + i), name: k.kanji, cls: '', today: body.k ? t0 : '', points: body.k ? 1 : 0, dates: body.k ? [demoYmd()] : [] }; });
@@ -587,9 +598,9 @@ function demoCall(action, body) {
   if (action === 'shienCheckin') {
     var d = new Date(), t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
     var done = demoKids.filter(function (c) { return body.ids.indexOf(c.id) >= 0; }).map(function (c) { var a = !!c.today; if (!c.today) { c.today = t; c.points++; c.dates = (c.dates || []).concat([demoYmd()]); } return { id: c.id, time: c.today, already: a }; });
-    return { done: done, children: demoKids, pointsOn: demoPointsOn };
+    return { done: done, children: demoKids, pointsOn: demoPointsOn, program: demoProgram };
   }
-  return { children: demoKids, pointsOn: demoPointsOn };
+  return { children: demoKids, pointsOn: demoPointsOn, program: demoProgram };
 }
 
 // ===== サーバー =====
@@ -763,6 +774,7 @@ $('findBtn').onclick = function () {
     }
     token = r.token; store(TOKEN_KEY, token);
     pointsOn = !!r.pointsOn;
+    setProgram(r);
     $('foundNote').classList.remove('hidden');
     showPick(r.children);
   }).catch(function (e) { findErr(e.message); });
@@ -795,7 +807,18 @@ function givenKana(c) {
   return parts[parts.length - 1] || String(c.name || '');
 }
 function ptText(c) { return pointsOn && c.dates ? '<span class="pt">かばちゃんず ' + ownedChars(c).length + ' / ' + KABA_CHARS.length + '</span>' : ''; }
+// 今日の子育て支援（管理アプリのカレンダーで入れた種類。入れていない日は ''）
+var todayProgram = '';
+var PROGRAM_LOOK = { 'おひさま': ['p1', '☀️'], 'ひよこクラブ': ['p2', '🐣'], '園庭開放': ['p3', '🌳'] };
+function setProgram(r) { if (r && r.program != null) todayProgram = String(r.program || ''); }
+function showWelcome() {
+  var w = $('welcome'), look = PROGRAM_LOOK[todayProgram];
+  w.className = 'welcome' + (look ? ' ' + look[0] : '') + (todayProgram ? '' : ' hidden');
+  w.innerHTML = todayProgram ? '<span class="wi" aria-hidden="true">' + (look ? look[1] : '🌷') + '</span>' +
+    '<span class="wn">' + esc(todayProgram) + '</span><span class="wy">へ ようこそ！</span>' : '';
+}
 function showPick(kids) {
+  showWelcome();
   var open = kids.filter(function (c) { return !c.today; });
   $('kids').innerHTML = kids.map(function (c, i) {
     var info = '<div><div class="nm">' + esc(c.name) + '</div><div class="cl">' + esc(c.cls) + ptText(c) + '</div></div>';
@@ -817,6 +840,7 @@ $('checkinBtn').onclick = function () {
     if (r.noToken) { forget(); return; }
     lastKids = r.children;
     pointsOn = !!r.pointsOn;
+    setProgram(r);
     showDone(r, false);
   }).catch(function (e) { $('pickErr').textContent = e.message; $('pickErr').classList.remove('hidden'); });
 };
@@ -1207,6 +1231,7 @@ else if (token) {
     if (r.noToken) { forget(); return; }
     lastKids = r.children;
     pointsOn = !!r.pointsOn;
+    setProgram(r);
     showPick(r.children);
   }).catch(function (e) { message('受付できませんでした', e.message); });
 } else showStart();
