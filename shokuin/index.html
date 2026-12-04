@@ -15,10 +15,12 @@
 // 上: true を付けたものは、アプリのカードの上に並びます（付けないものは「よく使うリンク」の中）。
 // 準備中: true を付けたものは、灰色で「準備中」と出て、押しても開きません（消せば開くようになります）。
 // 管理者: true を付けたものは、「管理者用アプリ」の中に並びます。
+// iPhone: / Android: を付けたものは、そのスマホではそちらの URL を開きます（スマホ説明: があれば説明もそれに）。
 var SHARED_LINKS = [
   { 管理者: true, 絵: '🌱', 名前: '入園までの台帳', URL: 'https://kabagakuenkabayochien.github.io/kabayochien/shien/admin.html', 説明: '子育て支援・説明会・希望届・入園決定' },
   { 管理者: true, 絵: '🧺', 名前: '用品注文の管理', URL: 'https://kabagakuenkabayochien.github.io/kabayochien/youhin/admin.html', 説明: '注文・代金・発注・袋詰め' },
-  { 上: true, 絵: 'LINEWORKS', 名前: 'LINE WORKS', URL: 'https://talk.worksmobile.com/', 説明: '職員の連絡（スマホはアプリが開きます）' },
+  { 上: true, 絵: 'LINEWORKS', 名前: 'LINE WORKS', URL: 'https://talk.worksmobile.com/', 説明: '職員の連絡',
+    iPhone: 'https://apps.apple.com/jp/app/id1012129122', Android: 'https://play.google.com/store/apps/details?id=com.gworks.oneapp.works', スマホ説明: '「開く」を押すとアプリが開きます' },
   { 絵: 'Homepage', 名前: 'ホームページ', URL: 'https://sites.google.com/view/kaba-yochien', 説明: '園のお知らせ・行事' },
   { 上: true, 絵: 'Kabachan', 名前: 'ヘルプセンター', URL: 'https://sites.google.com/view/kabagakuenkabayochien/%E3%83%9B%E3%83%BC%E3%83%A0', 説明: '' },
   { 上: true, 絵: 'Buscatch', 名前: 'バスキャッチ', URL: 'https://buscatch.net/sp_admin/kaba/login/', 説明: '' },
@@ -535,6 +537,10 @@ var MY_KEY = 'portal_my_links';
 function loadMine() { try { var a = JSON.parse(localStorage.getItem(MY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function saveMine(a) { try { localStorage.setItem(MY_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
 function okUrl(u) { return /^https?:\/\/[^\s]+$/i.test(String(u || '').trim()); }
+// どのスマホで見ているか（iPad は PC と同じ名乗りをすることがあるので、さわれる画面かでも見る）
+var PHONE = /Android/i.test(navigator.userAgent) ? 'Android' :
+  (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) ? 'iPhone' : '';
+function phoneUrl(l) { var u = PHONE && l[PHONE]; return u && okUrl(u) ? String(u).trim() : ''; }
 function linkHtml(l, i) {
   var inner = (ICONS[l.icon] ? '<img class="e" src="' + ICONS[l.icon] + '" alt="">' : '<span class="e">' + esc(l.icon || '🔗') + '</span>') + '<span><span class="n">' + esc(l.name) +
     (l.wait ? '<span class="wait-tag">準備中</span>' : '') + '</span>' +
@@ -546,7 +552,7 @@ function linkHtml(l, i) {
 }
 function renderLinks() {
   var shared = (window.SHARED_LINKS || []).filter(function (l) { return okUrl(l.URL); })
-    .map(function (l) { return { icon: l.絵, name: l.名前, url: String(l.URL).trim(), note: l.説明, top: l.上 === true, wait: l.準備中 === true, admin: l.管理者 === true }; });
+    .map(function (l) { var pu = phoneUrl(l); return { icon: l.絵, name: l.名前, url: pu || String(l.URL).trim(), note: pu && l.スマホ説明 ? l.スマホ説明 : l.説明, top: l.上 === true, wait: l.準備中 === true, admin: l.管理者 === true }; });
   var mine = loadMine();
   var admins = shared.filter(function (l) { return l.admin; });
   document.getElementById('adminLinks').innerHTML = admins.map(function (l) { return linkHtml(l, -1); }).join('');
