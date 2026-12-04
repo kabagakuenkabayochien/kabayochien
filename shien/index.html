@@ -1003,6 +1003,8 @@ function stageButtons(newFamily) {
   if (!h) h = '<p class="note" style="margin:0">入園説明会・入園希望届の受付は、毎年5月ごろに始まります。始まったら、ここから申し込めます。</p>';
   return (newFamily && h.indexOf('data-stage') >= 0 ? '<p class="muted" style="margin:0">はじめに、お子さんと保護者のことを入れてから申し込みます。</p>' : '') + h;
 }
+// マイページの子の様子に「事前面談」の行を出すか（2026-12-05 いったん出さないことに。戻すときは true に）
+var SHOW_MENDAN = false;
 function showHome() {
   pendingBase = null;
   // タイトル：「けんさんのマイページ」（ふりがなの名のほう。きょうだいは「・」でつなぐ）
@@ -1014,7 +1016,7 @@ function showHome() {
       (c.shienNo ? row('子育て支援', '登録済み（登録番号 ' + c.shienNo + '番）', true) : '') +
       row('入園説明会', c.setsuDay || 'まだ申し込んでいません', !!c.setsuDay) +
       row('入園希望届', c.kibou ? '提出済み' : 'まだ出していません', c.kibou) +
-      (c.kibou ? row('事前面談', c.mendan || '日にちを調整しています。決まったらメールでお知らせします', !!c.mendan) : '') + '</div>';
+      (SHOW_MENDAN && c.kibou ? row('事前面談', c.mendan || '日にちを調整しています。決まったらメールでお知らせします', !!c.mendan) : '') + '</div>';
   }).join('');
   $('homeBtns').innerHTML = stageButtons(false);
   $('homeCards').innerHTML = mp.children.map(function (c) { return collectionCard(c, ''); }).join('');
