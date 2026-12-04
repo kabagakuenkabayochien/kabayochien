@@ -28,6 +28,7 @@ button { cursor: pointer; }
 #top .grow { flex: 1; }
 #top select { padding: 4px 6px; border-radius: 6px; border: 0; }
 #top .tbtn { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 5px 10px; white-space: nowrap; }
+#top a.tbtn { text-decoration: none; font-size: 14px; }
 #top .tbtn:hover { background: rgba(255,255,255,.28); }
 #top .tbtn.on { background: #fff; color: var(--main); font-weight: bold; }
 #top .tbtn.work { background: #fff; color: var(--main-d); font-weight: bold; border-color: #fff; }
@@ -294,6 +295,7 @@ table.edit input, table.edit select { width: 100%; padding: 5px 6px; border: 1px
 <body>
 
 <div id="top" class="hidden">
+  <a class="tbtn homebtn" href="../shokuin/" title="職員アプリの入り口に戻る">🏠<span class="hide-sp"> 入り口</span></a>
   <h1>📘 蒲幼稚園　クラス運営アプリ</h1>
   <span id="demoBadge" class="hidden">見本</span>
   <select id="yearSel" title="年度"></select>
