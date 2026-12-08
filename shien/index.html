@@ -1159,9 +1159,9 @@ function showDone(r, registered) {
       '遊びに来たときは、子育て支援の部屋の入口にあるQRコードを、このスマホで読んでください。「来ました」を押すだけで受付できます。';
   $('regNote').classList.toggle('hidden', !registered);
   $('doneBye').innerHTML = TOUROKU ? 'お会いできるのを、楽しみにしています！' : 'きょうも来てくれて、ありがとう！<br>ゆっくり遊んでいってね。';
-  $('backBtn').classList.toggle('hidden', TOUROKU);
-  $('backBtn').textContent = '受付の画面にもどる';
-  doneBack = null;
+  $('backBtn').classList.remove('hidden');
+  $('backBtn').textContent = TOUROKU ? 'マイページを見る' : '受付の画面にもどる';
+  doneBack = TOUROKU ? function () { location.href = '?mypage' + (DEMO ? '&demo' : ''); } : null;
   show('vDone');
   if (gacha.length) startGacha(gacha, function () {
     $('doneChars').classList.remove('hidden');
@@ -1256,7 +1256,10 @@ function showLogin() {
   pendingBase = null;
   $('hTitle').textContent = 'マイページ';
   $('loginErr').classList.add('hidden');
-  $('newBtns').innerHTML = stageButtons(true);
+  // 子育て支援の登録は、説明会・希望届の受付をしていない時期もいつでもできる（ホームページ用の登録の画面へ）
+  $('newBtns').innerHTML = '<a class="btn main" href="?touroku' + (DEMO ? '&demo' : '') + '">子育て支援に登録する</a>' +
+    '<p class="muted" style="margin:0 0 18px">登録すると、このスマホでマイページが見られるようになります。</p>' +
+    stageButtons(true).replace(/btn main/g, 'btn sub');
   show('vLogin');
 }
 document.addEventListener('click', function (e) {
