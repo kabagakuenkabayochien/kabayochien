@@ -545,6 +545,7 @@ footer svg { width: 100%; height: 34px; display: block; }
     <div id="stamps"></div>
     <div id="regNote" class="note hidden" style="margin-bottom:14px"></div>
     <p class="bye" id="doneBye">きょうも来てくれて、ありがとう！<br>ゆっくり遊んでいってね。</p>
+    <a class="btn main hidden" id="myBtn" href="?mypage">マイページを見る</a>
     <button class="btn sub" id="backBtn">受付の画面にもどる</button>
   </section>
 </main>
@@ -1162,6 +1163,9 @@ function showDone(r, registered) {
   $('backBtn').classList.remove('hidden');
   $('backBtn').textContent = TOUROKU ? 'マイページを見る' : '受付の画面にもどる';
   doneBack = TOUROKU ? function () { location.href = '?mypage' + (DEMO ? '&demo' : ''); } : null;
+  // 受付（QR）のときも、マイページへ行けるように（ホームページからの登録は「もどる」がマイページ）
+  $('myBtn').href = '?mypage' + (DEMO ? '&demo' : '');
+  $('myBtn').classList.toggle('hidden', TOUROKU);
   show('vDone');
   if (gacha.length) startGacha(gacha, function () {
     $('doneChars').classList.remove('hidden');
@@ -1321,6 +1325,7 @@ function stageDone(r, kind) {
   $('doneBye').innerHTML = kind === 'setsu' ? '当日、お会いできるのを楽しみにしています！' : 'ありがとうございました！';
   $('backBtn').classList.remove('hidden');
   $('backBtn').textContent = 'マイページにもどる';
+  $('myBtn').classList.add('hidden');
   doneBack = showHome;
   $('doneKaba').classList.remove('hidden'); $('doneChars').className = 'donechars hidden';
   show('vDone');
