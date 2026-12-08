@@ -247,6 +247,55 @@ input:focus { border-color: var(--orange); background: #fff; }
   .gacha.open .grays { animation: none; opacity: 1; }
 }
 
+/* かばちゃんず ようちえん（マイページ。集めたキャラクターがくらしている） */
+.town { background: #fff; border-radius: 22px; padding: 14px 14px 12px; margin-bottom: 16px; box-shadow: 0 3px 0 var(--line), 0 8px 24px rgba(180, 120, 60, .08); border: 3px solid #BFE3F7; }
+.town h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; line-height: 1.35; color: #5a3d1e; text-align: center; }
+.town h3 .ct { font-size: 19px; font-weight: 900; color: #3a8fd0; }
+.tw-stage { position: relative; width: 100%; aspect-ratio: 320 / 210; border-radius: 16px; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  background: linear-gradient(#9fdcff, #dff4ff 60%); }
+.town.eve .tw-stage { background: linear-gradient(#ffb27a, #ffe0b8 60%); }
+.town.night .tw-stage { background: linear-gradient(#1d2a5c, #4a5a96 60%); }
+.tw-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.town.night .tw-bg { filter: brightness(.62) saturate(.8); }
+.tw-sun { position: absolute; right: 7%; top: 7%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: #ffd23f; box-shadow: 0 0 0 5px rgba(255, 232, 138, .7); animation: twSun 6s ease-in-out infinite alternate; }
+.town.eve .tw-sun { background: #ff8a4a; box-shadow: 0 0 0 5px rgba(255, 180, 120, .6); top: 22%; }
+.town.night .tw-sun { background: transparent; box-shadow: 9px -5px 0 0 #fff4c2; width: 9%; top: 6%; animation: none; }
+@keyframes twSun { to { transform: scale(1.08); } }
+.tw-cloud { position: absolute; width: 16%; height: 6%; background: #fff; border-radius: 99px; opacity: .95; animation: twCloud 38s linear infinite; }
+.tw-cloud::before { content: ''; position: absolute; width: 50%; aspect-ratio: 1; left: 18%; bottom: 30%; background: #fff; border-radius: 50%; }
+.tw-cloud.a { top: 8%; left: -20%; }
+.tw-cloud.b { top: 19%; left: -20%; transform: scale(.7); animation-duration: 55s; animation-delay: -25s; }
+.town.night .tw-cloud { opacity: .25; }
+@keyframes twCloud { to { left: 110%; } }
+.tw-stars { position: absolute; inset: 0 0 50% 0; display: none; }
+.town.night .tw-stars { display: block; }
+.tw-stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: twTwinkle 2.4s ease-in-out infinite alternate; }
+@keyframes twTwinkle { from { opacity: .25; } to { opacity: 1; } }
+.tw-cho { position: absolute; left: 11.6%; top: 41%; width: 7.6%; height: 8%; z-index: 1; cursor: pointer; animation: twPeek 3.2s ease-in-out infinite alternate; }
+@keyframes twPeek { from { transform: translateY(8%); } to { transform: translateY(-6%); } }
+.tw-ch { position: absolute; width: 17%; margin-left: -8.5%; transform: translateY(-100%); cursor: pointer; }
+.tw-ch.walking { transition-property: left, top; transition-timing-function: linear; }
+.tw-bob { position: relative; transform-origin: 50% 100%; }
+.tw-bob img { width: 100%; display: block; filter: drop-shadow(0 2px 0 rgba(90, 60, 30, .18)); transition: transform .25s; }
+.tw-ch.left .tw-bob img { transform: scaleX(-1); }
+.tw-ch.walking .tw-bob { animation: twWalk .42s ease-in-out infinite alternate; }
+.tw-ch.hop .tw-bob { animation: twHop .55s ease-out 2; }
+.tw-ch.spin .tw-bob { animation: twSpin .9s ease-in-out; }
+.tw-ch.sleep .tw-bob { animation: twBreath 2.6s ease-in-out infinite alternate; }
+.tw-shadow { position: absolute; left: 18%; right: 18%; bottom: -3%; height: 9%; border-radius: 50%; background: rgba(60, 90, 30, .22); z-index: -1; }
+@keyframes twWalk { from { transform: translateY(0) rotate(-5deg); } to { transform: translateY(-7%) rotate(5deg); } }
+@keyframes twHop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.08, .9); } 50% { transform: translateY(-38%) scale(.95, 1.06); } }
+@keyframes twSpin { 50% { transform: translateY(-15%) rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+@keyframes twBreath { from { transform: scale(1, 1); } to { transform: scale(1.04, .96); } }
+.tw-say { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%) scale(0); transform-origin: 50% 100%; white-space: nowrap;
+  background: #fff; border: 2px solid #5a3d1e; border-radius: 12px; padding: 1px 7px; font-size: 11px; font-weight: 900; color: #5a3d1e; transition: transform .2s; pointer-events: none; }
+.tw-say.on { transform: translateX(-50%) scale(1); }
+.tw-msg { margin: 8px 2px 0; font-size: 12.5px; color: #7a6250; text-align: center; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) {
+  .tw-ch.walking { transition: none; }
+  .tw-cloud, .tw-sun, .tw-stars i, .tw-ch .tw-bob { animation: none !important; }
+}
+
 /* 待つ */
 .busy { position: fixed; inset: 0; background: rgba(255, 248, 238, .78); display: grid; place-items: center; z-index: 10; text-align: center; font-weight: 900; color: var(--orange-d); }
 .busy .busyk { width: 96px; height: 49px; margin: 0 auto 8px; animation: bounce .7s ease-in-out infinite alternate; }
@@ -635,6 +684,7 @@ function call(action, body, quiet) {
 function busy(on) { $('busy').classList.toggle('hidden', !on); }
 
 function show(id) {
+  if (id !== 'vHome' && typeof stopTown === 'function') stopTown();
   ['vMsg', 'vStart', 'vReg', 'vFind', 'vPick', 'vDone', 'vHome', 'vLogin', 'vSetsu', 'vKibou'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
   window.scrollTo(0, 0);
 }
@@ -938,6 +988,134 @@ function collectionCard(c, newName) {
     '<div class="cbar"><i style="width:' + Math.round(n / L * 100) + '%"></i><span>' + n + ' / ' + L + ' たい</span></div>' +
     '<div class="cgrid">' + slots + '</div><div class="msg">' + msg + '</div></div>';
 }
+// ===== かばちゃんず ようちえん（マイページ。その家の子が集めたキャラクターが、園庭でくらしている） =====
+// 昼はお散歩・ジャンプ・おしゃべり、夕方はゆっくり、夜（19時〜5時）はおうちの前でねむっている。キャラを押すと名前を言ってはねる。
+var TOWN_BG = '<svg class="tw-bg" viewBox="0 0 320 210" preserveAspectRatio="none" aria-hidden="true">' +
+  '<path d="M0,112 Q50,88 110,104 T220,98 T320,100 V130 H0 Z" fill="#b9e3a0"/>' +
+  '<rect x="0" y="116" width="320" height="94" fill="#f3dfb0"/>' +
+  '<path d="M0,116 H320 V124 Q160,130 0,124 Z" fill="#8ccf72"/>' +
+  // 園舎
+  '<rect x="30" y="62" width="118" height="58" rx="4" fill="#fff6e4" stroke="#e8b98a" stroke-width="1.5"/>' +
+  '<polygon points="22,66 89,30 156,66" fill="#ff8a5c" stroke="#e0663a" stroke-width="1.5" stroke-linejoin="round"/>' +
+  '<circle cx="89" cy="50" r="9" fill="#fff" stroke="#e0663a" stroke-width="1.5"/>' +
+  '<path d="M89,44 V50 L93,52" stroke="#5a3d1e" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+  '<rect x="66" y="69" width="46" height="11" rx="5.5" fill="#ffd66b"/>' +
+  '<text x="89" y="77.3" text-anchor="middle" font-size="6.6" font-weight="900" fill="#8a4b1e" font-family="Zen Maru Gothic, sans-serif">かばちゃんず ようちえん</text>' +
+  '<rect x="38" y="86" width="22" height="16" rx="3" fill="#bfe6ff" stroke="#e8b98a" stroke-width="1.2"/>' +
+  '<rect x="118" y="86" width="22" height="16" rx="3" fill="#bfe6ff" stroke="#e8b98a" stroke-width="1.2"/>' +
+  '<path d="M77,120 V96 Q89,86 101,96 V120 Z" fill="#c98a5e"/><circle cx="96" cy="108" r="1.4" fill="#ffd66b"/>' +
+  // 旗
+  '<line x1="156" y1="20" x2="156" y2="66" stroke="#9a7b66" stroke-width="1.5"/>' +
+  '<path d="M156,21 Q166,18 174,24 Q166,28 156,29 Z" fill="#ff7fa8"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M156,21 Q166,18 174,24 Q166,28 156,29 Z;M156,21 Q165,24 174,21 Q166,31 156,29 Z;M156,21 Q166,18 174,24 Q166,28 156,29 Z"/></path>' +
+  // すべり台
+  '<path d="M214,118 V78 H230 V118" stroke="#3a9be0" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+  '<path d="M218,84 H226 M218,92 H226 M218,100 H226 M218,108 H226" stroke="#3a9be0" stroke-width="2"/>' +
+  '<path d="M230,78 Q246,82 258,114" stroke="#ffc94d" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+  '<path d="M212,78 H232" stroke="#ff7a3d" stroke-width="4" stroke-linecap="round"/>' +
+  // 木
+  '<rect x="284" y="76" width="7" height="42" rx="2" fill="#a9724a"/>' +
+  '<circle cx="287" cy="64" r="20" fill="#6cbf5f"/><circle cx="274" cy="74" r="13" fill="#7fd18b"/><circle cx="300" cy="73" r="13" fill="#7fd18b"/>' +
+  '<circle cx="280" cy="60" r="2.4" fill="#ff7fa8"/><circle cx="295" cy="66" r="2.4" fill="#ffd66b"/><circle cx="286" cy="76" r="2.4" fill="#ff7fa8"/>' +
+  // 花・砂場
+  '<g fill="#ff7fa8"><circle cx="18" cy="126" r="2.4"/><circle cx="168" cy="127" r="2.4"/><circle cx="306" cy="128" r="2.4"/></g>' +
+  '<g fill="#ffd66b"><circle cx="26" cy="129" r="2.2"/><circle cx="176" cy="125" r="2.2"/></g>' +
+  '<ellipse cx="270" cy="188" rx="34" ry="11" fill="#e9c98c" stroke="#c99e5e" stroke-width="2"/>' +
+  '<path d="M262,186 l5,-8 l5,8 z" fill="#ff8a5c"/><rect x="276" y="182" width="7" height="6" rx="1" fill="#3a9be0"/>' +
+  '</svg>';
+var TOWN_SAY = ['♪', 'わーい！', 'あそぼう！', '💕', 'えへへ', 'たのしいね', '⭐', 'まってたよ！', 'おはよう！', 'いい天気！'];
+var townTimers = [];
+function townMode() {
+  var h = params.has('hour') ? Number(params.get('hour')) : new Date().getHours();
+  return (h >= 19 || h < 5) ? 'night' : h >= 16 ? 'eve' : 'day';
+}
+// その家の子みんなが集めたキャラクター（重ねない）
+function townChars(kids) {
+  var seen = {};
+  kids.forEach(function (c) { if (c.dates) ownedChars(c).forEach(function (x) { seen[x.name] = x; }); });
+  return KABA_CHARS.filter(function (x) { return seen[x.name]; });
+}
+function townHtml(kids) {
+  if (!kids.some(function (c) { return c.dates; })) return '';
+  var chars = townChars(kids), mode = townMode(), stars = '';
+  for (var i = 0; i < 18; i++) stars += '<i style="left:' + (hash32('st' + i) % 96 + 2) + '%;top:' + (hash32('sy' + i) % 90 + 4) + '%;animation-delay:-' + (i % 5) * .5 + 's"></i>';
+  var names = kids.map(function (c) { return givenKana(c) + 'さん'; }).join('・');
+  var msg = !chars.length ? '子育て支援に来て かばちゃんずを GET すると、ここに なかまが やってくるよ！'
+    : mode === 'night' ? 'みんな ぐっすり ねむっているよ。おやすみなさい 🌙'
+    : 'いま <b>' + chars.length + '</b> たいが くらしているよ。さわってみてね！';
+  return '<div class="town ' + mode + '"><h3>' + esc(names) + 'の<br><span class="ct">かばちゃんず ようちえん</span></h3>' +
+    '<div class="tw-stage" id="twStage"><div class="tw-stars">' + stars + '</div><div class="tw-sun"></div>' +
+    '<div class="tw-cloud a"></div><div class="tw-cloud b"></div>' + TOWN_BG + '<div class="kf tw-cho" aria-hidden="true"></div>' +
+    chars.map(function (ch) {
+      return '<div class="tw-ch" data-name="' + esc(ch.name) + '"><div class="tw-bob"><img src="' + ch.src + '" alt="' + esc(ch.name) + '"></div><i class="tw-shadow"></i><span class="tw-say"></span></div>';
+    }).join('') + '</div><div class="tw-msg">' + msg + '</div></div>';
+}
+function stopTown() { townTimers.forEach(clearTimeout); townTimers = []; }
+function townLater(fn, ms) { townTimers.push(setTimeout(fn, ms)); }
+function startTown() {
+  stopTown();
+  var stage = $('twStage');
+  if (!stage) return;
+  var mode = townMode(), els = [].slice.call(stage.querySelectorAll('.tw-ch'));
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 足もとの位置（%）。上（奥）ほど小さく、手前ほど大きく
+  var place = function (el, x, y, sec) {
+    el.style.transitionDuration = (sec || 0) + 's';
+    el.style.left = x + '%'; el.style.top = y + '%';
+    var s = .72 + (y - 62) / 34 * .38;
+    var w = els.length > 6 ? 12.5 : 15;
+    el.style.width = (w * s).toFixed(1) + '%'; el.style.marginLeft = (-w / 2 * s).toFixed(1) + '%';
+    el.style.zIndex = Math.round(y * 10);
+    el._x = x; el._y = y;
+  };
+  var say = function (el, text, ms) {
+    var b = el.querySelector('.tw-say');
+    b.textContent = text; b.classList.add('on');
+    clearTimeout(el._sayT); el._sayT = setTimeout(function () { b.classList.remove('on'); }, ms || 1800);
+  };
+  var once = function (el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); townLater(function () { el.classList.remove(cls); }, ms); };
+  var act = function (el) {
+    if (!document.body.contains(el)) return;
+    var r = Math.random();
+    if (r < .62) {
+      var x = 8 + Math.random() * 84, y = 64 + Math.random() * 30;
+      var dist = Math.sqrt(Math.pow(x - el._x, 2) + Math.pow((y - el._y) * 1.5, 2));
+      var sec = Math.max(1.2, dist / (mode === 'eve' ? 7 : 11));
+      el.classList.toggle('left', x < el._x);
+      el.classList.add('walking');
+      place(el, x, y, sec);
+      townLater(function () { el.classList.remove('walking'); el.style.transitionDuration = '0s'; townLater(function () { act(el); }, 600 + Math.random() * 2200); }, sec * 1000);
+      return;
+    }
+    if (r < .78) once(el, 'hop', 1100);
+    else if (r < .86) once(el, 'spin', 900);
+    else say(el, TOWN_SAY[Math.floor(Math.random() * TOWN_SAY.length)]);
+    townLater(function () { act(el); }, 1500 + Math.random() * 2500);
+  };
+  els.forEach(function (el, i) {
+    if (mode === 'night') {
+      // 夜は園舎の前にならんで、すやすや
+      var n = els.length, x = n === 1 ? 50 : 10 + i * (80 / (n - 1));
+      place(el, x, 74 + (i % 2) * 12, 0);
+      el.classList.add('sleep');
+      if (i % 3 === 0) townLater(function () { say(el, '💤', 600000); }, 400 + i * 300);
+    } else {
+      place(el, 8 + Math.random() * 84, 64 + Math.random() * 30, 0);
+      el.classList.toggle('left', Math.random() < .5);
+      if (!still) townLater(function () { act(el); }, 300 + Math.random() * 2500);
+    }
+    el.onclick = function () {
+      if (mode === 'night') { say(el, 'むにゃ…' + el.getAttribute('data-name') + '…', 1600); return; }
+      once(el, 'hop', 1100);
+      say(el, el.getAttribute('data-name') + 'だよ！', 1800);
+    };
+  });
+  // 園長先生（かばちゃん）がまどから「おはよう」
+  var cho = stage.querySelector('.tw-cho');
+  if (cho) cho.onclick = function () {
+    if (mode === 'night') return;
+    els.forEach(function (e, k) { townLater(function () { once(e, 'hop', 1100); say(e, 'はーい！', 1400); }, k * 120); });
+  };
+}
 function confetti() {
   var colors = ['#F28C4A', '#FFD66B', '#6CC3A0', '#F6A9B6', '#7FB6E0'], h = '';
   for (var i = 0; i < 26; i++) {
@@ -1037,8 +1215,9 @@ function showHome() {
       (SHOW_MENDAN && c.kibou ? row('事前面談', c.mendan || '日にちを調整しています。決まったらメールでお知らせします', !!c.mendan) : '') + '</div>';
   }).join('');
   $('homeBtns').innerHTML = stageButtons(false);
-  $('homeCards').innerHTML = mp.children.map(function (c) { return collectionCard(c, ''); }).join('');
+  $('homeCards').innerHTML = townHtml(mp.children) + mp.children.map(function (c) { return collectionCard(c, ''); }).join('');
   show('vHome');
+  startTown();
 }
 
 // ===== マイページ：名前の左の丸のキャラクターを選ぶ =====
