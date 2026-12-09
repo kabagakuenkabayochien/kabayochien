@@ -82,6 +82,11 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
 .badge.due.later { background: #eef1f4; color: var(--sub); }
 .badge.due.over { background: #eceff1; color: #8a949d; text-decoration: line-through; }
 .badge.edited { background: #eef1f4; color: var(--sub); }
+.badge.bm { background: #fff1c9; color: #a86b00; }
+.sec-title.bm { color: #a86b00; border-color: #f2dc9b; }
+.btn.bm-on { background: #fff1c9; border-color: #e8c35c; color: #8a5a00; }
+.bm-link { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-size: 13px; color: var(--sub); }
+.bm-link.bm-on { background: #fff1c9; border-color: #e8c35c; color: #8a5a00; font-weight: bold; }
 .empty { text-align: center; color: var(--sub); padding: 36px 10px; background: var(--card); border-radius: 12px; border: 1px dashed var(--line); }
 .more { text-align: center; margin: 14px 0; }
 .list-tools { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
@@ -206,6 +211,7 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
   </div>
   <div id="listBody"></div>
   <div class="list-tools">
+    <button class="btn small" id="meBtn" onclick="askMe()">☆ ブックマークの名前</button>
     <button class="btn small" onclick="reload(true)">🔄 読み直す</button>
   </div>
 </div>
@@ -215,6 +221,7 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
   <div class="view-head">
     <button class="btn" id="viewBack" onclick="goBack()">← 一覧に戻る</button>
     <span class="spacer"></span>
+    <button class="btn" id="bmView" onclick="if(viewing)toggleBm(viewing.id)">☆ ブックマーク</button>
     <button class="btn" onclick="openNotify(viewing, false)">📣 LINE WORKS に知らせる</button>
     <button class="btn" onclick="copyLink()">🔗 リンク</button>
     <button class="btn" onclick="window.print()">🖨<span class="hide-sp"> 印刷</span></button>
@@ -298,6 +305,7 @@ var DEMO = !API_URL || /[?&]demo/.test(location.search);
 var KEY_STORE = 'renraku_key';
 var AUTHOR_STORE = 'renraku_author';
 var DRAFT_STORE = 'renraku_draft';
+var ME_STORE = 'renraku_me';     // ブックマークに使う「自分の名前」
 var PAGE = 50;          // 一度に出す件数
 var DUE_SOON = 7;       // 締切が何日以内なら上に出すか
 
@@ -312,9 +320,11 @@ var shown = PAGE;
 var viewing = null;     // 見ている連絡
 var editing = null;     // 直している連絡（新しいときは {}）
 var dirty = false;
+var me = store(ME_STORE) || '';  // ブックマークの名前
+var bms = {};                    // ブックマークした連絡ID → 1
 
 // ===== サーバーを呼ぶ =====
-var READ_FNS = { hello: 1, listPosts: 1 };
+var READ_FNS = { hello: 1, listPosts: 1, listBookmarks: 1 };
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
   if (DEMO) {
@@ -426,6 +436,7 @@ function start(remember) {
     if (p) openView(p, 'list');
     else if (dm) openDay(dm[1]);
     else { if (m) toast('リンクの連絡が見つかりませんでした（消されたかもしれません）'); goList(true); }
+    loadBookmarks();
   }).catch(function (e) {
     busy(false);
     var m = e.message || '';
@@ -447,6 +458,74 @@ function reload(manual) {
     setPosts(list);
     renderList();
     if (manual) toast('最新の連絡を読み込みました');
+  }).catch(function (e) { busy(false); showError(e); });
+}
+
+// ===== ブックマーク（読んだ人が自分で「すぐ見られるように」登録する。名前ごとにサーバーに保存） =====
+function isBm(id) { return !!bms[id]; }
+function setBms(ids) { bms = {}; (ids || []).forEach(function (id) { bms[id] = 1; }); refreshBm(); }
+function loadBookmarks() {
+  if (!me) { setBms([]); return Promise.resolve(); }
+  return call('listBookmarks', me).then(setBms).catch(function () { /* 読めなくても連絡は読める */ });
+}
+// 画面に出ている ☆ の表示をそろえる
+function refreshBm() {
+  $('meBtn').textContent = me ? '☆ ブックマークの名前：' + me : '☆ ブックマークの名前を決める';
+  if (viewing) {
+    var on = isBm(viewing.id);
+    $('bmView').textContent = on ? '★ ブックマーク済み' : '☆ ブックマーク';
+    $('bmView').classList.toggle('bm-on', on);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bm]'), function (b) {
+    var on = isBm(b.getAttribute('data-bm'));
+    b.textContent = on ? '★ ブックマーク済み' : '☆ ブックマーク';
+    b.classList.toggle('bm-on', on);
+  });
+  if (!$('vList').classList.contains('hidden')) renderList();
+}
+function bmButton(id) {
+  return '<button class="bm-link no-print" data-bm="' + esc(id) + '" onclick="toggleBm(\'' + esc(id) + '\')">' + (isBm(id) ? '★ ブックマーク済み' : '☆ ブックマーク') + '</button>';
+}
+function toggleBm(id) {
+  if (!id) return;
+  if (!me) { askMe(function () { toggleBm(id); }); return; }
+  var on = !isBm(id);
+  // 先に表示を変えて、保存できなかったら戻す
+  if (on) bms[id] = 1; else delete bms[id];
+  refreshBm();
+  toast(on ? '★ ブックマークしました（一覧のいちばん上に出ます）' : 'ブックマークを外しました');
+  call('setBookmark', me, id, on).then(setBms).catch(function (e) {
+    if (on) delete bms[id]; else bms[id] = 1;
+    refreshBm();
+    showError(e);
+  });
+}
+// 自分の名前を決める（ブックマークは名前ごと）
+var meAfter = null;
+function askMe(after) {
+  meAfter = typeof after === 'function' ? after : null;
+  $('modalBody').innerHTML = '<h3>☆ ブックマークに使う名前</h3>' +
+    '<p style="margin:0 0 10px;color:var(--sub);font-size:14px">ブックマークは名前ごとに保存されます。同じ名前にすれば、スマホでもパソコンでも同じブックマークが出ます。<br>みんなで使うパソコンでは、使う人が自分の名前に変えてください。</p>' +
+    '<input type="text" id="meInput" maxlength="40" list="staffList" placeholder="名前" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:17px">' +
+    '<div class="btns"><button class="btn" onclick="meAfter=null;closeModal()">やめる</button><button class="btn primary" onclick="saveMe()">決める</button></div>';
+  $('modal').classList.remove('hidden');
+  $('meInput').value = me || store(AUTHOR_STORE) || '';
+  $('meInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveMe(); });
+  setTimeout(function () { $('meInput').focus(); }, 50);
+}
+function saveMe() {
+  var v = $('meInput').value.replace(/[\s　]+/g, ' ').trim();
+  if (!v) { alert('名前を入れてください。'); return; }
+  closeModal();
+  var changed = v !== me;
+  me = v; store(ME_STORE, v);
+  var after = meAfter; meAfter = null;
+  if (!changed) { refreshBm(); if (after) after(); return; }
+  bms = {};
+  busy(true);
+  call('listBookmarks', me).then(function (ids) {
+    busy(false); setBms(ids);
+    if (after) after(); else toast(me + ' さんのブックマークを出しました');
   }).catch(function (e) { busy(false); showError(e); });
 }
 
@@ -514,7 +593,7 @@ function snippet(body, ws) {
 // 上の「大事」「締切が近い」に出す、1行目だけの小さい行
 function miniCard(p) {
   return '<button class="post mini' + (p.pinned ? ' pinned' : '') + '" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'list\')">' +
-    '<b>' + esc(headLine(p)) + '</b> ' + dueBadge(p) +
+    '<b>' + esc(headLine(p)) + '</b> ' + (isBm(p.id) ? '<span class="badge bm">★</span>' : '') + dueBadge(p) +
     '<span class="mini-date">' + dateShort(p.date) + '</span></button>';
 }
 // 日付の見出し（今年なら年は出さない）
@@ -545,7 +624,7 @@ function card(p, ws, noDate) {
   return '<button class="post' + (p.pinned ? ' pinned' : '') + '" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'list\')">' +
     '<div class="top">' +
       (noDate ? '' : '<span>' + dateShort(p.date) + '</span>') + '<span>✏ ' + mark(p.author, ws) + '</span>' +
-      (p.pinned ? '<span class="badge pin">📌 大事</span>' : '') + dueBadge(p) +
+      (p.pinned ? '<span class="badge pin">📌 大事</span>' : '') + (isBm(p.id) ? '<span class="badge bm">★ ブックマーク</span>' : '') + dueBadge(p) +
       (p.editor ? '<span class="badge edited">直しあり</span>' : '') + '</div>' +
     '<div class="ttl">' + mark(headLine(p), ws) + '</div>' +
     (restText(p) ? '<div class="snip">' + snippet(restText(p), ws) + '</div>' : '') + '</button>';
@@ -568,9 +647,12 @@ function renderList() {
       var pins = list.filter(function (p) { return p.pinned; });
       var dues = list.filter(function (p) { var n = p.deadline ? daysLeft(p.deadline) : null; return n !== null && n >= 0 && n <= DUE_SOON; })
         .sort(function (a, b) { return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0; });
-      // 上には「大事」「締切が近い」を1行目だけ。日付ごとの一覧には、その日に出た連絡を全部並べる
-      if (pins.length || dues.length) {
+      // 自分のブックマーク（新しい日付の順）
+      var marks = list.filter(function (p) { return isBm(p.id); });
+      // 上には「ブックマーク」「大事」「締切が近い」を1行目だけ。日付ごとの一覧には、その日に出た連絡を全部並べる
+      if (marks.length || pins.length || dues.length) {
         html += '<div class="tops">' +
+          (marks.length ? '<div class="sec-title bm">★ ' + esc(me) + ' さんのブックマーク（' + marks.length + '件）</div>' + marks.map(miniCard).join('') : '') +
           (pins.length ? '<div class="sec-title pin">📌 大事な連絡</div>' + pins.map(miniCard).join('') : '') +
           (dues.length ? '<div class="sec-title due">⏰ 締切が近い連絡（' + DUE_SOON + '日以内）</div>' + dues.map(miniCard).join('') : '') + '</div>';
       }
@@ -632,7 +714,7 @@ function openDay(date) {
       '<div class="meta">' +
         (p.pinned ? '<span class="badge pin">📌 大事</span>' : '') + '<span>✏ ' + esc(p.author) + '</span>' +
         (p.editor ? '<span class="badge edited">' + esc(p.editor) + ' が直しました</span>' : '') +
-        '<span class="spacer" style="flex:1"></span><button class="linkbtn no-print" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'day\')">この連絡を開く ›</button></div>' +
+        '<span class="spacer" style="flex:1"></span>' + bmButton(p.id) + '<button class="linkbtn no-print" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'day\')">この連絡を開く ›</button></div>' +
       (ownTitle(p) ? '<h2>' + esc(ownTitle(p)) + '</h2>' : '') +
       (p.deadline ? '<div class="deadline">' + dueBadge(p) + '</div>' : '') +
       (p.body ? '<div class="body">' + linkify(p.body) + '</div>' : '') + '</div>';
@@ -667,6 +749,7 @@ function openView(p, from) {
       (n < 0 ? '（過ぎました）' : n === 0 ? '（今日まで）' : '（あと' + n + '日）') + '</div>' : '') +
     '<div class="body">' + (p.body ? linkify(p.body) : '<span style="color:var(--sub)">（本文はありません）</span>') + '</div>';
   show('vView');
+  refreshBm();
 }
 function linkOf(p) { return (DEMO || location.protocol === 'file:' ? location.href.split('#')[0] : PUBLIC_URL) + '#p=' + p.id; }
 function copyText(text, msg) {
@@ -878,7 +961,18 @@ var demoApi = {
     var p = { id: 'R' + Date.now(), date: v.date, category: v.category, title: v.title, body: v.body, author: v.author, pinned: v.pinned, deadline: v.deadline, createdAt: now, updatedAt: now, editor: '' };
     db.posts.push(p); demoSave(db); return p;
   },
-  deletePost: function (id) { var db = demoDb(); db.posts = db.posts.filter(function (x) { return x.id !== id; }); demoSave(db); return true; }
+  deletePost: function (id) {
+    var db = demoDb(); db.posts = db.posts.filter(function (x) { return x.id !== id; });
+    Object.keys(db.bm || {}).forEach(function (n) { db.bm[n] = db.bm[n].filter(function (x) { return x !== id; }); });
+    demoSave(db); return true;
+  },
+  listBookmarks: function (name) { return (demoDb().bm || {})[name] || []; },
+  setBookmark: function (name, id, on) {
+    var db = demoDb(); db.bm = db.bm || {};
+    var list = (db.bm[name] || []).filter(function (x) { return x !== id; });
+    if (on) list.push(id);
+    db.bm[name] = list; demoSave(db); return list;
+  }
 };
 
 // ===== はじめ =====
