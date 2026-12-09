@@ -2866,7 +2866,7 @@ var STAGES = [
 ];
 var FILTERS = [
   { id: 'all', label: 'すべて', test: function () { return true; } },
-  { id: 'new', label: '🆕 新規', hint: '新しく台帳に入って、まだ「詳しく」を開いていない子', test: function (c) { return !!c.isNew; } },
+  { id: 'new', label: '🆕 新規・変更', hint: '新しく台帳に入った子と、保護者がマイページで登録の内容を直した子（まだ「詳しく」を開いていない。前の内容は園のメモに残っています）', test: function (c) { return !!c.isNew; } },
   { id: 'today', label: '🎫 今日来た子', hint: '子育て支援の受付をした子', test: function (c) { return !!c.visitedToday; } },
   { id: 'maybe', label: '⚠ 確認待ち', alert: true, test: function (c) { return !!c.maybe; } },
   { id: 'call', label: '📞 声かけ候補', hint: '説明会に申し込んだけれど、希望届がまだ', test: function (c) { return c.setsuDate && !c.kibouDate && !c.ketteiDate && !c.outcome; } },
@@ -2979,7 +2979,7 @@ function photoIcon(v) {
   return '<span class="pic ' + k + '" title="写真の同意：' + esc(v) + '"><svg viewBox="0 0 24 24" aria-label="写真の同意：' + esc(v) + '">' + cam + x + '</svg></span>';
 }
 function rowHtml(c) {
-  var badges = (c.isNew ? '<span class="badge new">新規</span>' : '') + (c.visitedToday ? '<span class="badge today">今日来た</span>' : '') + (c.maybe ? '<span class="badge maybe">確認待ち</span>' : '') + (c.outcome ? '<span class="badge out">入園しない</span>' : '');
+  var badges = (c.isNew ? '<span class="badge new">' + (c.isNew === '変更' ? '変更' : '新規') + '</span>' : '') + (c.visitedToday ? '<span class="badge today">今日来た</span>' : '') + (c.maybe ? '<span class="badge maybe">確認待ち</span>' : '') + (c.outcome ? '<span class="badge out">入園しない</span>' : '');
   return '<div class="row ' + classKey(c.nensho) + '" data-id="' + esc(c.id) + '">' +
     '<div><div class="nm"><span class="sno" title="台帳のID">' + esc(c.id) + '</span>' + photoIcon(c.photo) + esc(displayName(c)) + badges + '</div><div class="kn">' + esc(c.kanji ? c.kana : '') + '</div></div>' +
     '<div class="mid bd">' + (c.nensho ? '<b class="kl ' + classKey(c.nensho) + '">' + esc(classOf(c.nensho)) + '</b>　' : '') + esc(c.birth || '生年月日なし') + (c.birth ? '　' + esc(ageText(c.birth)) : '') + '<br>' + esc(c.town || c.addr || '') + (c.tel ? '　' + esc(c.tel) : '') + '</div>' +

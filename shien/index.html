@@ -170,6 +170,21 @@ input:focus { border-color: var(--orange); background: #fff; }
 .cbtn small { display: block; font-size: 14px; font-weight: 700; opacity: .9; }
 .cbtn.tel { background: var(--orange); box-shadow: 0 4px 0 var(--orange-d); }
 .cbtn.line { background: #06C755; box-shadow: 0 4px 0 #05A647; }
+.cbtn.mail { background: #5AA9D6; box-shadow: 0 4px 0 #3E7FA3; }
+.cbtn.mail small { word-break: break-all; }
+/* ホームページ・Instagram（マイページ） */
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.lbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border-radius: 18px; padding: 12px 6px; text-decoration: none; color: #5a3d1e; font-weight: 900; font-size: 15px; box-shadow: 0 3px 0 var(--line); border: 3px solid #FFE2A8; transition: transform .1s; }
+.lbtn:active { transform: translateY(3px); }
+.lbtn .li { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: #fff; }
+.lbtn.hp .li { background: #6CC3A0; }
+.lbtn.ig .li { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
+.lbtn.ig .li svg { width: 24px; height: 24px; }
+/* 登録している内容を直す */
+.pfkid { border: 2px dashed var(--line); border-radius: 16px; padding: 4px 12px 12px; margin-bottom: 12px; }
+.pfkid h3 { margin: 8px 0 0; font-size: 16px; color: var(--orange-d); }
+#profileBtn small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.pfok { background: #E9F7EF; color: #2E7D4F; border-radius: 14px; padding: 10px 14px; font-weight: 700; margin-bottom: 14px; }
 
 /* かばちゃんずを集めよう（コレクション） */
 #homeCards { margin-top: 18px; }
@@ -419,8 +434,46 @@ footer svg { width: 100%; height: 34px; display: block; }
       <h3>幼稚園へ連絡をする</h3>
       <a class="cbtn tel" href="tel:0534612612"><span class="ci" aria-hidden="true">📞</span><span><b>電話をかける</b><small>053-461-2612</small></span></a>
       <a class="cbtn line" href="https://line.me/R/ti/p/@278iptxr?oat_content=url&amp;ts=05122207" target="_blank" rel="noopener"><span class="ci" aria-hidden="true">💬</span><span><b>LINEで話しかける</b></span></a>
+      <!-- メールのあて先は台帳から（設定シート「マイページの連絡用メールアドレス」、なければ台帳のアカウント） -->
+      <a class="cbtn mail hidden" id="mailBtn" href="#"><span class="ci" aria-hidden="true">✉️</span><span><b>メールを送る</b><small id="mailAddr"></small></span></a>
     </div>
+    <!-- ホームページ・Instagram（リンクを変えるときはここ） -->
+    <div class="links">
+      <a class="lbtn hp" href="https://sites.google.com/view/kaba-yochien" target="_blank" rel="noopener"><span class="li" aria-hidden="true">🏫</span>ホームページ</a>
+      <a class="lbtn ig" href="https://www.instagram.com/kabagakuen.kabayochien/" target="_blank" rel="noopener"><span class="li" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg></span>Instagram</a>
+    </div>
+    <button class="btn sub" id="profileBtn">✏ 登録している内容を見る・直す<small>住所・電話番号・メールアドレスが変わったときなど</small></button>
     <button class="link" id="homeReset">ちがうお子さんが出ているときは、こちら</button>
+  </section>
+
+  <!-- マイページ：登録している内容を見る・直す -->
+  <section id="vProfile" class="hidden">
+    <div class="card">
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-balloon"/></svg>お子さんのこと</h2>
+      <p class="muted">登録している内容です。まちがいや変わったところがあれば直して、いちばん下の「この内容で保存する」を押してください。</p>
+      <div id="pfKids"></div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" aria-hidden="true"><use href="#ic-house"/></svg>保護者のこと</h2>
+      <label class="f" for="pfName">保護者の名前<span class="req">必須</span><span class="opt">姓と名の間にスペース</span></label>
+      <input id="pfName" type="text" autocomplete="name">
+      <label class="f" for="pfTel">電話番号<span class="req">必須</span></label>
+      <input id="pfTel" type="tel" inputmode="numeric" autocomplete="tel">
+      <label class="f" for="pfMail">メールアドレス<span class="req">必須</span></label>
+      <input id="pfMail" type="email" autocomplete="email" inputmode="email">
+      <label class="f" for="pfZip">郵便番号<span class="req">必須</span></label>
+      <input id="pfZip" type="tel" inputmode="numeric" autocomplete="postal-code">
+      <label class="f" for="pfAddr">住所<span class="req">必須</span></label>
+      <input id="pfAddr" type="text" autocomplete="street-address">
+      <div id="pfPhotoBlock">
+        <label class="f">写真の同意</label>
+        <p class="muted" id="pfPhotoText" style="margin:0"></p>
+        <div id="pfPhotoOpts"></div>
+      </div>
+      <div id="pfErr" class="err hidden"></div>
+      <button class="btn main" id="pfSave">この内容で保存する</button>
+    </div>
+    <button class="link" id="pfBack">直さずにもどる</button>
   </section>
 
   <!-- マイページ：このスマホでは初めて -->
@@ -647,9 +700,12 @@ function demoCall(action, body) {
   if (action === 'shienInfo') return { howKnow: HOW_OPTS };
   if (action === 'shienMypage') return { setsuOpen: !demoClosed, kibouOpen: !demoClosed, howKnow: HOW_OPTS, noToken: body.token !== 'demo', children: body.token === 'demo' ? demoMp : [],
     sessions: ['第１回 ５月１６日（土） ９：００~１０：３０（対象：３歳児入園希望者）', '第２回 ５月２５日（月） １０：００~１１：３０（対象：３歳児入園希望者）', '第３回 ６月６日（土） ９：００~１０：３０（対象：満３歳児入園希望者）'],
-    mendanAsk: !params.has('nomendan'),
+    mendanAsk: !params.has('nomendan'), contactEmail: 'kaba@example.com',
     mendanDays: params.has('nomendan') ? [] : ['7月13日（月）', '7月14日（火）', '7月15日（水）', '7月16日（木）'] };
   if (action === 'shienLogin') return { sent: true };
+  if (action === 'shienProfile') return { shien: true, kids: demoMp.map(function (c, i) { return { id: c.id, kanji: c.name, kana: c.kana, birth: i ? '2025/06/03' : '2023/09/14', sex: '男' }; }),
+    parent: { parent: '小林 花子', tel: '090-0000-1111', email: 'hanako@example.com', zip: '430-0000', addr: '浜松市中央区○○町1-2-3', photo: 'のせてもよい' } };
+  if (action === 'shienProfileSave') { body.kids.forEach(function (k) { demoMp.forEach(function (c) { if (c.id === k.id) { c.name = k.kanji; c.kana = k.kana; } }); }); return { changed: 1, children: demoMp }; }
   if (action === 'shienSetsu') return demoStage(body, function (c) { c.setsuDay = body.session; });
   if (action === 'shienKibou') return demoStage(body, function (c) { c.kibou = true; });
   if (action === 'shienFind') return body.tel.replace(/\D/g, '') === '09000001111' ? { found: true, token: 'demo', children: demoKids, pointsOn: demoPointsOn, program: demoProgram } : { found: false };
@@ -686,7 +742,7 @@ function busy(on) { $('busy').classList.toggle('hidden', !on); }
 
 function show(id) {
   if (id !== 'vHome' && typeof stopTown === 'function') stopTown();
-  ['vMsg', 'vStart', 'vReg', 'vFind', 'vPick', 'vDone', 'vHome', 'vLogin', 'vSetsu', 'vKibou'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
+  ['vMsg', 'vStart', 'vReg', 'vFind', 'vPick', 'vDone', 'vHome', 'vLogin', 'vSetsu', 'vKibou', 'vProfile'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
   window.scrollTo(0, 0);
 }
 function message(title, text) { $('msgTitle').textContent = title; $('msgText').textContent = text; show('vMsg'); }
@@ -778,7 +834,7 @@ function hasSpace(v) { return / /.test(normName(v)); }
 // 入れ終わったら、その場で整えて見せる
 function tidyName(e) {
   var t = e.target;
-  if (t.id === 'pName' || (t.classList && (t.classList.contains('k-kanji') || t.classList.contains('k-kana')))) {
+  if (t.id === 'pName' || t.id === 'pfName' || (t.classList && (t.classList.contains('k-kanji') || t.classList.contains('k-kana')))) {
     var v = normName(t.value);
     if (v !== t.value) t.value = v;
   }
@@ -1218,8 +1274,18 @@ function showHome() {
       row('入園願書', c.gansho ? '受理済み' : '未提出', !!c.gansho) +
       (SHOW_MENDAN && c.kibou ? row('事前面談', c.mendan || '日にちを調整しています。決まったらメールでお知らせします', !!c.mendan) : '') + '</div>';
   }).join('');
-  $('homeBtns').innerHTML = stageButtons(false);
+  $('homeBtns').innerHTML = (profileSaved ? '<div class="pfok">✔ 登録している内容を保存しました。</div>' : '') + stageButtons(false);
+  profileSaved = false;
   $('homeCards').innerHTML = townHtml(mp.children) + mp.children.map(function (c) { return collectionCard(c, ''); }).join('');
+  // 「メールを送る」：あて先がわかるときだけ出す。件名と、本文の最初にお子さんの名前を入れておく
+  var addr = mp.contactEmail || '';
+  $('mailBtn').classList.toggle('hidden', !addr);
+  if (addr) {
+    var who = mp.children.map(function (c) { return c.name; }).join('・');
+    $('mailBtn').href = 'mailto:' + addr + '?subject=' + encodeURIComponent('【マイページから】' + (who ? who + 'の保護者より' : 'お問い合わせ')) +
+      '&body=' + encodeURIComponent((who ? 'お子さんの名前：' + who + '\n\n' : ''));
+    $('mailAddr').textContent = addr;
+  }
   show('vHome');
   startTown();
 }
@@ -1255,6 +1321,71 @@ $('avPick').addEventListener('click', function (e) {
   if (nb) nb.classList.add('hop');
 });
 
+// ===== マイページ：登録している内容を見る・直す =====
+var profileSaved = false, pfKidIds = [];
+$('pfPhotoText').textContent = PHOTO_TEXT;
+$('pfPhotoOpts').innerHTML = radios('pfphoto', PHOTO_OPTS);
+$('profileBtn').onclick = function () {
+  call('shienProfile', { token: token }).then(function (r) {
+    pfKidIds = r.kids.map(function (k) { return k.id; });
+    $('pfKids').innerHTML = r.kids.map(function (k, i) {
+      var n = 'pf' + i, birth = String(k.birth || '').replace(/\//g, '-');
+      var sex = function (v, t) { return '<label class="choice"><input type="radio" name="' + n + 's" value="' + v + '"' + (k.sex === v ? ' checked' : '') + '>' + t + '</label>'; };
+      return '<div class="pfkid">' + (r.kids.length > 1 ? '<h3>' + (i + 1) + '人目のお子さん</h3>' : '') +
+        '<label class="f" for="' + n + 'j">お子さんの名前<span class="req">必須</span><span class="opt">姓と名の間にスペース</span></label>' +
+        '<input id="' + n + 'j" class="k-kanji" type="text" value="' + esc(k.kanji) + '">' +
+        '<label class="f" for="' + n + 'k">ふりがな<span class="req">必須</span><span class="opt">姓と名の間にスペース</span></label>' +
+        '<input id="' + n + 'k" class="k-kana" type="text" value="' + esc(k.kana) + '">' +
+        '<label class="f" for="' + n + 'b">生年月日<span class="req">必須</span></label>' +
+        '<input id="' + n + 'b" type="date" max="' + todayIso() + '" value="' + esc(/^\d{4}-\d{2}-\d{2}$/.test(birth) ? birth : '') + '">' +
+        '<label class="f">性別<span class="opt">なくてもよい</span></label>' +
+        '<div class="row2">' + sex('男', '男の子') + sex('女', '女の子') + '</div></div>';
+    }).join('');
+    var p = r.parent || {};
+    $('pfName').value = p.parent || ''; $('pfTel').value = p.tel || ''; $('pfMail').value = p.email || '';
+    $('pfZip').value = p.zip || ''; $('pfAddr').value = p.addr || '';
+    // 写真の同意は子育て支援に登録している家だけ（今の答えが選択肢にないときは、選ばないまま＝変えない）
+    $('pfPhotoBlock').classList.toggle('hidden', !r.shien);
+    [].forEach.call(document.querySelectorAll('input[name=pfphoto]'), function (x) { x.checked = x.value === p.photo; });
+    $('pfErr').classList.add('hidden');
+    $('hTitle').textContent = '登録している内容';
+    show('vProfile');
+  }).catch(function (e) { message('開けませんでした', e.message); });
+};
+$('pfBack').onclick = showHome;
+function pfErr(t) { $('pfErr').textContent = t; $('pfErr').classList.remove('hidden'); $('pfErr').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+$('pfSave').onclick = function () {
+  $('pfErr').classList.add('hidden');
+  var kids = pfKidIds.map(function (id, i) {
+    var n = 'pf' + i, s = document.querySelector('input[name=' + n + 's]:checked');
+    return { id: id, kanji: normName($(n + 'j').value), kana: normName($(n + 'k').value), birth: $(n + 'b').value, sex: s ? s.value : '' };
+  });
+  for (var i = 0; i < kids.length; i++) {
+    var who = kids.length > 1 ? (i + 1) + '人目のお子さんの' : 'お子さんの';
+    if (!kids[i].kanji) return pfErr(who + '名前を入れてください。');
+    if (!hasSpace(kids[i].kanji)) return pfErr(who + '名前は、姓と名の間にスペースを入れてください（例：蒲 太郎）。');
+    if (!kids[i].kana) return pfErr(who + 'ふりがなを入れてください。');
+    if (!hasSpace(kids[i].kana)) return pfErr(who + 'ふりがなは、姓と名の間にスペースを入れてください（例：かば たろう）。');
+    if (!/^[ぁ-んァ-ヶー・\s　]+$/.test(kids[i].kana)) return pfErr(who + 'ふりがなは、ひらがなで入れてください。');
+    if (!kids[i].birth) return pfErr(who + '生年月日を入れてください。');
+  }
+  var parent = {
+    parent: normName($('pfName').value), tel: $('pfTel').value.trim(), email: $('pfMail').value.trim(),
+    zip: $('pfZip').value.trim(), addr: $('pfAddr').value.trim(),
+    photo: (document.querySelector('input[name=pfphoto]:checked') || {}).value || ''
+  };
+  if (!parent.parent) return pfErr('保護者の名前を入れてください。');
+  if (!hasSpace(parent.parent)) return pfErr('保護者の名前は、姓と名の間にスペースを入れてください（例：蒲 花子）。');
+  if (parent.tel.replace(/[^０-９0-9]/g, '').length < 10) return pfErr('電話番号を、市外局番から全部入れてください。');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parent.email)) return pfErr('メールアドレスを確かめてください（@ のあとまで入っているか）。');
+  if (parent.zip.replace(/[^０-９0-9]/g, '').length !== 7) return pfErr('郵便番号を7けたで入れてください。');
+  if (!parent.addr) return pfErr('住所を入れてください。');
+  call('shienProfileSave', { token: token, kids: kids, parent: parent, website: $('website').value }).then(function (r) {
+    mp.children = r.children;
+    profileSaved = true;
+    showHome();
+  }).catch(function (e) { pfErr(e.message); });
+};
 
 function showLogin() {
   pendingBase = null;
