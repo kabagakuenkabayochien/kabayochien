@@ -177,7 +177,7 @@ input:focus { border-color: var(--orange); background: #fff; }
 .lbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border-radius: 18px; padding: 12px 6px; text-decoration: none; color: #5a3d1e; font-weight: 900; font-size: 15px; box-shadow: 0 3px 0 var(--line); border: 3px solid #FFE2A8; transition: transform .1s; }
 .lbtn:active { transform: translateY(3px); }
 .lbtn .li { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: #fff; }
-.lbtn.hp .li { background: #6CC3A0; }
+.lbtn.hp .li { width: 60px; border-radius: 0; } /* かばちゃん（.kfull の絵） */
 .lbtn.ig .li { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
 .lbtn.ig .li svg { width: 24px; height: 24px; }
 /* 次の子育て支援（マイページ） */
@@ -453,7 +453,7 @@ footer svg { width: 100%; height: 34px; display: block; }
     </div>
     <!-- ホームページ・Instagram（リンクを変えるときはここ） -->
     <div class="links">
-      <a class="lbtn hp" href="https://sites.google.com/view/kaba-yochien" target="_blank" rel="noopener"><span class="li" aria-hidden="true">🏫</span>ホームページ</a>
+      <a class="lbtn hp" href="https://sites.google.com/view/kaba-yochien" target="_blank" rel="noopener"><span class="li kfull" aria-hidden="true"></span>ホームページ</a>
       <a class="lbtn ig" href="https://www.instagram.com/kabagakuen.kabayochien/" target="_blank" rel="noopener"><span class="li" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg></span>Instagram</a>
     </div>
     <button class="btn sub" id="profileBtn">✏ 登録している内容を見る・直す<small>住所・電話番号・メールアドレスが変わったときなど</small></button>
