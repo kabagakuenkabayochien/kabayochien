@@ -188,6 +188,9 @@ input:focus { border-color: var(--orange); background: #fff; }
 .nsrow .ni { font-size: 24px; line-height: 1; }
 .nsrow .nd { font-weight: 900; font-size: 16px; color: #5a3d1e; }
 .nsrow .np { font-weight: 700; font-size: 15px; color: #7a6250; }
+.nsrow .nt { font-weight: 900; font-size: 16px; color: var(--orange-d); }
+.nsrow .ni { font-size: 32px; }
+.nsrow .nd { font-size: 19px; }
 .nsrow .ntoday { background: var(--orange); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 900; margin-left: 4px; }
 .nextsh .nsnone { margin: 0; font-size: 14px; color: #7a6250; }
 /* 登録している内容を直す */
@@ -712,7 +715,7 @@ function demoCall(action, body) {
   if (action === 'shienMypage') return { setsuOpen: !demoClosed, kibouOpen: !demoClosed, howKnow: HOW_OPTS, noToken: body.token !== 'demo', children: body.token === 'demo' ? demoMp : [],
     sessions: ['第１回 ５月１６日（土） ９：００~１０：３０（対象：３歳児入園希望者）', '第２回 ５月２５日（月） １０：００~１１：３０（対象：３歳児入園希望者）', '第３回 ６月６日（土） ９：００~１０：３０（対象：満３歳児入園希望者）'],
     mendanAsk: !params.has('nomendan'), contactEmail: 'kaba@example.com',
-    nextPrograms: params.has('nonext') ? [] : (function () { var t = new Date(), f = function (n) { var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + n); return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2); }; return [{ day: f(0), program: 'おひさま' }, { day: f(5), program: 'ひよこクラブ' }, { day: f(7), program: 'おひさま' }]; })(),
+    nextPrograms: params.has('nonext') ? [] : (function () { var t = new Date(), f = function (n) { var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + n); return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2); }; return [{ day: f(0), program: 'おひさま', time: '10:00〜11:30' }, { day: f(5), program: 'ひよこクラブ' }, { day: f(7), program: 'おひさま' }]; })(),
     mendanDays: params.has('nomendan') ? [] : ['7月13日（月）', '7月14日（火）', '7月15日（水）', '7月16日（木）'] };
   if (action === 'shienLogin') return { sent: true };
   if (action === 'shienProfile') return { shien: true, kids: demoMp.map(function (c, i) { return { id: c.id, kanji: c.name, kana: c.kana, birth: i ? '2025/06/03' : '2023/09/14', sex: '男' }; }),
@@ -1280,11 +1283,11 @@ function showHome() {
   var ns = mp.nextPrograms;
   $('homeNext').classList.toggle('hidden', !Array.isArray(ns));
   if (Array.isArray(ns)) {
-    $('homeNext').innerHTML = '<h3>次の子育て支援</h3>' + (ns.length ? ns.map(function (x) {
+    $('homeNext').innerHTML = '<h3>次の子育て支援</h3>' + (ns.length ? ns.slice(0, 1).map(function (x) {
       var m = String(x.day).split('/'), d = new Date(+m[0], +m[1] - 1, +m[2]), look = PROGRAM_LOOK[x.program];
       return '<div class="nsrow"><span class="ni" aria-hidden="true">' + (look ? look[1] : '🌷') + '</span><div><div class="nd">' +
         (+m[1]) + '月' + (+m[2]) + '日（' + '日月火水木金土'.charAt(d.getDay()) + '）' + (x.day === demoYmd() ? '<span class="ntoday">きょう</span>' : '') +
-        '</div><div class="np">' + esc(x.program) + '</div></div></div>';
+        '</div>' + (x.time ? '<div class="nt">🕘 ' + esc(x.time) + '</div>' : '') + '<div class="np">' + esc(x.program) + '</div></div></div>';
     }).join('') : '<p class="nsnone">次の日にちが決まったら、ここにお知らせします。</p>');
   }
   $('homeKids').innerHTML = mp.children.map(function (c, i) {
