@@ -713,6 +713,11 @@ var $ = function (id) { return document.getElementById(id); };
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 
 var appKey = '';
+// 係のパスワード（教務など）。このタブを閉じるまで覚える（端末にはずっと残さない）
+var LOCK_STORE = 'gyouji_lock_key';
+var lockKey = '';
+try { lockKey = sessionStorage.getItem(LOCK_STORE) || ''; } catch (e) {}
+function setLockKey(k) { lockKey = k || ''; try { if (lockKey) sessionStorage.setItem(LOCK_STORE, lockKey); else sessionStorage.removeItem(LOCK_STORE); } catch (e) {} }
 var info = { kindergarten: '', teachers: [] };
 var grade = '';
 var events = [];        // 一覧
@@ -732,7 +737,7 @@ function call(fn) {
   }
   var read = !!READ_FNS[fn];
   var wait = fn === 'getImage' || fn === 'getEvents' ? IMAGE_TIMEOUT : read ? READ_TIMEOUT : WRITE_TIMEOUT;
-  var body = JSON.stringify({ key: appKey, fn: fn, args: args });
+  var body = JSON.stringify({ key: appKey, key2: lockKey, fn: fn, args: args });
   var once = function () { return postOnce(body, wait, read); };
   return once().catch(function (e) {
     // 通信の失敗・時間切れだけやり直す（パスワード違いなどサーバーの返事はそのまま）
@@ -781,6 +786,7 @@ function toast(msg) {
 function showError(e) {
   var m = (e && e.message) || String(e);
   if (m.indexOf('KEY|') === 0) { store(KEY_STORE, null); showLogin(m.slice(4)); return; }
+  if (m.indexOf('LOCK|') === 0) { setLockKey(''); alert(m.slice(5)); return; }
   alert(m);
 }
 function esc(s) {
@@ -848,7 +854,7 @@ $('keyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') 
 function logout() {
   if (dirty && !confirm('保存していない書きかけがあります。パスワードを入れ直しますか？')) return;
   dirty = false;
-  store(KEY_STORE, null); appKey = ''; showLogin('');
+  store(KEY_STORE, null); appKey = ''; setLockKey(''); showLogin('');
 }
 function afterHello(r) {
   info = r || info;
@@ -918,8 +924,10 @@ function renderSections() {
   var others = Object.keys(count).filter(function (s) { return s && list.indexOf(s) < 0; }).sort();
   sectionTargets = list.concat(others);
   var btn = function (s, i, cls, note) {
+    var lk = isLockedSec(s);
     return '<button class="sec-btn' + (cls ? ' ' + cls : '') + '" onclick="openSection(sectionTargets[' + i + '])">' +
-      '<span class="n">' + esc(sectionLabel(s)) + '</span><span class="c">' + (note ? note + '　' : '') + (count[s] ? count[s] + '件' : 'まだありません') + '</span></button>';
+      '<span class="n">' + (lk ? (lockKey ? '🔓 ' : '🔒 ') : '') + esc(sectionLabel(s)) + '</span><span class="c">' + (note ? note + '　' : '') +
+      (lk && !lockKey ? 'パスワードが必要です' : count[s] ? count[s] + '件' : 'まだありません') + '</span></button>';
   };
   var html = sectionTargets.length ? '<div class="sections">' + sectionTargets.map(function (s, i) {
       return btn(s, i, i >= list.length ? 'other' : '', i >= list.length ? '一覧にない係' : '');
@@ -930,9 +938,54 @@ function renderSections() {
     html += '<div class="sec-hint">係が決まっていない記録があります（前から書いてあった記録など）。開いて「↪ 別の組へ移す」で係を選べます。</div>' +
       '<div class="sections">' + btn('', sectionTargets.length - 1, 'other', '') + '</div>';
   }
+  if (lockKey && (info.locked || []).length) {
+    html += '<div class="sec-hint">🔓 ' + esc(info.locked.join('・')) + ' は開いています（このタブを閉じると、また鍵がかかります）。' +
+      '<button class="btn small" style="margin-left:8px" onclick="relock()">🔒 今すぐ鍵をかける</button></div>';
+  }
   $('sectionButtons').innerHTML = html;
 }
+// ===== 係のパスワード（教務など） =====
+function isLockedSec(s) { return !!s && (info.locked || []).indexOf(s) >= 0; }
+function relock() { setLockKey(''); openSections(); toast('鍵をかけました'); }
+// その係を開いてよいか確かめる（パスワードが要る係なら聞く）。開けるときだけ resolve
+var lockWait = null;
+function ensureUnlock(s) {
+  if (!isLockedSec(s) || lockKey) return Promise.resolve();
+  return new Promise(function (resolve) {
+    lockWait = resolve;
+    $('modalBody').innerHTML = '<h3>🔒 「' + esc(s) + '」はパスワードが必要です</h3>' +
+      '<div style="color:var(--sub);font-size:14px">係のパスワード（ふつうのパスワードとは別）を入れてください。' + (DEMO ? '（見本では「見本」）' : '') + '</div>' +
+      '<input type="password" id="lockInput" autocomplete="off" style="width:100%;margin-top:10px;font-size:18px;padding:8px">' +
+      '<div id="lockErr" style="color:#c0392b;min-height:1.4em;margin-top:4px"></div>' +
+      '<div style="text-align:right;margin-top:8px;display:flex;gap:8px;justify-content:flex-end">' +
+        '<button class="btn" onclick="lockWait=null;closeModal()">やめる</button><button class="btn primary" onclick="tryUnlock()">開く</button></div>';
+    $('modal').classList.remove('hidden');
+    $('lockInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+    setTimeout(function () { $('lockInput').focus(); }, 50);
+  });
+}
+function tryUnlock() {
+  var k = $('lockInput').value.trim();
+  if (!k) { $('lockErr').textContent = 'パスワードを入れてください。'; return; }
+  var before = lockKey;
+  lockKey = k;
+  busy(true);
+  call('checkLock').then(function () {
+    busy(false);
+    setLockKey(k);
+    var done = lockWait; lockWait = null;
+    closeModal();
+    if (done) done();
+  }).catch(function (e) {
+    busy(false);
+    lockKey = before;
+    $('lockErr').textContent = String(e.message || '').replace(/^(KEY|LOCK)\|/, '');
+  });
+}
 function openSection(s) {
+  ensureUnlock(s).then(function () { openSectionNow(s); });
+}
+function openSectionNow(s) {
   setGrade(JIMU, s);
   $('searchInput').value = '';
   returnTo = 'list';
@@ -2548,6 +2601,15 @@ function renderMove(jimuStep) {
 }
 function doMove(i) {
   var to = moveTargets[i][0], sec = moveTargets[i][1];
+  // パスワードが要る係へ移すときは、先にパスワードを聞く
+  if (to === JIMU && isLockedSec(sec) && !lockKey) {
+    closeModal();
+    ensureUnlock(sec).then(function () { doMoveTo(to, sec); });
+    return;
+  }
+  doMoveTo(to, sec);
+}
+function doMoveTo(to, sec) {
   var from = current.grade;
   var toText = to + (to === JIMU ? '（' + sec + '）' : '');
   var note = (from === JIMU) !== (to === JIMU) && !isFree(current) ?
@@ -2814,8 +2876,10 @@ var demoApi = {
   hello: function () {
     var secs; try { secs = JSON.parse(store('gyouji_demo_sections') || 'null'); } catch (e) { secs = null; }
     return { kindergarten: '蒲幼稚園（見本）', teachers: ['山田', '佐藤', '鈴木'], stamps: ['園長', '主任', '担任'], grades: GRADES,
-      sections: secs || ['表現', '健康', '園庭', '学籍', 'ベルマーク', 'パソコン', '園内管理', '図書', '子育て支援', '防災', '給食', '衛生', '購買会計'] };
+      sections: secs || ['教務', '表現', '健康', '園庭', '学籍', 'ベルマーク', 'パソコン', '園内管理', '図書', '子育て支援', '防災', '給食', '衛生', '購買会計'], locked: ['教務'] };
   },
+  // 見本では、係のパスワードは「見本」
+  checkLock: function () { if (lockKey !== '見本') throw new Error('係のパスワードが違います。'); return true; },
   saveSections: function (list) {
     var names = list.map(function (x) { return x.name; });
     var db = demoDb();
@@ -2828,7 +2892,7 @@ var demoApi = {
   },
   listEvents: function (g) {
     var db = demoDb();
-    return db.events.filter(function (e) { return e.grade === g; }).map(function (e) { return demoSummary(e, db); })
+    return db.events.filter(function (e) { return e.grade === g && !(e.grade === JIMU && isLockedSec(e.section) && lockKey !== '見本'); }).map(function (e) { return demoSummary(e, db); })
       .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
   },
   getEvents: function (ids) { return ids.map(function (id) { return demoApi.getEvent(id); }); },
