@@ -251,7 +251,7 @@ input:focus { border-color: var(--orange); background: #fff; }
 .town { background: #fff; border-radius: 22px; padding: 14px 14px 12px; margin-bottom: 16px; box-shadow: 0 3px 0 var(--line), 0 8px 24px rgba(180, 120, 60, .08); border: 3px solid #BFE3F7; }
 .town h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; line-height: 1.35; color: #5a3d1e; text-align: center; }
 .town h3 .ct { font-size: 19px; font-weight: 900; color: #3a8fd0; }
-.tw-stage { position: relative; width: 100%; aspect-ratio: 320 / 210; border-radius: 16px; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+.tw-stage { position: relative; width: 100%; aspect-ratio: 320 / 210; border-radius: 16px; overflow: hidden; isolation: isolate; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   background: linear-gradient(#9fdcff, #dff4ff 60%); }
 .town.eve .tw-stage { background: linear-gradient(#ffb27a, #ffe0b8 60%); }
 .town.night .tw-stage { background: linear-gradient(#1d2a5c, #4a5a96 60%); }
