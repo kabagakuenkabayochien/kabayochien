@@ -330,6 +330,17 @@ input:focus { border-color: var(--orange); background: #fff; }
 .tw-say { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%) scale(0); transform-origin: 50% 100%; white-space: nowrap;
   background: #fff; border: 2px solid #5a3d1e; border-radius: 12px; padding: 1px 7px; font-size: 11px; font-weight: 900; color: #5a3d1e; transition: transform .2s; pointer-events: none; }
 .tw-say.on { transform: translateX(-50%) scale(1); }
+/* みんなであそぶ（ボール投げ・なわとび・ままごと） */
+.tw-ball { position: absolute; width: 4.2%; aspect-ratio: 1; margin: -2.1% 0 0 -2.1%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff 0 14%, #ff6b6b 15% 52%, #ffd66b 53% 70%, #ff6b6b 71%); box-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
+.tw-rope { position: absolute; border: 3.5px solid #e0663a; border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; box-sizing: border-box; pointer-events: none; transform-origin: 50% 0; }
+.tw-ch.turn .tw-bob { animation: twTurn .45s ease-in-out infinite alternate; }
+@keyframes twTurn { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.tw-mat { position: absolute; width: 30%; height: 11%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .55) 0 6px, transparent 6px 12px), repeating-linear-gradient(0deg, rgba(255, 255, 255, .55) 0 6px, transparent 6px 12px), #ff9fb6;
+  box-shadow: 0 2px 0 rgba(90, 60, 30, .18); }
+.tw-food { position: absolute; transform: translate(-50%, -70%); font-size: 13px; line-height: 1; pointer-events: none; animation: twFood .5s ease-out; }
+@keyframes twFood { from { transform: translate(-50%, -160%) scale(.3); opacity: 0; } }
 .tw-msg { margin: 8px 2px 0; font-size: 12.5px; color: #7a6250; text-align: center; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   .tw-ch.walking { transition: none; }
@@ -1099,7 +1110,7 @@ var TOWN_BG = '<svg class="tw-bg" viewBox="0 0 320 210" preserveAspectRatio="non
   '<circle cx="89" cy="50" r="9" fill="#fff" stroke="#e0663a" stroke-width="1.5"/>' +
   '<path d="M89,44 V50 L93,52" stroke="#5a3d1e" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
   '<rect x="66" y="69" width="46" height="11" rx="5.5" fill="#ffd66b"/>' +
-  '<text x="89" y="77.3" text-anchor="middle" font-size="6.6" font-weight="900" fill="#8a4b1e" font-family="Zen Maru Gothic, sans-serif">かばちゃんず ようちえん</text>' +
+  '<text x="89" y="77.3" text-anchor="middle" font-size="6.6" font-weight="900" fill="#8a4b1e" font-family="Zen Maru Gothic, sans-serif">かばようちえん</text>' +
   '<rect x="38" y="86" width="22" height="16" rx="3" fill="#bfe6ff" stroke="#e8b98a" stroke-width="1.2"/>' +
   '<rect x="118" y="86" width="22" height="16" rx="3" fill="#bfe6ff" stroke="#e8b98a" stroke-width="1.2"/>' +
   '<path d="M77,120 V96 Q89,86 101,96 V120 Z" fill="#c98a5e"/><circle cx="96" cy="108" r="1.4" fill="#ffd66b"/>' +
@@ -1141,7 +1152,7 @@ function townHtml(kids) {
   var msg = !chars.length ? '子育て支援に来て かばちゃんずを GET すると、ここに なかまが やってくるよ！'
     : mode === 'night' ? 'みんな ぐっすり ねむっているよ。おやすみなさい 🌙'
     : 'いま <b>' + chars.length + '</b> たいが くらしているよ。さわってみてね！';
-  return '<div class="town ' + mode + '"><h3>' + esc(names) + 'の<br><span class="ct">かばちゃんず ようちえん</span></h3>' +
+  return '<div class="town ' + mode + '"><h3>' + esc(names) + 'の<br><span class="ct">かばようちえん</span></h3>' +
     '<div class="tw-stage" id="twStage"><div class="tw-stars">' + stars + '</div><div class="tw-sun"></div>' +
     '<div class="tw-cloud a"></div><div class="tw-cloud b"></div>' + TOWN_BG + '<div class="kf tw-cho" aria-hidden="true"></div>' +
     chars.map(function (ch) {
@@ -1172,24 +1183,160 @@ function startTown() {
     clearTimeout(el._sayT); el._sayT = setTimeout(function () { b.classList.remove('on'); }, ms || 1800);
   };
   var once = function (el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); townLater(function () { el.classList.remove(cls); }, ms); };
+  // ひとりのときの動き。みんなであそぶ（el._busy）あいだは止まる。el._gen が変わったら、前の予定は捨てる
   var act = function (el) {
-    if (!document.body.contains(el)) return;
+    if (!document.body.contains(el) || el._busy) return;
+    var g = el._gen, mine = function (fn) { return function () { if (el._gen === g) fn(); }; };
     var r = Math.random();
     if (r < .62) {
-      var x = 8 + Math.random() * 84, y = 64 + Math.random() * 30;
-      var dist = Math.sqrt(Math.pow(x - el._x, 2) + Math.pow((y - el._y) * 1.5, 2));
-      var sec = Math.max(1.2, dist / (mode === 'eve' ? 7 : 11));
-      el.classList.toggle('left', x < el._x);
-      el.classList.add('walking');
-      place(el, x, y, sec);
-      townLater(function () { el.classList.remove('walking'); el.style.transitionDuration = '0s'; townLater(function () { act(el); }, 600 + Math.random() * 2200); }, sec * 1000);
+      // みんながあそんでいるあいだは、ほかの子は奥（上のほう）をおさんぽ
+      var x = 8 + Math.random() * 84, y = gameOn ? 62 + Math.random() * 7 : 64 + Math.random() * 30;
+      var sec = walkTo(el, x, y);
+      townLater(mine(function () { el.classList.remove('walking'); el.style.transitionDuration = '0s'; townLater(mine(function () { act(el); }), 600 + Math.random() * 2200); }), sec * 1000);
       return;
     }
     if (r < .78) once(el, 'hop', 1100);
     else if (r < .86) once(el, 'spin', 900);
     else say(el, TOWN_SAY[Math.floor(Math.random() * TOWN_SAY.length)]);
-    townLater(function () { act(el); }, 1500 + Math.random() * 2500);
+    townLater(mine(function () { act(el); }), 1500 + Math.random() * 2500);
   };
+  var walkTo = function (el, x, y, run) {
+    var dist = Math.sqrt(Math.pow(x - el._x, 2) + Math.pow((y - el._y) * 1.5, 2));
+    var sec = Math.max(.6, dist / ((mode === 'eve' ? 7 : 11) * (run ? 2.2 : 1)));
+    if (Math.abs(x - el._x) > .5) el.classList.toggle('left', x < el._x);
+    el.classList.add('walking');
+    place(el, x, y, sec);
+    return sec;
+  };
+  // キャラの高さ（ステージの高さに対する %）。画像はほぼ正方形
+  var tall = function (el) { return parseFloat(el.style.width) * 320 / 210; };
+  var face = function (el, other) { el.classList.toggle('left', other._x < el._x); };
+
+  // ===== みんなであそぶ =====
+  var gameOn = false;
+  // 遊ぶキャラを集める：今の動きを止めて（_gen を進める）、決めた場所へ歩かせる。そろったら go(最後に着くまでの ms)
+  var gather = function (who, spots, go) {
+    var wait = 0;
+    who.forEach(function (el, i) {
+      el._busy = true; el._gen = (el._gen || 0) + 1;
+      el.classList.remove('hop', 'spin');
+      wait = Math.max(wait, walkTo(el, spots[i][0], spots[i][1], true)); // あそびには走っていく
+    });
+    townLater(function () {
+      who.forEach(function (el) { el.classList.remove('walking'); el.style.transitionDuration = '0s'; });
+      go();
+    }, wait * 1000 + 150);
+  };
+  var release = function (who, props) {
+    props.forEach(function (p) { if (p && p.parentNode) p.parentNode.removeChild(p); });
+    who.forEach(function (el, i) {
+      el._busy = false; el._gen = (el._gen || 0) + 1;
+      el.classList.remove('turn');
+      townLater(function () { act(el); }, 400 + i * 500);
+    });
+    gameOn = false;
+    townLater(nextGame, 5000 + Math.random() * 7000);
+  };
+  var prop = function (cls, html) { var d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; stage.appendChild(d); return d; };
+
+  // ボール投げ：2たいが向かい合って、ボールをぽーん
+  var gameBall = function (who) {
+    var y = 80 + Math.random() * 10, cx = 26 + Math.random() * 48;
+    gather(who, [[cx - 18, y], [cx + 18, y + 2]], function () {
+      var a = who[0], b = who[1];
+      face(a, b); face(b, a);
+      say(a, 'いくよー！', 1200);
+      var ball = prop('tw-ball'), n = 0, times = 5 + Math.floor(Math.random() * 3);
+      ball.style.zIndex = 2000;
+      var hand = function (el) { return [el._x + (el.classList.contains('left') ? -3 : 3), el._y - tall(el) * .55]; };
+      var p0 = hand(a); ball.style.left = p0[0] + '%'; ball.style.top = p0[1] + '%';
+      var toss = function () {
+        if (!document.body.contains(ball)) return;
+        var from = n % 2 ? b : a, to = n % 2 ? a : b, s = hand(from), e = hand(to), peak = 22 + Math.random() * 10, ks = [];
+        for (var k = 0; k <= 10; k++) { var t = k / 10; ks.push({ left: (s[0] + (e[0] - s[0]) * t) + '%', top: (s[1] + (e[1] - s[1]) * t - peak * 4 * t * (1 - t)) + '%' }); }
+        once(from, 'hop', 600);
+        if (ball.animate) ball.animate(ks, { duration: 1000, easing: 'linear', fill: 'forwards' });
+        townLater(function () {
+          ball.style.left = e[0] + '%'; ball.style.top = e[1] + '%';
+          n++;
+          if (n === 2) say(to, 'ナイス！', 1000);
+          if (n >= times) { say(to, 'たのしかった！', 1400); townLater(function () { release(who, [ball]); }, 1400); return; }
+          if (n === times - 1) say(to, 'もういっかい！', 1000);
+          townLater(toss, 350);
+        }, 1000);
+      };
+      townLater(toss, 700);
+    });
+  };
+
+  // なわとび：2たいが大なわを回して、まん中の子がぴょんぴょん
+  var gameRope = function (who) {
+    var y = 84 + Math.random() * 6, cx = 30 + Math.random() * 40;
+    gather(who, [[cx - 17, y], [cx + 17, y], [cx, y + 1]], function () {
+      var l = who[0], r = who[1], j = who[2];
+      face(l, j); face(r, j);
+      l.classList.add('turn'); r.classList.add('turn');
+      var rope = prop('tw-rope');
+      var hy = y - tall(l) * .5;
+      rope.style.left = (l._x + 4) + '%'; rope.style.width = (r._x - l._x - 8) + '%';
+      rope.style.top = hy + '%'; rope.style.height = (y - hy + 1) + '%';
+      rope.style.zIndex = Math.round(j._y * 10) + 1;
+      var period = 900, jumps = 8 + Math.floor(Math.random() * 4);
+      if (rope.animate) rope.animate([{ transform: 'perspective(300px) rotateX(0deg)' }, { transform: 'perspective(300px) rotateX(360deg)' }], { duration: period, iterations: jumps, easing: 'linear' });
+      var bob = j.querySelector('.tw-bob');
+      if (bob.animate) bob.animate([{ transform: 'translateY(-34%) scale(.96,1.05)', offset: 0 }, { transform: 'translateY(0%)', offset: .3 }, { transform: 'translateY(0%)', offset: .7 },
+        { transform: 'translateY(-34%) scale(.96,1.05)', offset: 1 }], { duration: period, iterations: jumps, easing: 'ease-in-out' });
+      say(l, 'せーの！', 900);
+      for (var k = 1; k <= Math.min(jumps, 10); k++) (function (k) { townLater(function () { say(j, toZenNum(k) + '！', 500); }, k * period); })(k);
+      townLater(function () {
+        say(j, 'やったー！', 1400); once(l, 'hop', 1100); once(r, 'hop', 1100);
+        townLater(function () { release(who, [rope]); }, 1500);
+      }, jumps * period + 200);
+    });
+  };
+  var toZenNum = function (n) { return String(n).replace(/[0-9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0xFEE0); }); };
+
+  // ままごと：ピクニックシートに集まって、いただきます
+  var gameHouse = function (who) {
+    var mx = 24 + Math.random() * 40, my = 87;
+    var spots = [[mx - 15, my + 2], [mx + 15, my + 2], [mx, my - 4]].slice(0, who.length);
+    var mat = prop('tw-mat');
+    mat.style.left = mx + '%'; mat.style.top = my + '%'; mat.style.zIndex = Math.round((my - 6) * 10);
+    gather(who, spots, function () {
+      who.forEach(function (el) { el.classList.toggle('left', el._x > mx); });
+      if (who[2]) who[2].classList.toggle('left', Math.random() < .5);
+      var foods = ['🍙', '🍰', '🍵', '🍓', '🍳', '🍩'].sort(function () { return Math.random() - .5; }).slice(0, 3), props = [mat];
+      var lines = [[0, 'どうぞ', 0], [1, 'ありがとう！', 1300], [0, 'いただきます！', 3000], [1, 'いただきます！', 3100], [2, 'もぐもぐ', 4400], [1, 'おいしいね！', 5200], [0, 'おかわり！', 6600], [2, 'ごちそうさま！', 8000]];
+      foods.forEach(function (f, i) {
+        townLater(function () {
+          var fd = prop('tw-food', f);
+          fd.style.left = (mx - 8 + i * 8) + '%'; fd.style.top = (my + (i === 1 ? -1 : 1)) + '%'; fd.style.zIndex = Math.round((my - 5) * 10);
+          props.push(fd);
+          once(who[i % who.length], 'hop', 600);
+        }, 300 + i * 700);
+      });
+      lines.forEach(function (ln) {
+        var el = who[ln[0] % who.length];
+        townLater(function () { say(el, ln[1], 1200); if (ln[1] === 'いただきます！') once(el, 'hop', 600); }, ln[2] + 2200);
+      });
+      townLater(function () { release(who, props); }, 11500);
+    });
+  };
+
+  // 次のあそび：ひまなキャラから選ぶ（2たい→ボール・ままごと、3たい以上→なわとびも）
+  function nextGame() {
+    if (gameOn || mode === 'night' || still || !document.body.contains(stage)) return;
+    var free = els.filter(function (el) { return !el._busy; }).sort(function () { return Math.random() - .5; });
+    if (free.length < 2) return;
+    var games = [gameBall, gameHouse];
+    if (free.length >= 3) games.push(gameRope, gameRope);
+    var gm = games[Math.floor(Math.random() * games.length)];
+    // 見本：&game=ball / rope / house で、そのあそびにする
+    var want = DEMO && { ball: gameBall, rope: gameRope, house: gameHouse }[params.get('game')];
+    if (want && (want !== gameRope || free.length >= 3)) gm = want;
+    gameOn = true;
+    gm(free.slice(0, gm === gameRope || (gm === gameHouse && free.length >= 3) ? 3 : 2));
+  }
   els.forEach(function (el, i) {
     if (mode === 'night') {
       // 夜は園舎の前にならんで、すやすや
@@ -1208,6 +1355,8 @@ function startTown() {
       say(el, el.getAttribute('data-name') + 'だよ！', 1800);
     };
   });
+  // 2たい以上いれば、ときどきみんなであそぶ（はじめは少したってから）
+  if (els.length >= 2) townLater(nextGame, 2500 + Math.random() * 2000);
   // 園長先生（かばちゃん）がまどから「おはよう」
   var cho = stage.querySelector('.tw-cho');
   if (cho) cho.onclick = function () {
