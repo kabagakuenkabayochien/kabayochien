@@ -729,7 +729,7 @@ var demoHiyokoBooked = {};
 function demoHiyoko() {
   var t = new Date(), d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 5);
   return { open: true, day: params.has('nohiyoko') ? '' : d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2),
-    time: '10:00〜11:30', ages: params.has('hiyokoage') ? ['1歳児', '2歳児'] : [],
+    time: '10:00〜11:30', ages: params.has('hiyokoage') ? [(d.getMonth() + 1) + '月' + new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() + '日までに2歳になる'] : [],
     kids: demoMp.map(function (c) { return { id: c.id, ok: !params.has('hiyokoage') || c.cls !== '0歳児', booked: !!demoHiyokoBooked[c.id] }; }) };
 }
 function demoCall(action, body) {

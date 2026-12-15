@@ -2790,7 +2790,7 @@ function demoHiyoko() {
     demoDb.hiyoko.byDay[day] = demoDb.children.slice(0, 3).map(function (c, i) { return { id: c.id, at: todayText() + ' 0' + (8 + i) + ':1' + i, how: i === 2 ? '先生' : 'マイページ' }; });
   }
   var today = todayText(), next = Object.keys(pi.schedule).filter(function (d) { return d > today && pi.schedule[d] === 'ひよこクラブ'; }).sort()[0] || '';
-  return { open: demoDb.hiyoko.open, ages: ['1歳児', '2歳児'], next: next, byDay: demoDb.hiyoko.byDay };
+  return { open: demoDb.hiyoko.open, ages: next ? [Number(next.slice(5, 7)) + '月' + new Date(+next.slice(0, 4), +next.slice(5, 7), 0).getDate() + '日までに2歳になる'] : [], next: next, byDay: demoDb.hiyoko.byDay };
 }
 function demoSurvey() {
   var s = demoDb.survey || (demoDb.survey = { on: false, skip: false, sent: 0, at: '' });
@@ -3323,7 +3323,7 @@ function hiyokoSec(day) {
   if (day === hy.next) {
     h += '<label class="pointsSw" style="margin-top:8px"><input type="checkbox" id="hiyokoChk"' + (hy.open ? ' checked' : '') + '> マイページから申し込めるようにする</label>' +
       '<div class="small muted" style="margin:2px 0 0 30px">次のひよこクラブです。保護者は前の日まで、マイページのボタンで申し込み・取り消しができます' +
-      (hy.ages && hy.ages.length ? '（対象：' + esc(hy.ages.join('・')) + '）' : '（対象の年齢は「⚙ 設定」で決められます）') + '。</div>';
+      (hy.ages && hy.ages.length ? '（対象：' + esc(hy.ages.join('・')) + '子）' : '（対象の年齢は「⚙ 設定」で決められます）') + '。</div>';
   }
   return h + '</div>';
 }
