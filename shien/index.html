@@ -345,8 +345,32 @@ input:focus { border-color: var(--orange); background: #fff; }
 .town.night .tw-swing { opacity: .55; }
 .tw-ch.oni::after { content: '👹'; position: absolute; left: -8%; top: -10%; font-size: 20px; line-height: 1; animation: twOni .5s ease-in-out infinite alternate; }
 @keyframes twOni { to { transform: translateY(-3px) rotate(-8deg); } }
-.tw-ch.car .tw-bob::after { content: ''; position: absolute; left: 2%; right: 2%; bottom: 2%; height: 38%; background: linear-gradient(#6bb8f0 0 30%, #4aa3e8 30%); border: 2px solid #fff; border-radius: 6px 6px 4px 4px; box-shadow: 0 2px 0 rgba(0, 0, 0, .2); }
-.tw-ch.car.lead .tw-bob::after { background: linear-gradient(#ff8f84 0 30%, #ff6b5c 30%); }
+/* 電車：車体（窓・白い帯）、車輪、先頭はライトと光 */
+.tw-ch.car .tw-bob::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8%; height: 40%; box-sizing: border-box;
+  border: 2px solid #2f6fa8; border-radius: 8px 8px 4px 4px; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 2px 0 rgba(0, 0, 0, .2);
+  background:
+    linear-gradient(160deg, #fff 0 18%, #bfe8ff 19%) 12% 22% / 30% 38% no-repeat,
+    linear-gradient(160deg, #fff 0 18%, #bfe8ff 19%) 88% 22% / 30% 38% no-repeat,
+    linear-gradient(#fff, #fff) 0 76% / 100% 10% no-repeat,
+    #4aa3e8; }
+.tw-ch.car .tw-bob::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: 0; height: 16%; z-index: 1;
+  background: radial-gradient(circle closest-side, #fff 0 22%, #444 26% 88%, transparent 92%) 8% 0 / 26% 100% no-repeat,
+    radial-gradient(circle closest-side, #fff 0 22%, #444 26% 88%, transparent 92%) 92% 0 / 26% 100% no-repeat; }
+.tw-ch.car.walking .tw-bob::before { animation: twWheel .3s steps(2) infinite; }
+@keyframes twWheel { 50% { transform: translateY(-6%); } }
+.tw-ch.car.lead .tw-bob::after { border-color: #b8372b; border-radius: 8px 20px 6px 4px;
+  background:
+    radial-gradient(circle closest-side, #fffbd0 0 45%, #ffd23f 50% 85%, transparent 90%) 100% 66% / 26% 40% no-repeat,
+    linear-gradient(160deg, #fff 0 18%, #bfe8ff 19%) 22% 22% / 34% 38% no-repeat,
+    linear-gradient(#fff, #fff) 0 76% / 100% 10% no-repeat,
+    #ff6b5c; }
+.tw-ch.car.lead::before { content: ''; position: absolute; left: 91%; bottom: 15%; width: 13%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; z-index: 2;
+  background: radial-gradient(circle, #fff 0 35%, #ffe45c 60%, #ffc400);
+  box-shadow: 0 0 6px 3px rgba(255, 214, 40, .95), 0 0 16px 8px rgba(255, 236, 120, .6);
+  animation: twBeam .45s ease-in-out infinite alternate; }
+.tw-ch.car.lead.left::before { left: auto; right: 91%; }
+@keyframes twBeam { from { transform: scale(.8); opacity: .75; } to { transform: scale(1.15); opacity: 1; } }
+.tw-ch.car.left .tw-bob::after { transform: scaleX(-1); }
 .tw-ch.dig .tw-bob { animation: twDig .38s ease-in-out infinite alternate; }
 @keyframes twDig { from { transform: rotate(0deg); } to { transform: translateY(5%) rotate(10deg); } }
 .tw-mound { position: absolute; width: 11%; height: 7%; transform: translate(-50%, -100%) scale(.1, .1); transform-origin: 50% 100%; border-radius: 50% 50% 8% 8% / 100% 100% 8% 8%; pointer-events: none;
