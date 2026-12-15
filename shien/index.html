@@ -197,6 +197,18 @@ input:focus { border-color: var(--orange); background: #fff; }
 .pfkid { border: 2px dashed var(--line); border-radius: 16px; padding: 4px 12px 12px; margin-bottom: 12px; }
 .pfkid h3 { margin: 8px 0 0; font-size: 16px; color: var(--orange-d); }
 #profileBtn small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+/* ひよこクラブの申し込み */
+.nextsh.hiyo { border-color: #FFE066; background: linear-gradient(#FFFBE6, #fff 60%); }
+.hiyo .hkids { margin: 6px 0 4px; }
+.hiyo .hk { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; margin-top: 6px; background: #fff; border: 2px solid var(--line); font-weight: 700; cursor: pointer; }
+.hiyo .hk input { width: 22px; height: 22px; accent-color: var(--orange); flex: none; }
+.hiyo .hk.booked { background: #E9F7EF; border-color: #BFE6CF; cursor: default; }
+.hiyo .hk .hs { margin-left: auto; color: #2E7D4F; font-size: 14px; font-weight: 900; white-space: nowrap; }
+.hiyo .hk .hx { margin-left: 8px; background: none; border: 0; color: #9a7a60; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 4px; }
+.hiyo .btn { margin-top: 10px; }
+.hiyo .hnote { margin: 8px 0 0; font-size: 13px; color: #7a6250; line-height: 1.6; }
+.hiyo .hdone { background: #E9F7EF; color: #2E7D4F; border-radius: 14px; padding: 10px 12px; font-weight: 900; margin-top: 8px; }
+.hiyo .herr { color: #C0392B; font-weight: 700; margin-top: 8px; }
 .pfok { background: #E9F7EF; color: #2E7D4F; border-radius: 14px; padding: 10px 14px; font-weight: 700; margin-bottom: 14px; }
 
 /* かばちゃんずを集めよう（コレクション） */
@@ -440,6 +452,8 @@ footer svg { width: 100%; height: 34px; display: block; }
   <!-- マイページ：その家の子と、申し込みの様子 -->
   <section id="vHome" class="hidden">
     <div id="homeNext" class="nextsh hidden"></div>
+    <!-- ひよこクラブの申し込み（次のひよこクラブにボタン1つで） -->
+    <div id="homeHiyoko" class="nextsh hiyo hidden"></div>
     <div id="homeKids"></div>
     <div id="homeBtns"></div>
     <div id="homeCards"></div>
@@ -710,13 +724,26 @@ function demoStage(body, apply) {
   kids.forEach(apply);
   return { token: 'demo', children: demoMp, done: kids.map(function (c) { return c.id; }), mail: 'sent' };
 }
+// 見本のひよこクラブ：?nohiyoko＝日が決まっていない、?hiyokoage＝空（0歳児）は対象外
+var demoHiyokoBooked = {};
+function demoHiyoko() {
+  var t = new Date(), d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 5);
+  return { open: true, day: params.has('nohiyoko') ? '' : d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2),
+    time: '10:00〜11:30', ages: params.has('hiyokoage') ? ['1歳児', '2歳児'] : [],
+    kids: demoMp.map(function (c) { return { id: c.id, ok: !params.has('hiyokoage') || c.cls !== '0歳児', booked: !!demoHiyokoBooked[c.id] }; }) };
+}
 function demoCall(action, body) {
   if (action === 'shienInfo') return { howKnow: HOW_OPTS };
   if (action === 'shienMypage') return { setsuOpen: !demoClosed, kibouOpen: !demoClosed, howKnow: HOW_OPTS, noToken: body.token !== 'demo', children: body.token === 'demo' ? demoMp : [],
     sessions: ['第１回 ５月１６日（土） ９：００~１０：３０（対象：３歳児入園希望者）', '第２回 ５月２５日（月） １０：００~１１：３０（対象：３歳児入園希望者）', '第３回 ６月６日（土） ９：００~１０：３０（対象：満３歳児入園希望者）'],
     mendanAsk: !params.has('nomendan'), contactEmail: 'kaba@example.com',
     nextPrograms: params.has('nonext') ? [] : (function () { var t = new Date(), f = function (n) { var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + n); return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2); }; return [{ day: f(0), program: 'おひさま', time: '10:00〜11:30' }, { day: f(5), program: 'ひよこクラブ' }, { day: f(7), program: 'おひさま' }]; })(),
-    mendanDays: params.has('nomendan') ? [] : ['7月13日（月）', '7月14日（火）', '7月15日（水）', '7月16日（木）'] };
+    mendanDays: params.has('nomendan') ? [] : ['7月13日（月）', '7月14日（火）', '7月15日（水）', '7月16日（木）'],
+    hiyoko: demoHiyoko() };
+  if (action === 'shienHiyoko') {
+    body.ids.forEach(function (id) { if (body.cancel) delete demoHiyokoBooked[id]; else demoHiyokoBooked[id] = true; });
+    return { hiyoko: demoHiyoko(), mail: body.cancel ? undefined : 'sent' };
+  }
   if (action === 'shienLogin') return { sent: true };
   if (action === 'shienProfile') return { shien: true, kids: demoMp.map(function (c, i) { return { id: c.id, kanji: c.name, kana: c.kana, birth: i ? '2025/06/03' : '2023/09/14', sex: '男' }; }),
     parent: { parent: '小林 花子', tel: '090-0000-1111', email: 'hanako@example.com', zip: '430-0000', addr: '浜松市中央区○○町1-2-3', photo: 'のせてもよい' } };
@@ -1290,6 +1317,7 @@ function showHome() {
         '</div>' + (x.time ? '<div class="nt">🕘 ' + esc(x.time) + '</div>' : '') + '<div class="np">' + esc(x.program) + '</div></div></div>';
     }).join('') : '<p class="nsnone">次の日にちが決まったら、ここにお知らせします。</p>');
   }
+  renderHiyoko('');
   $('homeKids').innerHTML = mp.children.map(function (c, i) {
     var row = function (k, v, ok) { return '<div class="st"><span class="k">' + k + '</span><span class="v ' + (ok ? 'ok' : 'yet') + '">' + esc(v) + '</span></div>'; };
     return '<div class="mkid"><div class="top"><button class="avbtn" data-avpick="' + esc(c.id) + '" aria-label="' + esc(c.name) + 'さんのキャラクターをえらぶ">' + avatar(c, i) + '<span class="avpen">✏</span></button>' +
@@ -1315,6 +1343,68 @@ function showHome() {
   show('vHome');
   startTown();
 }
+
+// ===== マイページ：ひよこクラブの申し込み =====
+//   次のひよこクラブ（カレンダーで入れた日）に、ボタン1つで申し込む。前の日まで。きょうだいは ✓ で選ぶ（はじめは全員に ✓）
+function dayText(s) {
+  var m = String(s).split('/'), d = new Date(+m[0], +m[1] - 1, +m[2]);
+  return (+m[1]) + '月' + (+m[2]) + '日（' + '日月火水木金土'.charAt(d.getDay()) + '）';
+}
+function renderHiyoko(flash) {
+  var h = mp.hiyoko, el = $('homeHiyoko');
+  // コード.gs が古い・受け付けていない（設定で「しない」）ときは出さない
+  el.classList.toggle('hidden', !h || !h.open);
+  if (!h || !h.open) return;
+  var out = '<h3>🐣 ひよこクラブの申し込み</h3>';
+  if (!h.day) { el.innerHTML = out + '<p class="nsnone">次のひよこクラブの日が決まったら、ここから申し込めます。</p>'; return; }
+  var name = function (id) { var c = mp.children.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; };
+  var kids = (h.kids || []).filter(function (k) { return name(k.id); });
+  var okKids = kids.filter(function (k) { return k.ok; });
+  var open = okKids.filter(function (k) { return !k.booked; }), booked = okKids.filter(function (k) { return k.booked; });
+  out += '<div class="nsrow"><span class="ni" aria-hidden="true">🐣</span><div><div class="nd">' + dayText(h.day) + '</div>' +
+    (h.time ? '<div class="nt">🕘 ' + esc(h.time) + '</div>' : '') + '<div class="np">次のひよこクラブ</div></div></div>';
+  if (!okKids.length) {
+    el.innerHTML = out + '<p class="hnote">ひよこクラブは、' + esc((h.ages || []).join('・')) + 'のお子さんが対象です。</p>';
+    return;
+  }
+  out += '<div class="hkids">' + booked.map(function (k) {
+    return '<div class="hk booked">' + esc(name(k.id)) + 'さん<span class="hs">✓ 申し込み済み</span><button class="hx" data-hcancel="' + esc(k.id) + '">取り消す</button></div>';
+  }).join('');
+  // まだ申し込んでいない子：1人だけなら ✓ なしでボタンだけ、2人以上なら ✓ で選ぶ
+  if (open.length > 1) out += open.map(function (k) {
+    return '<label class="hk"><input type="checkbox" value="' + esc(k.id) + '" checked>' + esc(name(k.id)) + 'さん</label>';
+  }).join('');
+  out += '</div>';
+  if (flash) out += '<div class="hdone">' + flash + '</div>';
+  if (open.length) {
+    out += '<button class="btn main" id="hiyokoBtn" data-ids="' + esc(open.map(function (k) { return k.id; }).join(',')) + '">' +
+      (open.length === 1 ? esc(name(open[0].id)) + 'さん、' : '') + 'この日に申し込む</button>';
+  }
+  out += '<div class="herr hidden" id="hiyokoErr"></div>' +
+    '<p class="hnote">申し込み・取り消しは、前の日までです。当日お休みするときは、お電話（053-461-2612）でお知らせください。</p>';
+  el.innerHTML = out;
+}
+function hiyokoErr(msg) { var e = $('hiyokoErr'); if (e) { e.textContent = msg; e.classList.remove('hidden'); } }
+$('homeHiyoko').addEventListener('click', function (e) {
+  var b = e.target.closest('#hiyokoBtn'), x = e.target.closest('[data-hcancel]');
+  if (!b && !x) return;
+  var ids, cancel = !!x;
+  if (cancel) {
+    ids = [x.getAttribute('data-hcancel')];
+    var nm = (mp.children.filter(function (c) { return c.id === ids[0]; })[0] || {}).name || '';
+    if (!confirm(dayText(mp.hiyoko.day) + 'のひよこクラブの申し込みを取り消しますか？（' + nm + 'さん）')) return;
+  } else {
+    var boxes = [].slice.call(document.querySelectorAll('#homeHiyoko .hk input'));
+    ids = boxes.length ? boxes.filter(function (i) { return i.checked; }).map(function (i) { return i.value; }) : b.getAttribute('data-ids').split(',');
+    if (!ids.length) { hiyokoErr('申し込むお子さんに ✓ をつけてください。'); return; }
+  }
+  call('shienHiyoko', { token: token, ids: ids, day: mp.hiyoko.day, cancel: cancel }).then(function (r) {
+    mp.hiyoko = r.hiyoko;
+    if (cancel) { renderHiyoko('申し込みを取り消しました。'); return; }
+    renderHiyoko('🎉 申し込みました！' + (r.mail === 'sent' ? '<br><small style="font-weight:700">確認のメールをお送りしました。</small>' : ''));
+    if (typeof confetti === 'function') confetti();
+  }).catch(function (err) { hiyokoErr(err.message); });
+});
 
 // ===== マイページ：名前の左の丸のキャラクターを選ぶ =====
 var avPickId = '';

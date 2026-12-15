@@ -310,6 +310,8 @@ details.seti.changed > summary b::after { content: '　● 直しました'; col
 .vtable tr[data-open], .vtable tr[data-month] { cursor: pointer; }
 .vtable tr[data-open]:hover, .vtable tr[data-month]:hover { background: #f3f6ef; }
 .vtable .ds { font-size: 12px; color: var(--muted); }
+.cal .d .hyc { display: block; width: fit-content; margin: 1px 0 0; padding: 0 4px; font-size: 10px; border-radius: 4px; background: #fff1b8; color: #8a6200; font-weight: 700; }
+.hysec { border: 2px solid #ffe066; background: #fffdf2; }
 .qrbox { text-align: center; }
 .qrbox .qr { width: 240px; height: 240px; margin: 8px auto; }
 .qrbox .qr svg { width: 100%; height: 100%; }
@@ -336,6 +338,7 @@ details.seti.changed > summary b::after { content: '　● 直しました'; col
   <button id="btnPrint" class="hidden">🖨 この一覧を印刷</button>
   <button id="btnQr" class="hidden" title="子育て支援の部屋の入口に貼るQRコード">🎫 受付のQRコード</button>
   <button id="btnVisit" class="hidden" title="子育て支援に、いつ・だれが・何回来たか">📅 支援の出席</button>
+  <button id="btnHiyoko" class="hidden" title="マイページから申し込んだ子（次のひよこクラブの参加者リスト）">🐣 ひよこクラブ</button>
   <button id="btnMy" class="hidden" title="入園説明会・入園希望届の受付の開け閉め">📝 マイページ</button>
   <button id="btnNotice" class="hidden" title="一覧に出ている子の保護者に、メールでお知らせを送る">✉ お知らせ</button>
   <button id="btnSet" class="hidden" title="「設定」シートの内容をここで直す">⚙ 設定</button>
@@ -2725,7 +2728,9 @@ function makeDemo() {
 var demoApi = {
   getAll: function () { return demoData(); },
   setPoints: function (a) { demoDb.pointsOn = !!a[0]; return demoData(); },
-  setFlag: function (a) { demoDb[a[0] + 'On'] = !!a[1]; return demoData(); },
+  setFlag: function (a) { if (a[0] === 'hiyoko') { demoHiyoko(); demoDb.hiyoko.open = !!a[1]; } else demoDb[a[0] + 'On'] = !!a[1]; return demoData(); },
+  hiyokoAdd: function (a) { demoHiyoko(); var l = demoDb.hiyoko.byDay[a[1]] || (demoDb.hiyoko.byDay[a[1]] = []); if (l.some(function (r) { return r.id === a[0]; })) throw new Error('この子はもう申し込んでいます。'); l.push({ id: a[0], at: todayText() + ' 12:00', how: '先生' }); return demoData(); },
+  hiyokoRemove: function (a) { demoHiyoko(); demoDb.hiyoko.byDay[a[1]] = (demoDb.hiyoko.byDay[a[1]] || []).filter(function (r) { return r.id !== a[0]; }); return demoData(); },
   getSettings: function () { return demoDb.settings || (demoDb.settings = { groups: [
     { title: '名簿（Googleフォームの回答のスプレッドシート）', items: ['子育て支援の名簿', '入園説明会の名簿', '入園希望届の名簿', '来年度入園者の名簿'].map(function (l, i) { return { label: l, value: i < 3 ? 'https://docs.google.com/spreadsheets/d/見本' + i : '', value2: '', kind: 'source', note: '回答のスプレッドシートのURL' }; }) },
     { title: '子育て支援の受付', items: [{ label: 'ポイント機能（試し）', value: 'しない', kind: 'flag', note: '' }, { label: '登録の「どこで知ったか」の選択肢', value: 'ホームページ、Instagram', kind: 'text', note: '「、」で区切る' }] },
@@ -2771,7 +2776,21 @@ function demoData() {
     }), lastImport: '2026/11/28 09:00', importErrors: [],
     sources: [{ label: '子育て支援の名簿', set: true }, { label: '入園説明会の名簿', set: true }, { label: '入園希望届の名簿', set: true }, { label: '来年度入園者の名簿', set: true }], today: todayText(),
     shienUrl: 'https://kabagakuenkabayochien.github.io/kabayochien/shien/?demo', pointsOn: !!demoDb.pointsOn, setsuOpen: !!demoDb.setsuOn, kibouOpen: !!demoDb.kibouOn, mendanAsk: demoDb.mendanOn !== false,
-    mypageUrl: 'https://kabagakuenkabayochien.github.io/kabayochien/shien/?mypage', survey: demoSurvey(), programs: demoPrograms() };
+    mypageUrl: 'https://kabagakuenkabayochien.github.io/kabayochien/shien/?mypage', survey: demoSurvey(), programs: demoPrograms(), hiyoko: demoHiyoko() };
+}
+// 見本のひよこクラブ：今日から先のいちばん近い土曜をひよこクラブにして、3人申し込み済みに
+function demoHiyoko() {
+  var pi = demoPrograms();
+  if (!demoDb.hiyoko) {
+    var t = new Date(), d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1);
+    while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
+    var day = d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2);
+    pi.schedule[day] = 'ひよこクラブ';
+    demoDb.hiyoko = { open: true, byDay: {} };
+    demoDb.hiyoko.byDay[day] = demoDb.children.slice(0, 3).map(function (c, i) { return { id: c.id, at: todayText() + ' 0' + (8 + i) + ':1' + i, how: i === 2 ? '先生' : 'マイページ' }; });
+  }
+  var today = todayText(), next = Object.keys(pi.schedule).filter(function (d) { return d > today && pi.schedule[d] === 'ひよこクラブ'; }).sort()[0] || '';
+  return { open: demoDb.hiyoko.open, ages: ['1歳児', '2歳児'], next: next, byDay: demoDb.hiyoko.byDay };
 }
 function demoSurvey() {
   var s = demoDb.survey || (demoDb.survey = { on: false, skip: false, sent: 0, at: '' });
@@ -3178,6 +3197,7 @@ function renderVisits() {
     var pend = stampMode && stampPending.hasOwnProperty(ds), sp = shownPg(ds);
     cal += '<button class="d' + (n ? ' has' : '') + (w === 0 ? ' su' : w === 6 ? ' sa' : '') + (ds === today ? ' today' : '') + (!stampMode && ds === visitDay ? ' sel' : '') + (pend ? ' pend' : '') + '" data-act="' + (stampMode ? 'stampDay' : 'calDay') + '" data-v="' + ds + '">' +
       '<span class="dn">' + Number(ds.slice(8)) + '</span>' + (pend && !sp ? '<span class="pg pgx">消す</span>' : pgChip(sp)) +
+      (hiyokoList(ds).length ? '<span class="hyc">申込 ' + hiyokoList(ds).length + '人</span>' : '') +
       (n ? '<span class="dc">' + n + '人</span>' : '') + '</button>';
   });
   var kidRow = function (c, extra, fy) {
@@ -3193,6 +3213,7 @@ function renderVisits() {
       (data.programs ? '<div class="actions"><button class="btn primary" data-act="stampStart">🗓 子育て支援の予定を入れる</button></div>' : '') +
       '<div class="small muted" style="margin-top:4px">日にちを押すと、その日に来た子が出ます。アンケートを送るのは、予定を入れた日（ラベルのある日）だけです。</div>') + '</div>';
   if (stampMode) { $('pBody').innerHTML = h; return; }
+  if (visitDay && visitDay.slice(0, 7) === ym) h += hiyokoSec(visitDay);
   if (visitDay && visitDay.slice(0, 7) === ym) {
     var list = (by[visitDay] || []).slice().sort(function (a, b) { return String(a.kana || a.kanji).localeCompare(String(b.kana || b.kanji), 'ja'); });
     h += '<div class="sec"><h3>' + dayLabel(visitDay) + ' ' + pgChip(programOf(visitDay)) + '　来た子 ' + list.length + '人</h3>' + (list.length ? '<table class="vtable"><tr><th>名前</th><th>その日</th><th>何回目</th></tr>' + list.map(function (c) {
@@ -3269,6 +3290,72 @@ function surveyHtml() {
     '<button class="btn small" data-act="surveyTest">自分に試しに送る</button></div>' +
     '<div class="small muted" style="margin-top:6px">送るのは、下のカレンダーで前もって子育て支援の日にした日だけです。アンケートは3つとも同じ文です（「⚙ 設定」の「子育て支援のアンケート」で直せます。文の中の {種類} は、その日の種類に変わります）。同じ日に同じ家庭へ二度は送りません。</div></div>';
 }
+// ===== ひよこクラブの申し込み（マイページから。その日の参加者リスト） =====
+function hiyokoList(day) {
+  var hy = data && data.hiyoko, rows = hy && hy.byDay && hy.byDay[day] || [];
+  return rows.map(function (r) { return { r: r, c: findChild(r.id) }; }).filter(function (x) { return x.c; })
+    .sort(function (a, b) { return String(a.c.kana || a.c.kanji).localeCompare(String(b.c.kana || b.c.kanji), 'ja'); });
+}
+function hiyokoSec(day) {
+  var hy = data.hiyoko;
+  if (!hy) return ''; // コード.gs が古い
+  var list = hiyokoList(day), isHy = programOf(day) === 'ひよこクラブ';
+  if (!isHy && !list.length) return '';
+  var came = list.filter(function (x) { return (x.c.visitDates || []).indexOf(day) >= 0; }).length;
+  var past = day < (data.today || todayText());
+  var h = '<div class="sec hysec"><h3>🐣 ' + dayLabel(day) + ' ひよこクラブの申し込み　' + list.length + '人' +
+    (list.length && (past || day === (data.today || todayText())) ? '<span class="small muted">（来た子 ' + came + '人）</span>' : '') + '</h3>';
+  if (!isHy) h += '<div class="small" style="color:#b5463c;margin-bottom:6px">⚠ この日はカレンダーでひよこクラブになっていません（あとで予定を変えた日です）。</div>';
+  h += list.length ? '<table class="vtable"><tr><th>名前</th><th>その日</th><th>保護者・電話</th><th>申し込み</th><th>来た</th><th></th></tr>' + list.map(function (x) {
+    var c = x.c, v = (c.visitDates || []).indexOf(day) >= 0;
+    return '<tr><td data-open="' + esc(c.id) + '" style="cursor:pointer"><span class="sno">' + esc(c.id) + '</span>' + esc(displayName(c)) + '</td>' +
+      '<td class="small">' + esc(c.nensho ? classOf(c.nensho, fyOf(day)).replace(/（.*$/, '') : '') + '</td>' +
+      '<td class="small">' + esc(c.parent || '') + (c.tel ? '<br>' + esc(c.tel) : '') + '</td>' +
+      '<td class="small">' + esc(x.r.at) + '<br><span class="muted">' + esc(x.r.how) + '</span></td>' +
+      '<td>' + (v ? '<span class="badge today">来た</span>' : '') + '</td>' +
+      '<td><button class="btn small" data-act="hiyokoDel" data-v="' + esc(c.id) + '" title="申し込みを取り消す">×</button></td></tr>';
+  }).join('') + '</table>' : '<div class="muted small">まだだれも申し込んでいません。</div>';
+  h += '<div class="actions"><input id="hyAddIn" class="inline-input" list="hyAddList" placeholder="名前・ID（電話で受けた子など）" style="min-width:14em">' +
+    '<datalist id="hyAddList">' + data.children.filter(function (c) { return !list.some(function (x) { return x.c.id === c.id; }); }).map(function (c) {
+      return '<option value="' + esc(c.id + ' ' + displayName(c)) + '">';
+    }).join('') + '</datalist><button class="btn small" data-act="hiyokoAdd">申し込みに足す</button>' +
+    '<button class="btn primary small" data-act="hiyokoPrint"' + (list.length ? '' : ' disabled') + '>🖨 参加者リストを印刷（A4たて）</button></div>';
+  if (day === hy.next) {
+    h += '<label class="pointsSw" style="margin-top:8px"><input type="checkbox" id="hiyokoChk"' + (hy.open ? ' checked' : '') + '> マイページから申し込めるようにする</label>' +
+      '<div class="small muted" style="margin:2px 0 0 30px">次のひよこクラブです。保護者は前の日まで、マイページのボタンで申し込み・取り消しができます' +
+      (hy.ages && hy.ages.length ? '（対象：' + esc(hy.ages.join('・')) + '）' : '（対象の年齢は「⚙ 設定」で決められます）') + '。</div>';
+  }
+  return h + '</div>';
+}
+function showHiyoko() {
+  var hy = data.hiyoko;
+  if (!hy) { alert('台帳のプログラム（コード.gs）を新しいものにすると使えます。'); return; }
+  var today = data.today || todayText();
+  // 次のひよこクラブ。なければ申し込みのある日（今日から先）、それもなければ今月
+  var day = hy.next || Object.keys(hy.byDay || {}).filter(function (d) { return d >= today; }).sort()[0] || '';
+  stampMode = false; stampPending = {};
+  visitMonth = (day || today).slice(0, 7); visitDay = day;
+  showVisits();
+  if (!day) toast('次のひよこクラブの日がまだ入っていません。カレンダーの「🗓 子育て支援の予定を入れる」で入れてください。');
+  else setTimeout(function () { var s = document.querySelector('.hysec'); if (s) s.scrollIntoView({ block: 'start' }); }, 50);
+}
+function printHiyoko(day) {
+  var list = hiyokoList(day), fy = fyOf(day);
+  var h = '<h2>ひよこクラブ　参加者リスト　' + day.slice(0, 4) + '年' + dayLabel(day) + '（' + list.length + '人）　<span style="font-weight:400;font-size:11px">' + esc(data.today || todayText()) + ' 印刷</span></h2>' +
+    '<table class="hyroll"><thead><tr><th style="width:2.2em">No.</th><th>名前</th><th>ふりがな</th><th style="width:4.5em">何歳児</th><th>保護者</th><th>電話番号</th><th style="width:3em">来た</th><th style="width:9em">メモ</th></tr></thead><tbody>' +
+    list.map(function (x, i) {
+      var c = x.c;
+      return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(c.kanji || c.kana) + '</td><td>' + esc(c.kanji ? c.kana : '') + '</td><td>' +
+        esc(c.nensho ? classOf(c.nensho, fy).replace(/（.*$/, '') : '') + '</td><td>' + esc(c.parent || '') + '</td><td>' + esc(c.tel || '') + '</td><td></td><td></td></tr>';
+    }).join('') + '</tbody></table>';
+  $('printArea').innerHTML = h;
+  var st = document.createElement('style');
+  st.textContent = '@page { size: A4 portrait; margin: 12mm; } #printArea table.hyroll td { height: 2.2em; vertical-align: middle; font-size: 12px; }';
+  document.head.appendChild(st);
+  window.print();
+  setTimeout(function () { st.remove(); }, 1000);
+}
+
 function printVisits() {
   var by = visitIndex(), ym = visitMonth, p = ym.split('/').map(Number), last = new Date(p[0], p[1], 0).getDate();
   var days = [], kids = {};
@@ -3415,6 +3502,19 @@ document.addEventListener('click', function (ev) {
   }
   else if (act === 'calDay') { var cd = a.getAttribute('data-v'); visitDay = visitDay === cd ? '' : cd; renderVisits(); }
   else if (act === 'visitsPrint') printVisits();
+  else if (act === 'hiyokoPrint') printHiyoko(visitDay);
+  else if (act === 'hiyokoDel') {
+    var hc = findChild(a.getAttribute('data-v'));
+    if (hc && confirm(displayName(hc) + 'の ' + dayLabel(visitDay) + ' ひよこクラブの申し込みを取り消しますか？'))
+      run('hiyokoRemove', [hc.id, visitDay], function () { renderVisits(); toast('申し込みを取り消しました'); });
+  }
+  else if (act === 'hiyokoAdd') {
+    var hv = ($('hyAddIn').value || '').trim(), hid = (hv.match(/N\d+/i) || [''])[0].toUpperCase();
+    var hk = hid ? findChild(hid) : null;
+    if (!hk) { var hm = data.children.filter(function (c) { return hv && (displayName(c).indexOf(hv) >= 0 || String(c.kana || '').indexOf(hv) >= 0 || String(c.kanji || '').indexOf(hv) >= 0); }); if (hm.length === 1) hk = hm[0]; else if (hm.length > 1) { alert('同じ名前の子が' + hm.length + '人います。出てくる候補から選んでください。'); return; } }
+    if (!hk) { alert('台帳に見つかりませんでした。名前かID（N0127 など）を入れて、出てくる候補から選んでください。'); return; }
+    run('hiyokoAdd', [hk.id, visitDay], function () { renderVisits(); toast(displayName(hk) + 'を申し込みに足しました'); });
+  }
   else if (act === 'surveyNow') {
     if (confirm('今日来た方のうち、まだの ' + data.survey.waiting + '家庭にアンケートのメールを送りますか？'))
       run('sendSurveyNow', [], function (r) { renderVisits(); toast((r.surveySentNow || 0) + '家庭にアンケートを送りました'); }, '送っています…');
@@ -3447,6 +3547,11 @@ document.addEventListener('change', function (ev) {
   run('setSurvey', [on], function () { renderVisits(); toast(on ? '毎日 ' + data.survey.hour + '時に自動で送るようにしました' : 'アンケートの自動送信を止めました'); });
 });
 document.addEventListener('change', function (ev) {
+  if (ev.target.id !== 'hiyokoChk') return;
+  var on = ev.target.checked;
+  run('setFlag', ['hiyoko', on], function () { renderVisits(); toast(on ? 'マイページからひよこクラブに申し込めるようにしました' : 'マイページからのひよこクラブの申し込みを止めました'); });
+});
+document.addEventListener('change', function (ev) {
   if (ev.target.id !== 'pointsChk') return;
   var on = ev.target.checked;
   run('setPoints', [on], function () { toast(on ? 'ポイント機能を使うようにしました' : 'ポイント機能を止めました'); });
@@ -3468,6 +3573,7 @@ $('btnAdd').onclick = function () {
 $('btnPrint').onclick = printList;
 $('btnQr').onclick = showQr;
 $('btnVisit').onclick = showVisits;
+$('btnHiyoko').onclick = showHiyoko;
 $('btnMy').onclick = showMy;
 $('btnNotice').onclick = function () { noticeOne = null; showNotice(); };
 $('btnSet').onclick = showSettings;
@@ -3898,7 +4004,7 @@ function printQr() {
 // ===== はじめ =====
 function showLogin(msg) {
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
-  ['btnImport', 'btnAdd', 'btnPrint', 'btnQr', 'btnVisit', 'btnMy', 'btnNotice', 'btnSet', 'btnKey'].forEach(function (id) { $(id).classList.add('hidden'); });
+  ['btnImport', 'btnAdd', 'btnPrint', 'btnQr', 'btnVisit', 'btnHiyoko', 'btnMy', 'btnNotice', 'btnSet', 'btnKey'].forEach(function (id) { $(id).classList.add('hidden'); });
   $('loginMsg').textContent = msg || '';
   $('keyInput').value = ''; $('keyInput').focus();
 }
@@ -3908,7 +4014,7 @@ function start() {
     busy(false);
     data = d;
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
-    ['btnImport', 'btnAdd', 'btnPrint', 'btnQr', 'btnVisit', 'btnMy', 'btnNotice', 'btnSet'].forEach(function (id) { $(id).classList.remove('hidden'); });
+    ['btnImport', 'btnAdd', 'btnPrint', 'btnQr', 'btnVisit', 'btnHiyoko', 'btnMy', 'btnNotice', 'btnSet'].forEach(function (id) { $(id).classList.remove('hidden'); });
     $('btnKey').classList.toggle('hidden', DEMO || IN_APPS_SCRIPT);
     $('demoNote').classList.toggle('hidden', !DEMO);
     render();
