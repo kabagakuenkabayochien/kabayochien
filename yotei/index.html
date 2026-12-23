@@ -36,19 +36,26 @@ button { cursor: pointer; }
 .nav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .nav h1 { margin: 0; font-size: 22px; flex: 1; text-align: center; white-space: nowrap; }
 .nav h1 small { font-size: 14px; color: var(--sub); font-weight: normal; }
-.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--line); gap: 1px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.wds, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 1px; }
+.week { margin-top: 1px; min-height: 92px; row-gap: 2px; }
+.cal { background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .wd { background: #faf8f3; text-align: center; font-size: 13.5px; font-weight: bold; padding: 3px 0; }
-.day { background: var(--card); border: 0; text-align: left; min-height: 92px; padding: 4px; display: flex; flex-direction: column; gap: 2px; align-items: stretch; justify-content: flex-start; }
+.day { background: var(--card); border: 0; text-align: left; padding: 4px; display: flex; align-items: flex-start; min-width: 0; }
 .day:hover { background: #fbfaf5; }
 .day.out { background: #f3f1ea; color: #999; }
 .day.sel { box-shadow: inset 0 0 0 3px var(--main); }
 .day:focus-visible { outline-offset: -3px; }
-.num { font-size: 14px; font-weight: bold; line-height: 1.5; }
+.num { font-size: 14px; font-weight: bold; line-height: 1.5; padding: 3px 5px 0; pointer-events: none; z-index: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.num.out { opacity: .6; }
 .num .hol { font-size: 11.5px; font-weight: normal; margin-left: 3px; }
-.today .num b { background: var(--main); color: #fff; border-radius: 99px; padding: 1px 7px; }
-.sun .num, .wd.sun, .red { color: var(--sun); }
-.sat .num, .wd.sat { color: var(--sat); }
-.ev { font-size: 12.5px; line-height: 1.45; border-radius: 4px; padding: 0 4px; overflow: hidden; white-space: nowrap; }
+.num.today b { background: var(--main); color: #fff; border-radius: 99px; padding: 1px 7px; }
+.num.sun, .wd.sun, .red { color: var(--sun); }
+.num.sat, .wd.sat { color: var(--sat); }
+/* 予定は日のマスの上に重ねる（押すと下のマスが反応する）。何日も続く予定は1本の帯になる */
+.ev { font-size: 12.5px; line-height: 1.45; border-radius: 4px; padding: 0 4px; margin: 0 4px; overflow: hidden; white-space: nowrap; pointer-events: none; z-index: 1; min-width: 0; }
+.ev.long { text-align: center; }
+.ev.fromprev { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+.ev.tonext { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
 .ev, .dot, .tag { background: var(--c, #dcebe3); }
 .c-main { --c: #d5eadf; } .c-hoshi { --c: #fff0b3; } .c-hana { --c: #ffd9e6; } .c-yuki { --c: #d6ecfb; } .c-tsuki { --c: #fde0c2; }
 .c-kenshu { --c: #e4dcf5; } .c-shien { --c: #dff0c4; } .c-gaibu { --c: #e3e3e3; } .c-nicchoku { --c: #cdeeed; } .c-kinmu { --c: #ecdccb; }
@@ -57,7 +64,7 @@ button { cursor: pointer; }
 .cals button[aria-pressed=true] { background: var(--c); font-weight: bold; }
 .cals button[aria-pressed=false] { color: #777; border-style: dashed; }
 .tag { display: inline-block; border-radius: 6px; padding: 0 8px; font-size: 13px; margin-right: 6px; font-weight: normal; vertical-align: 2px; }
-.more { font-size: 12px; color: var(--sub); padding-left: 3px; }
+.more { font-size: 12px; line-height: 1.45; color: var(--sub); padding-left: 6px; pointer-events: none; z-index: 1; }
 
 .panel { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
 .panel .hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -88,8 +95,8 @@ button { cursor: pointer; }
   .sp { display: none; }
   .wrap { padding: 10px 6px 50px; }
   .nav { gap: 5px; } .nav h1 { font-size: 18px; } .nav h1 small { display: block; line-height: 1.2; } .nav .btn { padding: 8px 10px; font-size: 14px; }
-  .day { min-height: 76px; padding: 2px; }
-  .ev { font-size: 10.5px; padding: 0 2px; } .more { font-size: 10.5px; }
+  .week { min-height: 76px; } .day { padding: 2px; }
+  .ev { font-size: 10.5px; padding: 0 2px; margin: 0 2px; } .more { font-size: 10.5px; }
   .num { font-size: 13px; } .num .hol { display: none; }
   .form input, .form select, .form textarea { font-size: 16px; }
   .cals { gap: 5px; } .cals button { padding: 4px 9px; font-size: 13px; }
@@ -159,9 +166,10 @@ button { cursor: pointer; }
 // Apps Script を「ウェブアプリ」としてデプロイしたときの /exec のURL（空なら見本モード）
 var API_URL = 'https://script.google.com/macros/s/AKfycbzs2_h_nXGKUj5K65zAUj-Kv8KI2sG5kjqI19BGPm4u8lKBOlq7iERcGtXCuk_Lp8md/exec';
 var DEMO = !API_URL || /[?&]demo/.test(location.search);
-var KEY_STORE = 'yotei_key', ME_STORE = 'yotei_me', OFF_STORE = 'yotei_off';
+var KEY_STORE = 'yotei_key', ME_STORE = 'yotei_me', OFF_STORE = 'yotei_off2';
 var cals = [{ key: 'main', name: 'メイン' }];
-var off = (store(OFF_STORE) || '').split(',').filter(Boolean);   // 隠しているカレンダー
+// 隠しているカレンダー（勤務時間は、はじめは隠しておく）
+var off = store(OFF_STORE); off = off === null ? ['kinmu'] : off.split(',').filter(Boolean);
 var $ = function (id) { return document.getElementById(id); };
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -250,6 +258,7 @@ function load() {
   data = cache[month] || { events: [], holidays: [], loading: true };
   draw(); busy(true);
   return call('listEvents', s, addDays(s, gridDays() - 1)).then(function (r) {
+    r.events = joinDuty(r.events);
     cache[month] = r;
     if (no !== loadNo) return;
     data = r; busy(false); draw();
@@ -260,27 +269,62 @@ function load() {
     data = cache[month] || { events: [], holidays: [] }; data.error = e.message; draw();
   });
 }
-function eventsOn(day) {
-  return data.events.filter(function (e) { return e.start <= day && day <= e.end && off.indexOf(calOf(e)) < 0; })
+// 日直で、同じ名前の予定が1日ずつ続けて入っているときは、1つにまとめる
+function joinDuty(list) {
+  var out = [], last = {};
+  list.slice().sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; }).forEach(function (e) {
+    if (calOf(e) !== 'nicchoku' || !e.allDay) { out.push(e); return; }
+    var k = e.title + '\n' + (e.place || '') + '\n' + (e.memo || ''), p = last[k];
+    if (p && e.start === addDays(p.end, 1)) { p.end = e.end; return; }
+    last[k] = e; out.push(e);
+  });
+  return out;
+}
+function eventsOn(day) { return eventsIn(day, day); }
+function eventsIn(from, to) {
+  return data.events.filter(function (e) { return e.start <= to && from <= e.end && off.indexOf(calOf(e)) < 0; })
     .sort(function (a, b) { return a.allDay && b.allDay && calOf(a) !== calOf(b) ? calNo(calOf(a)) - calNo(calOf(b)) : a.allDay !== b.allDay ? (a.allDay ? -1 : 1) : a.start < b.start ? -1 : a.start > b.start ? 1 : (a.st || '') < (b.st || '') ? -1 : 1; });
 }
 function holidayOn(day) { var h = data.holidays.filter(function (x) { return x.date === day; })[0]; return h ? h.name : ''; }
 function draw() {
   var a = cur.split('-');
   $('monthTitle').innerHTML = a[0] + '年' + (+a[1]) + '月 <small>令和' + (a[0] - 2018) + '年</small>';
-  var html = WEEK.map(function (w, i) { return '<div class="wd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; }).join('');
-  var s = gridStart(), n = gridDays();
-  for (var i = 0; i < n; i++) {
-    var day = addDays(s, i), evs = eventsOn(day), hol = holidayOn(day), wd = i % 7;
-    var max = evs.length > 4 ? 3 : 4;
-    html += '<button type="button" class="day' + (day.slice(0, 7) !== cur ? ' out' : '') + (wd === 0 || hol ? ' sun' : wd === 6 ? ' sat' : '') +
-      (day === today() ? ' today' : '') + (day === sel ? ' sel' : '') + '" data-d="' + day + '" aria-label="' + md(day) + ' 予定' + evs.length + '件">' +
-      '<span class="num"><b>' + (+day.slice(8)) + '</b>' + (hol ? '<span class="hol">' + esc(hol) + '</span>' : '') + '</span>' +
-      evs.slice(0, max).map(function (e) { return '<span class="ev c-' + esc(calOf(e)) + '">' + (e.st && e.start === day ? '<span class="sp">' + e.st + ' </span>' : '') + esc(e.title) + '</span>'; }).join('') +
-      (evs.length > max ? '<span class="more">ほか' + (evs.length - max) + '</span>' : '') + '</button>';
-  }
+  var html = '<div class="wds">' + WEEK.map(function (w, i) { return '<div class="wd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; }).join('') + '</div>';
+  for (var s = gridStart(), n = gridDays(), i = 0; i < n; i += 7) html += weekHtml(addDays(s, i));
   $('cal').innerHTML = html;
   drawPanel();
+}
+// 1週間分。予定を上から順に、空いている段に置く
+function weekHtml(first) {
+  var MAX = 5, days = [], i;
+  for (i = 0; i < 7; i++) days.push(addDays(first, i));
+  var lanes = [], items = eventsIn(days[0], days[6]).map(function (e) {
+    var a = e.start < days[0] ? 0 : days.indexOf(e.start), b = e.end > days[6] ? 6 : days.indexOf(e.end), l = 0, d;
+    for (;; l++) {
+      lanes[l] = lanes[l] || [];
+      for (d = a; d <= b && !lanes[l][d]; d++) ;
+      if (d > b) break;
+    }
+    for (d = a; d <= b; d++) lanes[l][d] = 1;
+    return { e: e, a: a, b: b, lane: l };
+  });
+  var show = lanes.length > MAX ? MAX - 1 : lanes.length, rows = Math.min(lanes.length, MAX);
+  var html = '<div class="week" style="grid-template-rows:auto' + (rows ? ' repeat(' + rows + ',auto)' : '') + ' 1fr">';
+  days.forEach(function (day, i) {
+    var hol = holidayOn(day), n = 0, hidden = 0;
+    items.forEach(function (x) { if (x.a <= i && i <= x.b) { n++; if (x.lane >= show) hidden++; } });
+    html += '<button type="button" class="day' + (day.slice(0, 7) !== cur ? ' out' : '') + (i === 0 || hol ? ' sun' : i === 6 ? ' sat' : '') +
+      (day === today() ? ' today' : '') + (day === sel ? ' sel' : '') + '" data-d="' + day + '" aria-label="' + md(day) + ' 予定' + n + '件" style="grid-column:' + (i + 1) + ';grid-row:1/' + (rows + 3) + '"></button>' +
+      '<span class="num' + (day.slice(0, 7) !== cur ? ' out' : '') + (i === 0 || hol ? ' sun' : i === 6 ? ' sat' : '') + (day === today() ? ' today' : '') + '" style="grid-column:' + (i + 1) + ';grid-row:1"><b>' + (+day.slice(8)) + '</b>' + (hol ? '<span class="hol">' + esc(hol) + '</span>' : '') + '</span>' +
+      (hidden ? '<span class="more" style="grid-column:' + (i + 1) + ';grid-row:' + (show + 2) + '">ほか' + hidden + '</span>' : '');
+  });
+  items.forEach(function (x) {
+    if (x.lane >= show) return;
+    var e = x.e;
+    html += '<span class="ev c-' + esc(calOf(e)) + (x.b > x.a ? ' long' : '') + (e.start < days[0] ? ' fromprev' : '') + (e.end > days[6] ? ' tonext' : '') +
+      '" style="grid-column:' + (x.a + 1) + '/' + (x.b + 2) + ';grid-row:' + (x.lane + 2) + '">' + (e.st && e.start >= days[0] ? '<span class="sp">' + e.st + ' </span>' : '') + esc(e.title) + '</span>';
+  });
+  return html + '</div>';
 }
 function when(e) {
   if (e.allDay) return e.start === e.end ? '' : md(e.start) + ' 〜 ' + md(e.end);
