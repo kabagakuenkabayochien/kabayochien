@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>年間行事予定</title>
+<style>
+:root { --bg: #f5f2ea; --card: #fff; --ink: #2b2b2b; --sub: #6b6b6b; --line: #ddd6c6; --main: #2f6f4f; --soft: #e4f0e9; --sun: #c0392b; --sat: #2b6cb0; --danger: #b4443a; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; font-size: 16px; line-height: 1.6; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
+.topbar .title { font-weight: bold; font-size: 18px; white-space: nowrap; }
+.topbar .spacer { flex: 1; }
+.homebtn { padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; font-size: 14px; white-space: nowrap; }
+.linkbtn { background: none; border: 0; color: var(--sub); text-decoration: underline; font-size: 14px; padding: 4px; }
+.demo { background: #fff3c4; color: #6b5300; text-align: center; font-size: 14px; padding: 4px 12px; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 14px 12px 60px; }
+.btn { padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: bold; white-space: nowrap; }
+.btn:hover { background: #f3f0e8; }
+.btn.primary { background: var(--main); border-color: var(--main); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #f0b400; outline-offset: 1px; }
+
+.login { max-width: 420px; margin: 40px auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+.login h1 { margin: 0 0 6px; font-size: 22px; }
+.login input[type=password] { width: 100%; padding: 12px; border: 1px solid #bbb; border-radius: 8px; font-size: 18px; }
+.login .check { display: flex; gap: 8px; align-items: center; margin: 12px 0 16px; font-size: 15px; }
+.login .btn { width: 100%; padding: 12px; font-size: 17px; }
+.err { color: var(--danger); font-weight: bold; margin-top: 8px; }
+
+.nav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.nav h1 { margin: 0; font-size: 22px; flex: 1; text-align: center; white-space: nowrap; }
+.nav h1 small { font-size: 14px; color: var(--sub); font-weight: normal; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--line); gap: 1px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.wd { background: #faf8f3; text-align: center; font-size: 13.5px; font-weight: bold; padding: 3px 0; }
+.day { background: var(--card); border: 0; text-align: left; min-height: 92px; padding: 4px; display: flex; flex-direction: column; gap: 2px; align-items: stretch; justify-content: flex-start; }
+.day:hover { background: #fbfaf5; }
+.day.out { background: #f3f1ea; color: #999; }
+.day.sel { box-shadow: inset 0 0 0 3px var(--main); }
+.day:focus-visible { outline-offset: -3px; }
+.num { font-size: 14px; font-weight: bold; line-height: 1.5; }
+.num .hol { font-size: 11.5px; font-weight: normal; margin-left: 3px; }
+.today .num b { background: var(--main); color: #fff; border-radius: 99px; padding: 1px 7px; }
+.sun .num, .wd.sun, .red { color: var(--sun); }
+.sat .num, .wd.sat { color: var(--sat); }
+.ev { font-size: 12.5px; line-height: 1.45; background: var(--soft); border-radius: 4px; padding: 0 4px; overflow: hidden; white-space: nowrap; }
+.ev.t { background: #e6effa; }
+.more { font-size: 12px; color: var(--sub); padding-left: 3px; }
+
+.panel { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.panel .hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.panel h2 { margin: 0; font-size: 18px; flex: 1; }
+.item { border-top: 1px solid var(--line); padding: 9px 2px; }
+.item .n { font-weight: bold; font-size: 17px; overflow-wrap: anywhere; }
+.item .w { color: var(--sub); font-size: 14px; }
+.item .m { font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 2px; }
+.empty { color: var(--sub); padding: 8px 2px; }
+.foot { color: var(--sub); font-size: 13.5px; margin-top: 14px; }
+.foot a { color: var(--main); }
+
+.back { position: fixed; inset: 0; z-index: 40; background: rgba(30,30,30,.5); overflow: auto; padding: 16px 10px 40px; }
+.form { background: var(--card); max-width: 520px; margin: 0 auto; border-radius: 14px; padding: 18px; }
+.form h2 { margin: 0 0 10px; font-size: 20px; }
+.form label.f { display: block; font-weight: bold; margin-bottom: 11px; }
+.form .req { color: var(--danger); font-size: 13px; }
+.form input[type=text], .form input[type=date], .form input[type=time], .form textarea { display: block; width: 100%; font-weight: normal; padding: 9px 10px; border: 1px solid #bbb; border-radius: 8px; background: #fff; margin-top: 3px; min-height: 44px; }
+.two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.form .check { display: flex; align-items: center; gap: 8px; margin: 0 0 11px; font-weight: bold; }
+.form .check input, .login .check input { width: 20px; height: 20px; }
+.form .btns { display: flex; gap: 10px; margin-top: 10px; }
+.form .btns .primary { flex: 1; }
+.note { font-size: 13.5px; color: var(--sub); margin: 0; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 18px; border-radius: 10px; z-index: 60; max-width: 92vw; }
+.loading { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 5px 18px; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 14px; }
+@media (max-width: 560px) {
+  .sp { display: none; }
+  .wrap { padding: 10px 6px 50px; }
+  .nav { gap: 5px; } .nav h1 { font-size: 18px; } .nav h1 small { display: block; line-height: 1.2; } .nav .btn { padding: 8px 10px; font-size: 14px; }
+  .day { min-height: 76px; padding: 2px; }
+  .ev { font-size: 10.5px; padding: 0 2px; } .more { font-size: 10.5px; }
+  .num { font-size: 13px; } .num .hol { display: none; }
+  .form input, .form textarea { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="homebtn" href="../shokuin/" title="職員アプリの入り口に戻る">🏠<span class="sp"> 入り口</span></a>
+  <div class="title">📅 年間行事予定</div>
+  <div class="spacer"></div>
+  <button id="logoutBtn" class="linkbtn hidden"><span class="sp">パスワードを</span>入れ直す</button>
+</div>
+<div id="demoBand" class="demo hidden">見本です。書いても本物のカレンダーには入りません。</div>
+
+<div id="vLogin" class="wrap hidden">
+  <form class="login" id="loginForm">
+    <h1>📅 年間行事予定</h1>
+    <p class="note" style="margin-bottom:14px">職員用の画面です。予定の画面のパスワードを入れてください。</p>
+    <input id="keyInput" type="password" autocomplete="current-password" placeholder="パスワード" aria-label="パスワード">
+    <label class="check"><input type="checkbox" id="keyRemember" checked> この端末でパスワードを覚えておく</label>
+    <button class="btn primary" id="loginBtn">入る</button>
+    <div id="loginErr" class="err" role="alert"></div>
+  </form>
+</div>
+
+<div id="vCal" class="wrap hidden">
+  <div class="nav">
+    <button class="btn" id="prevBtn" aria-label="前の月">◀</button>
+    <h1 id="monthTitle"></h1>
+    <button class="btn" id="nextBtn" aria-label="次の月">▶</button>
+    <button class="btn" id="todayBtn">今日</button>
+  </div>
+  <div class="cal" id="cal"></div>
+  <div class="panel" id="panel"></div>
+  <p class="foot">まちがえて書いた予定を直す・消すときは、園のアカウントの <a href="https://calendar.google.com/calendar/r?cid=kabagakuen.kabayochien%40gmail.com" target="_blank" rel="noopener">Google カレンダー</a> で行います。</p>
+</div>
+
+<div id="formBack" class="back hidden">
+  <form class="form" id="form" role="dialog" aria-modal="true" aria-labelledby="formTitle" novalidate>
+    <h2 id="formTitle">✏ 予定を書く</h2>
+    <label class="f">予定の名前 <span class="req">必ず</span><input type="text" id="fTitle" maxlength="100" placeholder="例：避難訓練"></label>
+    <div class="two">
+      <label class="f">始まりの日<input type="date" id="fStart"></label>
+      <label class="f">終わりの日<input type="date" id="fEnd"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="fAll" checked> 1日の予定（時刻を入れない）</label>
+    <div class="two hidden" id="times">
+      <label class="f">始まる時刻<input type="time" id="fSt" value="10:00"></label>
+      <label class="f">終わる時刻<input type="time" id="fEt" value="11:00"></label>
+    </div>
+    <label class="f">場所<input type="text" id="fPlace" maxlength="100"></label>
+    <label class="f">メモ<textarea id="fMemo" rows="3" maxlength="2000"></textarea></label>
+    <label class="f">書いた人 <span class="req">必ず</span><input type="text" id="fAuthor" maxlength="30" list="staffList" autocomplete="off"></label>
+    <datalist id="staffList"></datalist>
+    <p class="note">書いた予定は、園の Google カレンダーに入り、職員みんなに見えます。</p>
+    <div id="formErr" class="err" role="alert"></div>
+    <div class="btns"><button type="button" class="btn" id="cancelBtn">やめる</button><button class="btn primary" id="saveBtn">保存する</button></div>
+  </form>
+</div>
+<div id="loading" class="loading hidden" role="status">読み込んでいます…</div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+// Apps Script を「ウェブアプリ」としてデプロイしたときの /exec のURL（空なら見本モード）
+var API_URL = 'https://script.google.com/macros/s/AKfycbzs2_h_nXGKUj5K65zAUj-Kv8KI2sG5kjqI19BGPm4u8lKBOlq7iERcGtXCuk_Lp8md/exec';
+var DEMO = !API_URL || /[?&]demo/.test(location.search);
+var KEY_STORE = 'yotei_key', ME_STORE = 'yotei_me';
+var $ = function (id) { return document.getElementById(id); };
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+// ===== 日付 =====
+var WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+function pad(n) { return ('0' + n).slice(-2); }
+function ds(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function pd(s) { var a = s.split('-'); return new Date(+a[0], a[1] - 1, +a[2]); }
+function addDays(s, n) { var d = pd(s); d.setDate(d.getDate() + n); return ds(d); }
+function md(s) { var d = pd(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WEEK[d.getDay()] + '）'; }
+function today() { return ds(new Date()); }
+
+var appKey = '', cur = today().slice(0, 7), sel = today(), data = { events: [], holidays: [] }, cache = {}, loadNo = 0, reqId = '', saving = false;
+
+// ===== サーバー =====
+function call(fn) {
+  var args = [].slice.call(arguments, 1);
+  if (DEMO) return new Promise(function (ok, ng) { setTimeout(function () { try { ok(JSON.parse(JSON.stringify(demoApi[fn].apply(null, args)))); } catch (e) { ng(e); } }, 80); });
+  var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 60000);
+  // text/plain にして、ブラウザの事前確認（プリフライト）が起きないようにする
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: appKey, fn: fn, args: args }), signal: ctrl.signal })
+    .then(function (r) { return r.text(); })
+    .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('サーバーが混み合っているようです。少し待ってから、もう一度お試しください。'); } },
+      function () { throw new Error('通信できませんでした。インターネットにつながっているか確かめて、もう一度お試しください。'); })
+    .then(function (res) { clearTimeout(timer); if (!res.ok) throw new Error(res.error || 'もう一度お試しください。'); return res.result; },
+      function (e) { clearTimeout(timer); throw e; });
+}
+function isKeyErr(e) { return String(e.message).indexOf('KEY|') === 0; }
+function busy(on) { $('loading').classList.toggle('hidden', !on); }
+var tt;
+function toast(m) { $('toast').textContent = m; $('toast').classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.add('hidden'); }, 3500); }
+
+// ===== パスワード =====
+function showLogin(msg) {
+  $('vCal').classList.add('hidden'); $('formBack').classList.add('hidden'); $('logoutBtn').classList.add('hidden'); $('vLogin').classList.remove('hidden');
+  $('loginErr').textContent = msg || ''; $('keyInput').value = ''; $('keyInput').focus();
+}
+$('loginForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var k = $('keyInput').value.trim();
+  if (!k) { $('loginErr').textContent = 'パスワードを入れてください。'; return; }
+  appKey = k; start($('keyRemember').checked);
+});
+$('logoutBtn').addEventListener('click', function () { store(KEY_STORE, null); appKey = ''; cache = {}; showLogin(''); });
+function start(remember) {
+  busy(true); $('loginBtn').disabled = true;
+  call('hello').then(function (r) {
+    if (remember === true) store(KEY_STORE, appKey); else if (remember === false) store(KEY_STORE, null);
+    $('staffList').innerHTML = (r.staff || []).map(function (s) { return '<option value="' + esc(s) + '">'; }).join('');
+    $('vLogin').classList.add('hidden'); $('vCal').classList.remove('hidden'); $('logoutBtn').classList.toggle('hidden', DEMO);
+    load();
+  }).catch(function (e) {
+    if (isKeyErr(e)) { store(KEY_STORE, null); showLogin(e.message.slice(4)); }
+    else { showLogin(e.message); $('keyInput').value = appKey; }
+  }).then(function () { $('loginBtn').disabled = false; if (!$('vLogin').classList.contains('hidden')) busy(false); });
+}
+
+// ===== 月の表示 =====
+function gridStart() { var d = pd(cur + '-01'); d.setDate(1 - d.getDay()); return ds(d); }
+function gridDays() { var a = cur.split('-'), first = new Date(+a[0], a[1] - 1, 1).getDay(), n = new Date(+a[0], +a[1], 0).getDate(); return Math.ceil((first + n) / 7) * 7; }
+function load() {
+  var no = ++loadNo, month = cur, s = gridStart();
+  data = cache[month] || { events: [], holidays: [], loading: true };
+  draw(); busy(true);
+  return call('listEvents', s, addDays(s, gridDays() - 1)).then(function (r) {
+    cache[month] = r;
+    if (no !== loadNo) return;
+    data = r; busy(false); draw();
+  }).catch(function (e) {
+    if (no !== loadNo) return;
+    busy(false);
+    if (isKeyErr(e)) { store(KEY_STORE, null); showLogin(e.message.slice(4)); return; }
+    data = cache[month] || { events: [], holidays: [] }; data.error = e.message; draw();
+  });
+}
+function eventsOn(day) {
+  return data.events.filter(function (e) { return e.start <= day && day <= e.end; })
+    .sort(function (a, b) { return a.allDay !== b.allDay ? (a.allDay ? -1 : 1) : a.start < b.start ? -1 : a.start > b.start ? 1 : (a.st || '') < (b.st || '') ? -1 : 1; });
+}
+function holidayOn(day) { var h = data.holidays.filter(function (x) { return x.date === day; })[0]; return h ? h.name : ''; }
+function draw() {
+  var a = cur.split('-');
+  $('monthTitle').innerHTML = a[0] + '年' + (+a[1]) + '月 <small>令和' + (a[0] - 2018) + '年</small>';
+  var html = WEEK.map(function (w, i) { return '<div class="wd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; }).join('');
+  var s = gridStart(), n = gridDays();
+  for (var i = 0; i < n; i++) {
+    var day = addDays(s, i), evs = eventsOn(day), hol = holidayOn(day), wd = i % 7;
+    var max = evs.length > 4 ? 3 : 4;
+    html += '<button type="button" class="day' + (day.slice(0, 7) !== cur ? ' out' : '') + (wd === 0 || hol ? ' sun' : wd === 6 ? ' sat' : '') +
+      (day === today() ? ' today' : '') + (day === sel ? ' sel' : '') + '" data-d="' + day + '" aria-label="' + md(day) + ' 予定' + evs.length + '件">' +
+      '<span class="num"><b>' + (+day.slice(8)) + '</b>' + (hol ? '<span class="hol">' + esc(hol) + '</span>' : '') + '</span>' +
+      evs.slice(0, max).map(function (e) { return '<span class="ev' + (e.allDay ? '' : ' t') + '">' + (e.st && e.start === day ? '<span class="sp">' + e.st + ' </span>' : '') + esc(e.title) + '</span>'; }).join('') +
+      (evs.length > max ? '<span class="more">ほか' + (evs.length - max) + '</span>' : '') + '</button>';
+  }
+  $('cal').innerHTML = html;
+  drawPanel();
+}
+function when(e) {
+  if (e.allDay) return e.start === e.end ? '' : md(e.start) + ' 〜 ' + md(e.end);
+  return e.start === e.end ? e.st + ' 〜 ' + e.et : md(e.start) + ' ' + e.st + ' 〜 ' + md(e.end) + ' ' + e.et;
+}
+// Google カレンダーのメモは HTML のことがあるので、文字だけにする
+function plain(s) {
+  s = String(s || '');
+  if (!/<[a-z\/][^>]*>/i.test(s)) return s;
+  var doc = new DOMParser().parseFromString(s.replace(/<br\s*\/?>|<\/(p|div|li)>/gi, '\n'), 'text/html');
+  return doc.body.textContent.trim();
+}
+function drawPanel() {
+  var evs = eventsOn(sel), hol = holidayOn(sel);
+  $('panel').innerHTML = '<div class="hd"><h2>' + md(sel) + (hol ? ' <span class="red">' + esc(hol) + '</span>' : '') + '</h2><button type="button" class="btn primary" id="addBtn">✏ この日に予定を書く</button></div>' +
+    (data.error ? '<div class="err">' + esc(data.error) + ' <button type="button" class="linkbtn" id="retryBtn">もう一度読み込む</button></div>' : '') +
+    (evs.length ? evs.map(function (e) {
+      var w = when(e), m = plain(e.memo);
+      return '<div class="item"><div class="n">' + esc(e.title) + '</div>' + (w ? '<div class="w">🕒 ' + w + '</div>' : '') +
+        (e.place ? '<div class="w">📍 ' + esc(e.place) + '</div>' : '') + (m ? '<div class="m">' + esc(m) + '</div>' : '') + '</div>';
+    }).join('') : data.error ? '' : '<div class="empty">' + (data.loading ? '読み込んでいます…' : '予定はありません。') + '</div>');
+  $('addBtn').onclick = openForm;
+  if ($('retryBtn')) $('retryBtn').onclick = load;
+}
+$('cal').addEventListener('click', function (e) {
+  var b = e.target.closest('.day'); if (!b) return;
+  sel = b.getAttribute('data-d');
+  document.querySelectorAll('.day').forEach(function (x) { x.classList.toggle('sel', x === b); });
+  drawPanel();
+  if (innerWidth <= 560) $('panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+function go(month, day) { cur = month; sel = day || (today().slice(0, 7) === month ? today() : month + '-01'); return load(); }
+function move(n) { var d = pd(cur + '-01'); d.setMonth(d.getMonth() + n); go(ds(d).slice(0, 7)); }
+$('prevBtn').onclick = function () { move(-1); };
+$('nextBtn').onclick = function () { move(1); };
+$('todayBtn').onclick = function () { go(today().slice(0, 7), today()); };
+
+// ===== 予定を書く =====
+function newReq() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
+function openForm() {
+  $('form').reset(); $('times').classList.add('hidden'); $('formErr').textContent = '';
+  $('fStart').value = $('fEnd').value = sel; $('fAuthor').value = store(ME_STORE) || '';
+  reqId = newReq();
+  $('formBack').classList.remove('hidden'); document.body.style.overflow = 'hidden'; $('fTitle').focus();
+}
+function closeForm() { $('formBack').classList.add('hidden'); document.body.style.overflow = ''; }
+function askClose() { if (saving) return; if (($('fTitle').value || $('fMemo').value).trim() && !confirm('書きかけの予定を消して閉じますか？')) return; closeForm(); }
+$('cancelBtn').onclick = askClose;
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('formBack').classList.contains('hidden')) askClose(); });
+$('fAll').onchange = function () { $('times').classList.toggle('hidden', this.checked); };
+$('fStart').onchange = function () { if (this.value && (!$('fEnd').value || $('fEnd').value < this.value)) $('fEnd').value = this.value; };
+$('form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  if (saving) return;
+  var p = { title: $('fTitle').value.trim(), start: $('fStart').value, end: $('fEnd').value || $('fStart').value, allDay: $('fAll').checked,
+    st: $('fSt').value, et: $('fEt').value, place: $('fPlace').value.trim(), memo: $('fMemo').value.trim(), author: $('fAuthor').value.trim(), reqId: reqId };
+  var err = !p.title ? '予定の名前を入れてください。' : !p.start ? '始まりの日を入れてください。' : p.end < p.start ? '終わりの日が、始まりの日より前になっています。' :
+    !p.allDay && (!p.st || !p.et) ? '時刻を入れてください。' : !p.allDay && p.start + p.st >= p.end + p.et ? '終わりの時刻を、始まりより後にしてください。' : !p.author ? '書いた人の名前を入れてください。' : '';
+  $('formErr').textContent = err;
+  if (err) return;
+  if (data.events.some(function (e) { return e.title === p.title && e.start === p.start; }) && !confirm('同じ日に「' + p.title + '」がもう入っています。もう1つ足しますか？')) return;
+  saving = true; $('saveBtn').disabled = true; $('saveBtn').textContent = '保存しています…';
+  call('addEvent', p).then(function () {
+    store(ME_STORE, p.author); closeForm(); cache = {};
+    toast('「' + p.title + '」をカレンダーに入れました');
+    go(p.start.slice(0, 7), p.start);
+  }).catch(function (e) {
+    if (isKeyErr(e)) { document.body.style.overflow = ''; store(KEY_STORE, null); showLogin(e.message.slice(4)); return; }
+    // 同じ reqId のまま送り直すので、もう一度押しても予定は二重にならない
+    $('formErr').textContent = e.message;
+  }).then(function () { saving = false; $('saveBtn').disabled = false; $('saveBtn').textContent = '保存する'; });
+});
+
+// ===== 見本 =====
+var demoEvents = (function () {
+  var m = today().slice(0, 7) + '-';
+  return [
+    { id: '1', allDay: true, start: m + '05', end: m + '05', title: '誕生会', place: 'ホール', memo: '' },
+    { id: '2', allDay: true, start: m + '10', end: m + '14', title: '見本の収集週間', place: '', memo: '玄関の箱に集めます' },
+    { id: '3', allDay: false, start: m + '12', end: m + '12', st: '10:00', et: '10:30', title: '避難訓練', place: '園庭', memo: '地震を想定<br><b>頭巾</b>を使う' },
+    { id: '4', allDay: true, start: m + '12', end: m + '12', title: '弁当持ち', place: '', memo: '' },
+    { id: '5', allDay: true, start: m + '12', end: m + '12', title: '預かり保育', place: '', memo: '' },
+    { id: '6', allDay: true, start: m + '12', end: m + '12', title: '企画', place: '', memo: '' }
+  ];
+})();
+var demoApi = {
+  hello: function () { return { staff: ['見本 花子', '見本 太郎'] }; },
+  listEvents: function (a, b) { return { events: demoEvents.filter(function (e) { return e.start <= b && e.end >= a; }), holidays: [{ date: today().slice(0, 7) + '-23', name: '見本の祝日' }] }; },
+  addEvent: function (p) { demoEvents.push({ id: p.reqId, allDay: p.allDay, start: p.start, end: p.end, st: p.st, et: p.et, title: p.title, place: p.place, memo: (p.memo ? p.memo + '\n\n' : '') + '（書いた人：' + p.author + '）' }); return { id: p.reqId }; }
+};
+
+$('demoBand').classList.toggle('hidden', !DEMO);
+if (DEMO) start();
+else { appKey = store(KEY_STORE) || ''; if (appKey) start(); else showLogin(''); }
+</script>
+</body>
+</html>
