@@ -51,7 +51,7 @@ button { cursor: pointer; }
 .ev { font-size: 12.5px; line-height: 1.45; border-radius: 4px; padding: 0 4px; overflow: hidden; white-space: nowrap; }
 .ev, .dot, .tag { background: var(--c, #dcebe3); }
 .c-main { --c: #d5eadf; } .c-hoshi { --c: #fff0b3; } .c-hana { --c: #ffd9e6; } .c-yuki { --c: #d6ecfb; } .c-tsuki { --c: #fde0c2; }
-.c-kenshu { --c: #e4dcf5; } .c-shien { --c: #dff0c4; } .c-gaibu { --c: #e3e3e3; } .c-nicchoku { --c: #cdeeed; }
+.c-kenshu { --c: #e4dcf5; } .c-shien { --c: #dff0c4; } .c-gaibu { --c: #e3e3e3; } .c-nicchoku { --c: #cdeeed; } .c-kinmu { --c: #ecdccb; }
 .cals { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .cals button { border: 1px solid #bbb; background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
 .cals button[aria-pressed=true] { background: var(--c); font-weight: bold; }
@@ -369,7 +369,7 @@ var demoEvents = (function () {
   ];
 })();
 var demoApi = {
-  hello: function () { return { staff: ['見本 花子', '見本 太郎'], calendars: [['main', 'メイン'], ['hoshi', '星組'], ['hana', '花組'], ['yuki', '雪組'], ['tsuki', '月組'], ['kenshu', '研修'], ['shien', '子育て支援'], ['gaibu', '外部'], ['nicchoku', '日直']].map(function (c) { return { key: c[0], name: c[1] }; }) }; },
+  hello: function () { return { staff: ['見本 花子', '見本 太郎'], calendars: [['main', 'メイン'], ['hoshi', '星組'], ['hana', '花組'], ['yuki', '雪組'], ['tsuki', '月組'], ['kenshu', '研修'], ['shien', '子育て支援'], ['gaibu', '外部'], ['nicchoku', '日直'], ['kinmu', '勤務時間']].map(function (c) { return { key: c[0], name: c[1] }; }) }; },
   listEvents: function (a, b) { return { events: demoEvents.filter(function (e) { return e.start <= b && e.end >= a; }), holidays: [{ date: today().slice(0, 7) + '-23', name: '見本の祝日' }] }; },
   addEvent: function (p) { demoEvents.push({ id: p.reqId, cal: p.cal, allDay: p.allDay, start: p.start, end: p.end, st: p.st, et: p.et, title: p.title, place: p.place, memo: (p.memo ? p.memo + '\n\n' : '') + '（書いた人：' + p.author + '）' }); return { id: p.reqId }; }
 };
