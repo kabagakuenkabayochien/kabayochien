@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>職員の連絡帳</title>
+<title>職員掲示板</title>
 <style>
 :root {
   --bg: #f4f6f8;
@@ -151,6 +151,29 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
 .tbl-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
 .body-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
 
+/* 添付ファイル */
+.att { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 10px; white-space: normal; }
+.att-title { font-weight: bold; font-size: 14px; color: var(--sub); margin-bottom: 6px; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.thumb { width: 150px; height: 112px; border: 1px solid var(--line); border-radius: 8px; background: #f2f4f6; padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--sub); font-size: 12px; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.file-row { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; margin-bottom: 6px; }
+.file-row:hover { border-color: var(--main); background: #fbfdff; }
+.file-row .fi { font-size: 22px; line-height: 1; }
+.file-row .fn { font-weight: bold; word-break: break-all; flex: 1; min-width: 0; }
+.file-row .fs { color: var(--sub); font-size: 12px; white-space: nowrap; }
+.badge.file { background: #eef1f4; color: var(--sub); }
+.big-img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto 10px; }
+.modal.img-modal { max-width: 900px; }
+/* 書く画面の添付 */
+.efile { display: flex; align-items: center; gap: 8px; max-width: 560px; background: #f8fafb; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; }
+.efile .fn { flex: 1; min-width: 0; word-break: break-all; font-weight: bold; }
+.efile .fs { color: var(--sub); font-size: 12px; white-space: nowrap; }
+.efile .x { background: none; border: none; color: var(--danger); font-size: 14px; padding: 2px 6px; }
+.efile.up { opacity: .7; }
+.drop-on { outline: 3px dashed var(--main); outline-offset: 4px; }
+@media print { .thumb { border: none; } .file-row { border: none; padding: 2px 0; } }
+
 /* 書く */
 .form { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
 .form h2 { margin: 0 0 12px; font-size: 20px; }
@@ -200,7 +223,7 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
 <div id="demoBand" class="demo-band hidden">見本モードです（この端末の中だけに保存されます。本物には書き込みません）</div>
 <div class="topbar">
   <a class="homebtn" href="../shokuin/" title="職員アプリの入り口に戻る">🏠<span class="hide-sp"> 入り口</span></a>
-  <span class="title" onclick="goList()">📌 職員の連絡帳</span>
+  <span class="title" onclick="goList()">📌 職員掲示板</span>
   <span class="kinder" id="kinderName"></span>
   <span class="spacer"></span>
   <button id="newBtn" class="btn primary small hidden" onclick="newPost()">✏ 連絡を書く</button>
@@ -210,7 +233,7 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
 <!-- パスワード -->
 <div id="vLogin" class="hidden">
   <div class="login">
-    <h1>📌 職員の連絡帳</h1>
+    <h1>📌 職員掲示板</h1>
     <p>職員用の画面です。園で決めたパスワードを入れてください。</p>
     <input id="keyInput" type="password" autocomplete="current-password" placeholder="パスワード">
     <label class="check"><input type="checkbox" id="keyRemember" checked> この端末でパスワードを覚えておく</label>
@@ -285,6 +308,15 @@ mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; 
         <span class="hint" style="margin:0">Excel やスプレッドシートの表をコピーして、ここに貼り付けても表になります。</span>
       </div>
     </div>
+    <div class="field" id="fileField">
+      <label>📎 添付ファイル</label>
+      <div id="fileList"></div>
+      <div class="body-tools">
+        <button type="button" class="btn small" id="fileAddBtn" onclick="$('fileInput').click()">📎 ファイルを付ける</button>
+        <input type="file" id="fileInput" multiple class="hidden" accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.heic,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,image/*">
+        <span class="hint" style="margin:0">PDF・写真・Word・Excel・PowerPoint など（1つ10MBまで、10こまで）。パソコンでは、ファイルをここへ引っぱってきても付けられます。</span>
+      </div>
+    </div>
     <div class="row2">
       <div class="field">
         <label for="fDeadline">締切（あれば）</label>
@@ -347,7 +379,8 @@ var me = store(ME_STORE) || '';  // ブックマークの名前
 var bms = {};                    // ブックマークした連絡ID → 1
 
 // ===== サーバーを呼ぶ =====
-var READ_FNS = { hello: 1, listPosts: 1, listBookmarks: 1 };
+var READ_FNS = { hello: 1, listPosts: 1, listBookmarks: 1, getFile: 1 };
+var FILE_FNS = { getFile: 1, uploadFile: 1 };   // ファイルは大きいので長めに待つ
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
   if (DEMO) {
@@ -357,7 +390,7 @@ function call(fn) {
   }
   var read = !!READ_FNS[fn];
   var body = JSON.stringify({ key: appKey, fn: fn, args: args });
-  var once = function () { return postOnce(body, read ? 45000 : 120000, read); };
+  var once = function () { return postOnce(body, FILE_FNS[fn] ? 180000 : read ? 45000 : 120000, read); };
   return once().catch(function (e) {
     if (read && e && e.retry) return new Promise(function (r) { setTimeout(r, 1500); }).then(once);
     throw e;
@@ -585,7 +618,8 @@ function norm(s) {
     .replace(/　/g, ' ').toLowerCase();
 }
 function words() { return norm($('q').value).split(/\s+/).filter(String); }
-function postText(p) { return norm([ownTitle(p), p.body, p.author, p.editor, p.date, dateLong(p.date)].join(' ')); }
+function postText(p) { return norm([ownTitle(p), p.body, p.author, p.editor, p.date, dateLong(p.date)].concat((p.files || []).map(function (f) { return f.name; })).join(' ')); }
+function fileBadge(p) { var n = (p.files || []).length; return n ? '<span class="badge file">📎 ' + n + '</span>' : ''; }
 var searchTimer;
 function onSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(function () { shown = PAGE; renderList(); }, 150); }
 
@@ -622,7 +656,7 @@ function snippet(body, ws) {
 // 上の「大事」「締切が近い」に出す、1行目だけの小さい行
 function miniCard(p) {
   return '<button class="post mini' + (p.pinned ? ' pinned' : '') + '" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'list\')">' +
-    '<b>' + esc(headLine(p)) + '</b> ' + (isBm(p.id) ? '<span class="badge bm">★</span>' : '') + dueBadge(p) +
+    '<b>' + esc(headLine(p)) + '</b> ' + (isBm(p.id) ? '<span class="badge bm">★</span>' : '') + dueBadge(p) + fileBadge(p) +
     '<span class="mini-date">' + dateShort(p.date) + '</span></button>';
 }
 // 日付の見出し（今年なら年は出さない）
@@ -654,7 +688,7 @@ function card(p, ws, noDate) {
     '<div class="top">' +
       (noDate ? '' : '<span>' + dateShort(p.date) + '</span>') + '<span>✏ ' + mark(p.author, ws) + '</span>' +
       (p.pinned ? '<span class="badge pin">📌 大事</span>' : '') + (isBm(p.id) ? '<span class="badge bm">★ ブックマーク</span>' : '') + dueBadge(p) +
-      (p.editor ? '<span class="badge edited">直しあり</span>' : '') + '</div>' +
+      (p.editor ? '<span class="badge edited">直しあり</span>' : '') + fileBadge(p) + '</div>' +
     '<div class="ttl">' + mark(headLine(p), ws) + '</div>' +
     (restText(p) ? '<div class="snip">' + snippet(restText(p), ws) + '</div>' : '') + '</button>';
 }
@@ -927,11 +961,12 @@ function openDay(date) {
         '<span class="spacer" style="flex:1"></span>' + bmButton(p.id) + '<button class="linkbtn no-print" onclick="openView(findPost(\'' + esc(p.id) + '\'), \'day\')">この連絡を開く ›</button></div>' +
       (ownTitle(p) ? '<h2>' + esc(ownTitle(p)) + '</h2>' : '') +
       (p.deadline ? '<div class="deadline">' + dueBadge(p) + '</div>' : '') +
-      (p.body ? '<div class="body">' + renderBody(p.body) + '</div>' : '') + '</div>';
+      (p.body ? '<div class="body">' + renderBody(p.body) + '</div>' : '') + fileBlock(p) + '</div>';
   }).join('');
   html += '<div class="no-print" style="text-align:center;margin-top:16px"><button class="btn" onclick="newPost(curDay)">✏ この日の連絡を書く</button></div>';
   $('dayBody').innerHTML = html;
   show('vDay');
+  loadThumbs($('dayBody'));
 }
 function moveDay(dir) {
   var to = $(dir < 0 ? 'dayPrev' : 'dayNext').dataset.to;
@@ -957,10 +992,200 @@ function openView(p, from) {
     '<div class="who">✏ ' + esc(p.author) + (p.editor ? '　（' + esc(p.editor) + ' が ' + esc(String(p.updatedAt).replace(/:\d{2}$/, '')) + ' に直しました）' : '') + '</div>' +
     (p.deadline ? '<div class="deadline' + (n < 0 ? ' over' : '') + '">⏰ 締切：' + dateLong(p.deadline) +
       (n < 0 ? '（過ぎました）' : n === 0 ? '（今日まで）' : '（あと' + n + '日）') + '</div>' : '') +
-    '<div class="body">' + (p.body ? renderBody(p.body) : '<span style="color:var(--sub)">（本文はありません）</span>') + '</div>';
+    '<div class="body">' + (p.body ? renderBody(p.body) : '<span style="color:var(--sub)">（本文はありません）</span>') + '</div>' + fileBlock(p);
   show('vView');
+  loadThumbs($('paper'));
   refreshBm();
 }
+
+// ===== 添付ファイル =====
+var FILE_EXTS = { pdf: 1, jpg: 1, jpeg: 1, png: 1, gif: 1, webp: 1, heic: 1, doc: 1, docx: 1, xls: 1, xlsx: 1, ppt: 1, pptx: 1, csv: 1, txt: 1 };
+var MAX_FILES = 10, MAX_FILE_BYTES = 10 * 1024 * 1024;
+var fileMeta = {};      // ファイルID → {id,name,mime,size}
+var fileCache = {};     // ファイルID → blob: のURL
+function fileExt(name) { var m = /\.([A-Za-z0-9]+)$/.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; }
+function isImgFile(f) { return /^(jpe?g|png|gif|webp)$/.test(fileExt(f.name)); }   // HEIC は画面に出せないのでダウンロードに
+function fileIcon(f) {
+  var x = fileExt(f.name);
+  return x === 'pdf' ? '📕' : /^docx?$/.test(x) ? '📘' : /^(xlsx?|csv)$/.test(x) ? '📗' : /^pptx?$/.test(x) ? '📙' : isImgFile(f) || x === 'heic' ? '🖼' : '📄';
+}
+function fmtSize(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
+function fileHow(f) { var x = fileExt(f.name); return x === 'pdf' ? '押すと開きます' : isImgFile(f) ? '押すと大きく見られます' : '押すとダウンロード'; }
+// 見る画面・日報の下に出す添付ファイルの欄（写真は小さい絵、ほかは1行ずつ）
+function fileBlock(p) {
+  var fs = p.files || [];
+  if (!fs.length) return '';
+  fs.forEach(function (f) { fileMeta[f.id] = f; });
+  var imgs = fs.filter(isImgFile), others = fs.filter(function (f) { return !isImgFile(f); });
+  return '<div class="att"><div class="att-title">📎 添付ファイル（' + fs.length + '）</div>' +
+    (imgs.length ? '<div class="thumbs">' + imgs.map(function (f) {
+      return '<button class="thumb" data-fid="' + esc(f.id) + '" title="' + esc(f.name) + '" onclick="openFile(\'' + esc(f.id) + '\')">読み込んでいます…</button>';
+    }).join('') + '</div>' : '') +
+    others.map(function (f) {
+      return '<button class="file-row" onclick="openFile(\'' + esc(f.id) + '\')"><span class="fi">' + fileIcon(f) + '</span><span class="fn">' + esc(f.name) + '</span>' +
+        '<span class="fs">' + fmtSize(f.size) + '<span class="no-print">・' + fileHow(f) + '</span></span></button>';
+    }).join('') + '</div>';
+}
+function loadThumbs(box) {
+  Array.prototype.forEach.call(box.querySelectorAll('.thumb[data-fid]'), function (el) {
+    var id = el.getAttribute('data-fid');
+    fetchFile(id).then(function (url) {
+      el.innerHTML = '<img alt="" src="' + url + '">';
+    }, function () { el.textContent = '読み込めませんでした（押すともう一度）'; el.setAttribute('data-failed', '1'); });
+  });
+}
+// ファイルは同時に3つまで取りに行く（一度にたくさん頼むと、サーバーが止まりやすくなるため）
+var fileQueue = [], fileActive = 0, fileLoading = {};
+function fetchFile(id) {
+  if (fileCache[id]) return Promise.resolve(fileCache[id]);
+  if (fileLoading[id]) return fileLoading[id];
+  var pr = new Promise(function (resolve, reject) { fileQueue.push({ id: id, resolve: resolve, reject: reject }); pumpFiles(); });
+  fileLoading[id] = pr;
+  var clear = function () { delete fileLoading[id]; };
+  pr.then(clear, clear);
+  return pr;
+}
+function pumpFiles() {
+  while (fileActive < 3 && fileQueue.length) {
+    (function (job) {
+      fileActive++;
+      call('getFile', job.id).then(function (r) {
+        fileCache[job.id] = b64ToUrl(r.data, r.mime);
+        job.resolve(fileCache[job.id]);
+      }, job.reject).then(function () { fileActive--; pumpFiles(); });
+    })(fileQueue.shift());
+  }
+}
+function b64ToUrl(b64, mime) {
+  var bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' }));
+}
+function downloadUrl(url, name) {
+  var a = document.createElement('a');
+  a.href = url; a.download = name || 'file';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+// 押したとき：写真は大きく、PDF は新しいタブで、ほかはダウンロード
+function openFile(id) {
+  var f = fileMeta[id];
+  if (!f) return;
+  if (isImgFile(f)) {
+    busy(!fileCache[id]);
+    fetchFile(id).then(function (url) {
+      busy(false);
+      $('modalBody').classList.add('img-modal');
+      $('modalBody').innerHTML = '<img class="big-img" src="' + url + '" alt="">' +
+        '<div style="text-align:center;margin-bottom:10px;word-break:break-all">' + esc(f.name) + '</div>' +
+        '<div class="btns"><button class="btn" id="imgDl">⬇ ダウンロード</button><button class="btn primary" onclick="closeModal()">閉じる</button></div>';
+      $('imgDl').onclick = function () { downloadUrl(url, f.name); };
+      $('modal').classList.remove('hidden');
+      var th = document.querySelector('.thumb[data-fid="' + id + '"][data-failed]');
+      if (th) { th.removeAttribute('data-failed'); th.innerHTML = '<img alt="" src="' + url + '">'; }
+    }, function (e) { busy(false); showError(e); });
+    return;
+  }
+  var pdf = fileExt(f.name) === 'pdf';
+  // PDF は先に新しいタブを開いておく（あとから開くと、ブラウザに止められることがあるため）
+  var w = pdf && !fileCache[id] ? window.open('', '_blank') : null;
+  if (w) { try { w.document.title = '読み込んでいます…'; w.document.body.innerHTML = '<p style="font-family:sans-serif;padding:20px">「' + esc(f.name) + '」を読み込んでいます…</p>'; } catch (e) {} }
+  busy(true);
+  fetchFile(id).then(function (url) {
+    busy(false);
+    if (pdf) {
+      if (w && !w.closed) { w.location.href = url; return; }
+      var w2 = window.open(url, '_blank');
+      if (w2) return;
+    }
+    downloadUrl(url, f.name);
+  }, function (e) {
+    busy(false);
+    if (w && !w.closed) w.close();
+    showError(e);
+  });
+}
+
+// 書く画面の添付ファイル
+var editFiles = [];   // {id,name,mime,size, up:送っている途中}
+function renderEditFiles() {
+  $('fileList').innerHTML = editFiles.map(function (f, i) {
+    return '<div class="efile' + (f.up ? ' up' : '') + '"><span>' + fileIcon(f) + '</span><span class="fn">' + esc(f.name) + '</span>' +
+      '<span class="fs">' + (f.up ? '送っています…' : fmtSize(f.size)) + '</span>' +
+      (f.up ? '' : '<button type="button" class="x" title="外す" onclick="removeEditFile(' + i + ')">✕ 外す</button>') + '</div>';
+  }).join('');
+  $('fileAddBtn').classList.toggle('hidden', editFiles.length >= MAX_FILES);
+}
+function removeEditFile(i) {
+  var f = editFiles[i];
+  if (!f || !confirm('「' + f.name + '」を外しますか？\n（保存すると、ドライブのファイルはゴミ箱に移ります）')) return;
+  editFiles.splice(i, 1); renderEditFiles(); markDirty();
+}
+function addFiles(list) {
+  var files = Array.prototype.slice.call(list || []);
+  var room = MAX_FILES - editFiles.length;
+  if (files.length > room) { alert('添付ファイルは1つの連絡に' + MAX_FILES + 'こまでです。' + (room > 0 ? 'はじめの' + room + 'こだけ付けます。' : '')); files = files.slice(0, Math.max(room, 0)); }
+  return files.reduce(function (pr, file) { return pr.then(function () { return addOneFile(file); }); }, Promise.resolve());
+}
+function addOneFile(file) {
+  var name = file.name || 'ファイル';
+  if (!FILE_EXTS[fileExt(name)]) {
+    alert('「' + name + '」は付けられません。\n付けられるのは PDF・写真（JPEG・PNG など）・Word・Excel・PowerPoint・CSV・テキストです。');
+    return Promise.resolve();
+  }
+  var f = { id: '', name: name, mime: '', size: file.size, up: true };
+  editFiles.push(f); renderEditFiles();
+  // 大きい写真（スマホの写真など）は、長い辺1600pxのJPEGに小さくしてから送る
+  var bigPhoto = /^(jpe?g|webp)$/.test(fileExt(name)) && file.size > 800 * 1024 || fileExt(name) === 'png' && file.size > 2 * 1024 * 1024;
+  var read = bigPhoto ? shrinkPhoto(file).then(function (b64) { f.name = name.replace(/\.[A-Za-z0-9]+$/, '') + '.jpg'; return b64; }, function () { return readB64(file); }) : readB64(file);
+  return read.then(function (b64) {
+    if (b64.length * 3 / 4 > MAX_FILE_BYTES) throw new Error('大きすぎるので付けられません（' + fmtSize(file.size) + '）。1つ10MBまでです。');
+    return call('uploadFile', { name: f.name, data: b64 });
+  }).then(function (r) {
+    f.id = r.id; f.name = r.name; f.mime = r.mime; f.size = r.size; f.up = false;
+    renderEditFiles(); markDirty();
+  }).catch(function (e) {
+    editFiles.splice(editFiles.indexOf(f), 1); renderEditFiles();
+    alert('「' + name + '」を付けられませんでした。\n' + ((e && e.message) || ''));
+  });
+}
+function readB64(file) {
+  return new Promise(function (resolve, reject) {
+    if (file.size > MAX_FILE_BYTES) { reject(new Error('大きすぎるので付けられません（' + fmtSize(file.size) + '）。1つ10MBまでです。')); return; }
+    var fr = new FileReader();
+    fr.onload = function () { resolve(String(fr.result).split(',')[1] || ''); };
+    fr.onerror = function () { reject(new Error('ファイルを読み込めませんでした。')); };
+    fr.readAsDataURL(file);
+  });
+}
+function shrinkPhoto(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('画像を読み込めませんでした。')); };
+    img.src = url;
+  });
+}
+$('fileInput').addEventListener('change', function () { addFiles(this.files); this.value = ''; });   // addFiles は最初に一覧を写し取る
+(function () {
+  var box = $('vEdit');
+  var has = function (e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
+  box.addEventListener('dragover', function (e) { if (!has(e)) return; e.preventDefault(); $('fileField').classList.add('drop-on'); });
+  box.addEventListener('dragleave', function (e) { if (e.target === box || !box.contains(e.relatedTarget)) $('fileField').classList.remove('drop-on'); });
+  box.addEventListener('drop', function (e) {
+    if (!has(e)) return;
+    e.preventDefault(); $('fileField').classList.remove('drop-on');
+    addFiles(e.dataTransfer.files);
+  });
+})();
 function linkOf(p) { return (DEMO || location.protocol === 'file:' ? location.href.split('#')[0] : PUBLIC_URL) + '#p=' + p.id; }
 function copyText(text, msg) {
   var done = function () { toast(msg); };
@@ -979,7 +1204,7 @@ function copyLink() { if (viewing) copyText(linkOf(viewing), 'この連絡のリ
 
 // ===== LINE WORKS に知らせる文 =====
 function notifyText(p, edited) {
-  return '📌【職員の連絡帳】' + (edited ? '連絡を直しました' : '新しい連絡があります') + '\n' +
+  return '📌【職員掲示板】' + (edited ? '連絡を直しました' : '新しい連絡があります') + '\n' +
     headLine(p) + '\n' +
     (p.deadline ? '⏰ 締切：' + dateShort(p.deadline) + '\n' : '') +
     '（' + (edited ? (p.editor || p.author) : p.author) + '）\n' + linkOf(p);
@@ -995,7 +1220,7 @@ function openNotify(p, afterSave) {
     '<button class="btn primary" onclick="copyText($(\'notifyText\').value, \'コピーしました。LINE WORKS に貼り付けてください\')">📋 文をコピーする</button></div>';
   $('modal').classList.remove('hidden');
 }
-function closeModal() { $('modal').classList.add('hidden'); }
+function closeModal() { $('modal').classList.add('hidden'); $('modalBody').classList.remove('img-modal'); }
 
 // ===== 書く・直す =====
 function newPost(date) {
@@ -1016,7 +1241,7 @@ function editPost(p) {
   if (!p) return;
   editing = p;
   // 前にタイトルを付けて書いた連絡は、タイトルを本文の1行目に入れて直せるようにする
-  fillForm({ date: p.date, body: ownTitle(p) ? p.title + '\n' + (p.body || '') : p.body, deadline: p.deadline, pinned: p.pinned, author: store(AUTHOR_STORE) || '' });
+  fillForm({ date: p.date, body: ownTitle(p) ? p.title + '\n' + (p.body || '') : p.body, deadline: p.deadline, pinned: p.pinned, author: store(AUTHOR_STORE) || '', files: p.files });
   $('editTitle').textContent = '✏ 連絡を直す（書いた人：' + p.author + '）';
   $('authorLabel').textContent = '直す人（あなたの名前）';
   $('deleteRow').classList.remove('hidden');
@@ -1029,13 +1254,16 @@ function fillForm(v) {
   $('fDeadline').value = v.deadline || '';
   $('fPinned').checked = !!v.pinned;
   $('fAuthor').value = v.author || '';
+  editFiles = (v.files || []).filter(function (f) { return f && f.id; }).map(function (f) { return { id: f.id, name: f.name, mime: f.mime, size: f.size }; });
+  renderEditFiles();
   dirty = false;
   autoGrow();
 }
 function collect() {
   return { id: editing && editing.id || '', updatedAt: editing && editing.updatedAt || '',
     date: $('fDate').value, category: '', title: autoTitle($('fBody').value), body: $('fBody').value,
-    deadline: $('fDeadline').value, pinned: $('fPinned').checked, author: $('fAuthor').value.trim() };
+    deadline: $('fDeadline').value, pinned: $('fPinned').checked, author: $('fAuthor').value.trim(),
+    files: editFiles.filter(function (f) { return f.id && !f.up; }).map(function (f) { return { id: f.id, name: f.name, mime: f.mime, size: f.size }; }) };
 }
 function autoGrow() { var t = $('fBody'); t.style.height = 'auto'; t.style.height = Math.max(220, t.scrollHeight + 4) + 'px'; }
 $('fBody').addEventListener('input', autoGrow);
@@ -1074,13 +1302,14 @@ function checkDraft() {
   box.classList.remove('hidden');
   $('draftUse').onclick = function () {
     var v = d.v;
-    fillForm({ date: v.date, body: v.body, deadline: v.deadline, pinned: v.pinned, author: v.author });
+    fillForm({ date: v.date, body: v.body, deadline: v.deadline, pinned: v.pinned, author: v.author, files: v.files });
     dirty = true; box.classList.add('hidden');
   };
   $('draftDrop').onclick = function () { store(DRAFT_STORE, null); box.classList.add('hidden'); };
 }
 
 function savePost(force) {
+  if (editFiles.some(function (f) { return f.up; })) { alert('添付ファイルを送っている途中です。「送っています…」が消えてから保存してください。'); return; }
   var v = collect();
   var miss = [];
   if (!v.date) miss.push(['日付', 'fDate']);
@@ -1130,7 +1359,7 @@ function deleteCurrent() {
 }
 
 // ===== 見本モード（この端末の中だけ） =====
-var DEMO_STORE = 'renraku_demo_db3';
+var DEMO_STORE = 'renraku_demo_db4';
 function demoDb() {
   var db = null;
   try { db = JSON.parse(store(DEMO_STORE) || 'null'); } catch (e) {}
@@ -1151,6 +1380,22 @@ function demoDb() {
       mk(8, { date: t, category: '園バス', title: '2号車の到着が10分遅れます', body: '道路工事のため、帰りの2号車が10分ほど遅れます。お迎えの保護者にはお便りで連絡済みです。', author: '鈴木' })
     ]
   };
+  // 見本の添付ファイル（ホールの使い方の絵と、メモ）
+  db.files = {};
+  try {
+    var cv = document.createElement('canvas'); cv.width = 480; cv.height = 320;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#e7f0fb'; g.fillRect(0, 0, 480, 320);
+    g.fillStyle = '#2f6db5'; g.font = 'bold 34px sans-serif'; g.fillText('ホールの配置図（見本）', 40, 70);
+    g.strokeStyle = '#2f6db5'; g.lineWidth = 4; g.strokeRect(60, 110, 360, 170);
+    g.fillStyle = '#c47a00'; g.fillRect(90, 130, 120, 50); g.fillRect(270, 130, 120, 50);
+    db.files.FDEMO000001 = { mime: 'image/png', data: cv.toDataURL('image/png').split(',')[1] };
+  } catch (e) {}
+  db.files.FDEMO000002 = { mime: 'text/plain', data: btoa(unescape(encodeURIComponent('発表会の練習の順番（見本のメモ）\n星組 → 月組 → 雪組\n'))) };
+  db.posts.forEach(function (p) {
+    if (p.id === 'R9') p.files = (db.files.FDEMO000001 ? [{ id: 'FDEMO000001', name: 'ホールの配置図.png', mime: 'image/png', size: 9000 }] : [])
+      .concat([{ id: 'FDEMO000002', name: '練習の順番メモ.txt', mime: 'text/plain', size: 80 }]);
+  });
   store(DEMO_STORE, JSON.stringify(db));
   return db;
 }
@@ -1166,11 +1411,25 @@ var demoApi = {
       var old = db.posts.filter(function (x) { return x.id === v.id; })[0];
       if (!old) throw new Error('この連絡は、ほかの人が消したようです。');
       if (!force && v.updatedAt !== old.updatedAt) throw new Error('CONFLICT|' + (old.editor || old.author) + ' さんが先に直しています。');
-      Object.assign(old, { date: v.date, category: v.category, title: v.title, body: v.body, deadline: v.deadline, pinned: v.pinned, editor: v.author, updatedAt: now });
+      Object.assign(old, { date: v.date, category: v.category, title: v.title, body: v.body, deadline: v.deadline, pinned: v.pinned, editor: v.author, updatedAt: now, files: v.files || [] });
       demoSave(db); return old;
     }
-    var p = { id: 'R' + Date.now(), date: v.date, category: v.category, title: v.title, body: v.body, author: v.author, pinned: v.pinned, deadline: v.deadline, createdAt: now, updatedAt: now, editor: '' };
+    var p = { id: 'R' + Date.now(), date: v.date, category: v.category, title: v.title, body: v.body, author: v.author, pinned: v.pinned, deadline: v.deadline, createdAt: now, updatedAt: now, editor: '', files: v.files || [] };
     db.posts.push(p); demoSave(db); return p;
+  },
+  uploadFile: function (f) {
+    var db = demoDb(); db.files = db.files || {};
+    var id = 'F' + Date.now() + String(Math.random()).slice(2, 8);
+    var mime = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', txt: 'text/plain', csv: 'text/csv' }[fileExt(f.name)] || 'application/octet-stream';
+    db.files[id] = { mime: mime, data: f.data };
+    try { demoSave(db); } catch (e) { throw new Error('見本モードでは、大きいファイルは保存できません。'); }
+    if (store(DEMO_STORE).indexOf(id) < 0) throw new Error('見本モードでは、大きいファイルは保存できません。');
+    return { id: id, name: f.name, mime: mime, size: Math.round(f.data.length * 3 / 4) };
+  },
+  getFile: function (id) {
+    var x = (demoDb().files || {})[id];
+    if (!x) throw new Error('ファイルが見つかりません。');
+    return { id: id, mime: x.mime, data: x.data };
   },
   deletePost: function (id) {
     var db = demoDb(); db.posts = db.posts.filter(function (x) { return x.id !== id; });
