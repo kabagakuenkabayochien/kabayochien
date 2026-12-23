@@ -10,7 +10,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; font-size: 16px; line-height: 1.6; }
-button, input, textarea { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .hidden { display: none !important; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
@@ -48,8 +48,15 @@ button { cursor: pointer; }
 .today .num b { background: var(--main); color: #fff; border-radius: 99px; padding: 1px 7px; }
 .sun .num, .wd.sun, .red { color: var(--sun); }
 .sat .num, .wd.sat { color: var(--sat); }
-.ev { font-size: 12.5px; line-height: 1.45; background: var(--soft); border-radius: 4px; padding: 0 4px; overflow: hidden; white-space: nowrap; }
-.ev.t { background: #e6effa; }
+.ev { font-size: 12.5px; line-height: 1.45; border-radius: 4px; padding: 0 4px; overflow: hidden; white-space: nowrap; }
+.ev, .dot, .tag { background: var(--c, #dcebe3); }
+.c-main { --c: #d5eadf; } .c-hoshi { --c: #fff0b3; } .c-hana { --c: #ffd9e6; } .c-yuki { --c: #d6ecfb; } .c-tsuki { --c: #fde0c2; }
+.c-kenshu { --c: #e4dcf5; } .c-shien { --c: #dff0c4; } .c-gaibu { --c: #e3e3e3; } .c-nicchoku { --c: #cdeeed; }
+.cals { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cals button { border: 1px solid #bbb; background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.cals button[aria-pressed=true] { background: var(--c); font-weight: bold; }
+.cals button[aria-pressed=false] { color: #777; border-style: dashed; }
+.tag { display: inline-block; border-radius: 6px; padding: 0 8px; font-size: 13px; margin-right: 6px; font-weight: normal; vertical-align: 2px; }
 .more { font-size: 12px; color: var(--sub); padding-left: 3px; }
 
 .panel { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
@@ -68,7 +75,7 @@ button { cursor: pointer; }
 .form h2 { margin: 0 0 10px; font-size: 20px; }
 .form label.f { display: block; font-weight: bold; margin-bottom: 11px; }
 .form .req { color: var(--danger); font-size: 13px; }
-.form input[type=text], .form input[type=date], .form input[type=time], .form textarea { display: block; width: 100%; font-weight: normal; padding: 9px 10px; border: 1px solid #bbb; border-radius: 8px; background: #fff; margin-top: 3px; min-height: 44px; }
+.form input[type=text], .form input[type=date], .form input[type=time], .form select, .form textarea { display: block; width: 100%; font-weight: normal; padding: 9px 10px; border: 1px solid #bbb; border-radius: 8px; background: #fff; margin-top: 3px; min-height: 44px; }
 .two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
 .form .check { display: flex; align-items: center; gap: 8px; margin: 0 0 11px; font-weight: bold; }
 .form .check input, .login .check input { width: 20px; height: 20px; }
@@ -84,7 +91,8 @@ button { cursor: pointer; }
   .day { min-height: 76px; padding: 2px; }
   .ev { font-size: 10.5px; padding: 0 2px; } .more { font-size: 10.5px; }
   .num { font-size: 13px; } .num .hol { display: none; }
-  .form input, .form textarea { font-size: 16px; }
+  .form input, .form select, .form textarea { font-size: 16px; }
+  .cals { gap: 5px; } .cals button { padding: 4px 9px; font-size: 13px; }
 }
 </style>
 </head>
@@ -115,6 +123,7 @@ button { cursor: pointer; }
     <button class="btn" id="nextBtn" aria-label="次の月">▶</button>
     <button class="btn" id="todayBtn">今日</button>
   </div>
+  <div class="cals" id="cals" role="group" aria-label="出すカレンダー"></div>
   <div class="cal" id="cal"></div>
   <div class="panel" id="panel"></div>
   <p class="foot">まちがえて書いた予定を直す・消すときは、園のアカウントの <a href="https://calendar.google.com/calendar/r?cid=kabagakuen.kabayochien%40gmail.com" target="_blank" rel="noopener">Google カレンダー</a> で行います。</p>
@@ -124,6 +133,7 @@ button { cursor: pointer; }
   <form class="form" id="form" role="dialog" aria-modal="true" aria-labelledby="formTitle" novalidate>
     <h2 id="formTitle">✏ 予定を書く</h2>
     <label class="f">予定の名前 <span class="req">必ず</span><input type="text" id="fTitle" maxlength="100" placeholder="例：避難訓練"></label>
+    <label class="f" id="fCalBox">どのカレンダーに入れるか<select id="fCal"></select></label>
     <div class="two">
       <label class="f">始まりの日<input type="date" id="fStart"></label>
       <label class="f">終わりの日<input type="date" id="fEnd"></label>
@@ -149,7 +159,9 @@ button { cursor: pointer; }
 // Apps Script を「ウェブアプリ」としてデプロイしたときの /exec のURL（空なら見本モード）
 var API_URL = 'https://script.google.com/macros/s/AKfycbzs2_h_nXGKUj5K65zAUj-Kv8KI2sG5kjqI19BGPm4u8lKBOlq7iERcGtXCuk_Lp8md/exec';
 var DEMO = !API_URL || /[?&]demo/.test(location.search);
-var KEY_STORE = 'yotei_key', ME_STORE = 'yotei_me';
+var KEY_STORE = 'yotei_key', ME_STORE = 'yotei_me', OFF_STORE = 'yotei_off';
+var cals = [{ key: 'main', name: 'メイン' }];
+var off = (store(OFF_STORE) || '').split(',').filter(Boolean);   // 隠しているカレンダー
 var $ = function (id) { return document.getElementById(id); };
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -200,6 +212,10 @@ function start(remember) {
   call('hello').then(function (r) {
     if (remember === true) store(KEY_STORE, appKey); else if (remember === false) store(KEY_STORE, null);
     $('staffList').innerHTML = (r.staff || []).map(function (s) { return '<option value="' + esc(s) + '">'; }).join('');
+    if (r.calendars && r.calendars.length) cals = r.calendars;
+    $('fCal').innerHTML = cals.map(function (c) { return '<option value="' + esc(c.key) + '">' + esc(c.name) + '</option>'; }).join('');
+    $('fCalBox').classList.toggle('hidden', cals.length < 2);
+    drawCals();
     $('vLogin').classList.add('hidden'); $('vCal').classList.remove('hidden'); $('logoutBtn').classList.toggle('hidden', DEMO);
     load();
   }).catch(function (e) {
@@ -207,6 +223,24 @@ function start(remember) {
     else { showLogin(e.message); $('keyInput').value = appKey; }
   }).then(function () { $('loginBtn').disabled = false; if (!$('vLogin').classList.contains('hidden')) busy(false); });
 }
+
+// ===== 出すカレンダーを選ぶ =====
+function calOf(e) { return e.cal || 'main'; }
+function calNo(k) { for (var i = 0; i < cals.length; i++) if (cals[i].key === k) return i; return 99; }
+function drawCals() {
+  $('cals').classList.toggle('hidden', cals.length < 2);
+  $('cals').innerHTML = cals.map(function (c) {
+    var on = off.indexOf(c.key) < 0;
+    return '<button type="button" class="c-' + esc(c.key) + '" data-k="' + esc(c.key) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(c.name) + '</button>';
+  }).join('');
+}
+function setOff(list) { off = list; store(OFF_STORE, off.join(',')); drawCals(); }
+$('cals').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var k = b.getAttribute('data-k');
+  setOff(off.indexOf(k) < 0 ? off.concat(k) : off.filter(function (x) { return x !== k; }));
+  draw();
+});
 
 // ===== 月の表示 =====
 function gridStart() { var d = pd(cur + '-01'); d.setDate(1 - d.getDay()); return ds(d); }
@@ -227,8 +261,8 @@ function load() {
   });
 }
 function eventsOn(day) {
-  return data.events.filter(function (e) { return e.start <= day && day <= e.end; })
-    .sort(function (a, b) { return a.allDay !== b.allDay ? (a.allDay ? -1 : 1) : a.start < b.start ? -1 : a.start > b.start ? 1 : (a.st || '') < (b.st || '') ? -1 : 1; });
+  return data.events.filter(function (e) { return e.start <= day && day <= e.end && off.indexOf(calOf(e)) < 0; })
+    .sort(function (a, b) { return a.allDay && b.allDay && calOf(a) !== calOf(b) ? calNo(calOf(a)) - calNo(calOf(b)) : a.allDay !== b.allDay ? (a.allDay ? -1 : 1) : a.start < b.start ? -1 : a.start > b.start ? 1 : (a.st || '') < (b.st || '') ? -1 : 1; });
 }
 function holidayOn(day) { var h = data.holidays.filter(function (x) { return x.date === day; })[0]; return h ? h.name : ''; }
 function draw() {
@@ -242,7 +276,7 @@ function draw() {
     html += '<button type="button" class="day' + (day.slice(0, 7) !== cur ? ' out' : '') + (wd === 0 || hol ? ' sun' : wd === 6 ? ' sat' : '') +
       (day === today() ? ' today' : '') + (day === sel ? ' sel' : '') + '" data-d="' + day + '" aria-label="' + md(day) + ' 予定' + evs.length + '件">' +
       '<span class="num"><b>' + (+day.slice(8)) + '</b>' + (hol ? '<span class="hol">' + esc(hol) + '</span>' : '') + '</span>' +
-      evs.slice(0, max).map(function (e) { return '<span class="ev' + (e.allDay ? '' : ' t') + '">' + (e.st && e.start === day ? '<span class="sp">' + e.st + ' </span>' : '') + esc(e.title) + '</span>'; }).join('') +
+      evs.slice(0, max).map(function (e) { return '<span class="ev c-' + esc(calOf(e)) + '">' + (e.st && e.start === day ? '<span class="sp">' + e.st + ' </span>' : '') + esc(e.title) + '</span>'; }).join('') +
       (evs.length > max ? '<span class="more">ほか' + (evs.length - max) + '</span>' : '') + '</button>';
   }
   $('cal').innerHTML = html;
@@ -263,9 +297,10 @@ function drawPanel() {
   var evs = eventsOn(sel), hol = holidayOn(sel);
   $('panel').innerHTML = '<div class="hd"><h2>' + md(sel) + (hol ? ' <span class="red">' + esc(hol) + '</span>' : '') + '</h2><button type="button" class="btn primary" id="addBtn">✏ この日に予定を書く</button></div>' +
     (data.error ? '<div class="err">' + esc(data.error) + ' <button type="button" class="linkbtn" id="retryBtn">もう一度読み込む</button></div>' : '') +
+    (data.failed && data.failed.length ? '<div class="err">読めなかったカレンダー：' + esc(data.failed.join('、')) + '</div>' : '') +
     (evs.length ? evs.map(function (e) {
       var w = when(e), m = plain(e.memo);
-      return '<div class="item"><div class="n">' + esc(e.title) + '</div>' + (w ? '<div class="w">🕒 ' + w + '</div>' : '') +
+      return '<div class="item"><div class="n">' + (cals.length > 1 ? '<span class="tag c-' + esc(calOf(e)) + '">' + esc((cals[calNo(calOf(e))] || {}).name || '') + '</span>' : '') + esc(e.title) + '</div>' + (w ? '<div class="w">🕒 ' + w + '</div>' : '') +
         (e.place ? '<div class="w">📍 ' + esc(e.place) + '</div>' : '') + (m ? '<div class="m">' + esc(m) + '</div>' : '') + '</div>';
     }).join('') : data.error ? '' : '<div class="empty">' + (data.loading ? '読み込んでいます…' : '予定はありません。') + '</div>');
   $('addBtn').onclick = openForm;
@@ -301,16 +336,17 @@ $('fStart').onchange = function () { if (this.value && (!$('fEnd').value || $('f
 $('form').addEventListener('submit', function (ev) {
   ev.preventDefault();
   if (saving) return;
-  var p = { title: $('fTitle').value.trim(), start: $('fStart').value, end: $('fEnd').value || $('fStart').value, allDay: $('fAll').checked,
+  var p = { cal: $('fCal').value || 'main', title: $('fTitle').value.trim(), start: $('fStart').value, end: $('fEnd').value || $('fStart').value, allDay: $('fAll').checked,
     st: $('fSt').value, et: $('fEt').value, place: $('fPlace').value.trim(), memo: $('fMemo').value.trim(), author: $('fAuthor').value.trim(), reqId: reqId };
   var err = !p.title ? '予定の名前を入れてください。' : !p.start ? '始まりの日を入れてください。' : p.end < p.start ? '終わりの日が、始まりの日より前になっています。' :
     !p.allDay && (!p.st || !p.et) ? '時刻を入れてください。' : !p.allDay && p.start + p.st >= p.end + p.et ? '終わりの時刻を、始まりより後にしてください。' : !p.author ? '書いた人の名前を入れてください。' : '';
   $('formErr').textContent = err;
   if (err) return;
-  if (data.events.some(function (e) { return e.title === p.title && e.start === p.start; }) && !confirm('同じ日に「' + p.title + '」がもう入っています。もう1つ足しますか？')) return;
+  if (data.events.some(function (e) { return calOf(e) === p.cal && e.title === p.title && e.start === p.start; }) && !confirm('同じ日に「' + p.title + '」がもう入っています。もう1つ足しますか？')) return;
   saving = true; $('saveBtn').disabled = true; $('saveBtn').textContent = '保存しています…';
   call('addEvent', p).then(function () {
     store(ME_STORE, p.author); closeForm(); cache = {};
+    if (off.indexOf(p.cal) >= 0) setOff(off.filter(function (x) { return x !== p.cal; }));   // 隠していたら出す
     toast('「' + p.title + '」をカレンダーに入れました');
     go(p.start.slice(0, 7), p.start);
   }).catch(function (e) {
@@ -327,15 +363,15 @@ var demoEvents = (function () {
     { id: '1', allDay: true, start: m + '05', end: m + '05', title: '誕生会', place: 'ホール', memo: '' },
     { id: '2', allDay: true, start: m + '10', end: m + '14', title: '見本の収集週間', place: '', memo: '玄関の箱に集めます' },
     { id: '3', allDay: false, start: m + '12', end: m + '12', st: '10:00', et: '10:30', title: '避難訓練', place: '園庭', memo: '地震を想定<br><b>頭巾</b>を使う' },
-    { id: '4', allDay: true, start: m + '12', end: m + '12', title: '弁当持ち', place: '', memo: '' },
-    { id: '5', allDay: true, start: m + '12', end: m + '12', title: '預かり保育', place: '', memo: '' },
-    { id: '6', allDay: true, start: m + '12', end: m + '12', title: '企画', place: '', memo: '' }
+    { id: '4', allDay: true, start: m + '12', end: m + '12', cal: 'hana', title: '弁当持ち', place: '', memo: '' },
+    { id: '5', allDay: true, start: m + '12', end: m + '12', cal: 'nicchoku', title: '水やり当番', place: '', memo: '' },
+    { id: '6', allDay: true, start: m + '12', end: m + '12', cal: 'kenshu', title: '研修会', place: '', memo: '' }
   ];
 })();
 var demoApi = {
-  hello: function () { return { staff: ['見本 花子', '見本 太郎'] }; },
+  hello: function () { return { staff: ['見本 花子', '見本 太郎'], calendars: [['main', 'メイン'], ['hoshi', '星組'], ['hana', '花組'], ['yuki', '雪組'], ['tsuki', '月組'], ['kenshu', '研修'], ['shien', '子育て支援'], ['gaibu', '外部'], ['nicchoku', '日直']].map(function (c) { return { key: c[0], name: c[1] }; }) }; },
   listEvents: function (a, b) { return { events: demoEvents.filter(function (e) { return e.start <= b && e.end >= a; }), holidays: [{ date: today().slice(0, 7) + '-23', name: '見本の祝日' }] }; },
-  addEvent: function (p) { demoEvents.push({ id: p.reqId, allDay: p.allDay, start: p.start, end: p.end, st: p.st, et: p.et, title: p.title, place: p.place, memo: (p.memo ? p.memo + '\n\n' : '') + '（書いた人：' + p.author + '）' }); return { id: p.reqId }; }
+  addEvent: function (p) { demoEvents.push({ id: p.reqId, cal: p.cal, allDay: p.allDay, start: p.start, end: p.end, st: p.st, et: p.et, title: p.title, place: p.place, memo: (p.memo ? p.memo + '\n\n' : '') + '（書いた人：' + p.author + '）' }); return { id: p.reqId }; }
 };
 
 $('demoBand').classList.toggle('hidden', !DEMO);
